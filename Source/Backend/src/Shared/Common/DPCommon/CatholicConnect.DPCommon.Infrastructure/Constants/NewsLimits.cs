@@ -18,6 +18,10 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The longest description after sanitizing, in characters (the column is nvarchar(max)).</summary>
         public const int DescriptionMaxLength = 100_000;
 
+        /// <summary>The most characters of text of a description or content (News, Events, Circulars), the tags not counted (the editor's counter; owner request
+        /// 2026-12-17, QA Communication report 2026-12-18).</summary>
+        public const int DescriptionTextMaxLength = 1000;
+
         /// <summary>The longest video or source link (nvarchar(500)).</summary>
         public const int UrlMaxLength = 500;
 
@@ -50,6 +54,12 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
 
         /// <summary>The date format of NewsDate on the wire.</summary>
         public const string DateFormat = "yyyy-MM-dd";
+
+        /// <summary>The first year a date of these forms may have (a year typed as 9999 is refused, QA Communication report 2026-12-18).</summary>
+        public const int DateYearMin = 1900;
+
+        /// <summary>The last year a date of these forms may have.</summary>
+        public const int DateYearMax = 2100;
 
         /// <summary>The time format of NewsTime on the wire.</summary>
         public const string TimeFormat = "HH:mm";

@@ -290,8 +290,8 @@ export const AUDIENCE_LIMITS = Object.freeze({
 /** The one sort column of `Job/GetAudienceGroups` (JP8 D8-15). */
 export const AUDIENCE_GROUP_SORT = 'Name'
 
-/** The kinds of an audience place (`AudienceKind`): 0 Everyone, 1 Diocese, 2 Vicariate (shown as Deanery), 3 Parish. */
-export const AUDIENCE_KIND = Object.freeze({ everyone: 0, diocese: 1, deanery: 2, parish: 3 } as const)
+/** The kinds of an audience place (`AudienceKind`, JP11): 0 Everyone, 1 Diocese, 3 Parish, 4 School (2 is retired). */
+export const AUDIENCE_KIND = Object.freeze({ everyone: 0, diocese: 1, parish: 3, school: 4 } as const)
 
 /** The Who Can See It choice of the form: everyone in the ecosystem, or the chosen places. */
 export const AUDIENCE_SCOPE = Object.freeze({ everyone: 'everyone', places: 'places' } as const)
@@ -302,17 +302,17 @@ export const AUDIENCE_SCOPE_OPTIONS = Object.freeze([
   { value: AUDIENCE_SCOPE.places, label: 'Chosen Places' },
 ] as const)
 
-/** The kinds a poster can choose a place of, as select values (the API's vicariate is labelled Deanery). */
+/** The kinds a poster can choose a place of, as select values. */
 export const AUDIENCE_KIND_OPTIONS = Object.freeze([
   { value: String(AUDIENCE_KIND.diocese), label: 'Diocese' },
-  { value: String(AUDIENCE_KIND.deanery), label: 'Deanery' },
   { value: String(AUDIENCE_KIND.parish), label: 'Parish' },
+  { value: String(AUDIENCE_KIND.school), label: 'School' },
 ] as const)
 
 /** The help texts of the Who Can See It step that state a limit, built from `AUDIENCE_LIMITS` (body text, sentence case). */
 export const AUDIENCE_HINTS = Object.freeze({
-  places: `Only people of these places see the job: at most ${String(AUDIENCE_LIMITS.placesMax)} dioceses, deaneries or parishes.`,
-  ownPlaces: 'Only people of the ticked places see the job: your parish, its deanery or its diocese.',
+  places: `Only people of these places see the job: at most ${String(AUDIENCE_LIMITS.placesMax)} dioceses, parishes or schools.`,
+  ownPlaces: 'Only people of the ticked places see the job: your school, your parish or your diocese.',
   openToMovers: 'Also shows the job to seekers who name one of these places as a place they would like to work (seekers can name such places in a later release).',
   /** The Who section (JP8 D8-16). */
   groups: 'Only people who can see this job by its places and also belong to at least one chosen group will see it.',
@@ -328,7 +328,7 @@ export const AUDIENCE_MESSAGES = Object.freeze({
   scopeInvalid: 'Choose Everyone or chosen places.',
   tooManyPlaces: `A job can be shown to at most ${String(AUDIENCE_LIMITS.placesMax)} places.`,
   everyoneExclusive: 'Everyone cannot be combined with chosen places.',
-  placeInvalid: 'Choose a diocese, deanery or parish from the list.',
+  placeInvalid: 'Choose a diocese, parish or school from the list.',
   placesNotUnique: 'Each place can be chosen only once.',
   /** JP8 (`AudienceTooManyGroups`, `AudienceGroupsNotUnique`, `AudienceGroupInvalid`): the API's texts. */
   tooManyGroups: `Choose at most ${String(AUDIENCE_LIMITS.groupsMax)} groups.`,
@@ -338,8 +338,8 @@ export const AUDIENCE_MESSAGES = Object.freeze({
   groupsRequired: 'Choose at least one group, or turn off Limit To Groups.',
 } as const)
 
-/** True when the kind is one a poster can choose a place of (Diocese, Deanery, Parish). */
-const isPlaceKind = (kind: number): boolean => kind === AUDIENCE_KIND.diocese || kind === AUDIENCE_KIND.deanery || kind === AUDIENCE_KIND.parish
+/** True when the kind is one a poster can choose a place of (Diocese, Parish, School). */
+const isPlaceKind = (kind: number): boolean => kind === AUDIENCE_KIND.diocese || kind === AUDIENCE_KIND.parish || kind === AUDIENCE_KIND.school
 
 /** One chosen place (its name travels with it for the list and the Preview). */
 const audiencePlaceSchema = z.object({ placeKind: z.number(), placeId: z.number(), name: z.string(), parentName: z.string().nullable() })

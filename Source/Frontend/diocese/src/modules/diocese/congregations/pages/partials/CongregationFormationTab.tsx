@@ -46,8 +46,8 @@ export function CongregationFormationTab({ kind, presence }: CongregationDetailT
     { id: 'kind', header: 'Kind', accessorFn: (row) => statusText(MEMBER_KIND_OPTIONS, row.memberKind) },
     { id: 'stage', header: 'Current Stage', accessorFn: (row) => row.formationStageName ?? '-' },
     { id: 'since', header: 'Since', accessorFn: (row) => formatDate(row.stageSince) },
-    { id: 'firstProfessionDate', header: 'First Profession', accessorFn: (row) => formatDate(row.firstProfessionDate) },
-    { id: 'perpetualProfessionDate', header: 'Perpetual Profession', accessorFn: (row) => formatDate(row.perpetualProfessionDate) },
+    { id: 'firstProfessionDate', header: 'First Profession Date', accessorFn: (row) => formatDate(row.firstProfessionDate) },
+    { id: 'perpetualProfessionDate', header: 'Perpetual Profession Date', accessorFn: (row) => formatDate(row.perpetualProfessionDate) },
     actionsColumn<CongregationFormationSummary>((row) => [
       { key: 'view', id: `menuItemView${kind.label}FormationMember`, label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(kind.memberPath, { state: { id: row.id } }) } },
     ]),

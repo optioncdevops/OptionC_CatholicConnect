@@ -14,7 +14,7 @@ const PAGE_TITLE = 'Choose Your Account'
 
 /**
  * The accounts of a person who has more than one in Job Portal (a parish user who is also a parishioner, a poster of two places): each shows its role and
- * place (diocese, deanery, parish, organization). Choosing one asks the API for a token of that account, keeps it and opens the dashboard. The launch opens
+ * place (diocese, parish, school). Choosing one asks the API for a token of that account, keeps it and opens the dashboard. The launch opens
  * this page when the API says a choice is needed; the Switch Account button of the top bar opens it later.
  */
 export default function ChooseAccountPage() {

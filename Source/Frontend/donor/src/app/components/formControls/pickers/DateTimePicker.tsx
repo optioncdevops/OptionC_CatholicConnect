@@ -28,6 +28,7 @@ import {
 } from "./BaseDatePicker";
 import {
   combineDateAndTime,
+  DATETIME_PARTIAL_MESSAGE,
   DEFAULT_DATETIME_DISPLAY_FORMAT,
   DEFAULT_DATETIME_OUTPUT_FORMAT,
   formatDateTimeFieldDisplay,
@@ -209,6 +210,10 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
     draftTime.trim(),
   );
   const hasCompleteValue = Boolean(combineDateAndTime(draftDate, draftTime));
+  // Only a date or only a time is no value: the field says so once the popup closes and the form refuses to save while it is marked (`data-entry-invalid`),
+  // instead of saving without the entry.
+  const partialEntry = hasDisplayValue && !hasCompleteValue && !isOpen;
+  const shownError = error ?? (partialEntry ? DATETIME_PARTIAL_MESSAGE : undefined);
 
   const handleClear = () => {
     setDraftDate("");
@@ -248,12 +253,12 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
     });
   };
 
-  const errorClasses = error
+  const errorClasses = shownError
     ? "!border-danger-400 hover:!border-danger-400 focus-visible:!border-danger-400"
     : "";
 
   const describedBy =
-    [error ? errorId : null, helperText ? helperId : null]
+    [shownError ? errorId : null, helperText ? helperId : null]
       .filter(Boolean)
       .join(" ") || undefined;
 
@@ -264,7 +269,7 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
         htmlFor={fieldName}
         required={required}
         optional={optional}
-        error={!!error}
+        error={!!shownError}
         infoTooltip={infoTooltip}
         hideLabel={hideLabel}
       />
@@ -277,7 +282,8 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
           disabled={disabled}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
-          aria-invalid={!!error}
+          aria-invalid={!!shownError}
+          data-entry-invalid={partialEntry ? "true" : undefined}
           aria-describedby={describedBy}
           className={cn(
             baseFieldClasses,
@@ -294,7 +300,7 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
                 ? "text-foreground"
                 : hasDisplayValue
                   ? "text-foreground"
-                  : error
+                  : shownError
                     ? "text-danger-500"
                     : "text-fg-subtle",
             )}
@@ -326,7 +332,7 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
               size="controlField"
               className={cn(
                 themeControlFieldIconClass,
-                error && "text-danger-500 dark:text-danger-400",
+                shownError && "text-danger-500 dark:text-danger-400",
               )}
               decorative
             />
@@ -371,21 +377,24 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
             document.body,
           )}
       </div>
-      {helperText && !error ? (
+      {helperText && !shownError ? (
         <p id={helperId} className="mt-1 text-xs text-foreground-muted">
           {helperText}
         </p>
       ) : null}
-      {error ? (
-        <p
-          id={errorId}
-          className="mt-1 text-xs text-danger-500"
-          role="alert"
-          aria-live="polite"
-        >
-          {error}
-        </p>
-      ) : null}
+      {/* One line stays free for the message, so the fields and buttons below do not move when an error appears. */}
+      <div className={cn(!hideLabel && "min-h-5")}>
+        {shownError ? (
+          <p
+            id={errorId}
+            className="mt-1 text-xs text-danger-500"
+            role="alert"
+            aria-live="polite"
+          >
+            {shownError}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 };

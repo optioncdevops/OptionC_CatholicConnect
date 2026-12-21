@@ -25,14 +25,14 @@ namespace CatholicConnect.JobPortal.API.Tests.Security
         {
             var account = new AccountResult { AccountId = 42, Email = "seeker@example.org", FirstName = "First", LastName = "Last", SourceRoleId = 6, PortalRole = 3, DioceseId = 21, ParishId = 1, SessionStartedAt = DateTime.UtcNow };
 
-            var token = Generator(Key).CreateToken(account, JobPortalSignInMethod.Password);
+            var token = Generator(Key).CreateToken(account, JobPortalSignInMethod.CfrLaunch);
             Assert.NotNull(token);
             var jwt = new JsonWebTokenHandler().ReadJsonWebToken(token.Token);
 
             Assert.Equal("CatholicConnect.JobPortal", Assert.Single(jwt.Audiences));
             Assert.Equal("42", jwt.GetClaim(SessionField.UserId).Value);
             Assert.Equal("3", jwt.GetClaim(SessionField.PortalRole).Value);
-            Assert.Equal("2", jwt.GetClaim(SessionField.SignInMethod).Value);
+            Assert.Equal("1", jwt.GetClaim(SessionField.SignInMethod).Value);
             Assert.False(jwt.TryGetClaim(SessionField.RoleId, out _));
             Assert.False(jwt.TryGetClaim(SessionField.DioceseId, out _));
             Assert.False(jwt.TryGetClaim(SessionField.ParishId, out _));

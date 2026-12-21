@@ -18,24 +18,24 @@ export interface JobAudienceOwnPlacesProps {
 }
 
 /**
- * The chosen places of a Parish Poster: ticks for the own parish, its deanery and its diocese, read from `GetAudiencePlaces` (the server returns only the own
+ * The chosen places of a Parish Poster: ticks for the own school (a School Poster), parish and diocese, read from `GetAudiencePlaces` (the server returns only the own
  * place of each kind). A chosen place that is not among them stays ticked so it can be removed.
  */
 export function JobAudienceOwnPlaces({ control, setValue, pageTitle, busy }: JobAudienceOwnPlacesProps) {
   //#region Hooks
   const parish = useAudiencePlaces(toAudiencePlaceQuery(AUDIENCE_KIND.parish, ''), true)
-  const deanery = useAudiencePlaces(toAudiencePlaceQuery(AUDIENCE_KIND.deanery, ''), true)
+  const school = useAudiencePlaces(toAudiencePlaceQuery(AUDIENCE_KIND.school, ''), true)
   const diocese = useAudiencePlaces(toAudiencePlaceQuery(AUDIENCE_KIND.diocese, ''), true)
   const places = useWatch({ control, name: 'audiencePlaces' })
   const { errors } = useFormState({ control, name: 'audiencePlaces' })
   //#endregion
 
   //#region Functions
-  const loading = parish.isLoading || deanery.isLoading || diocese.isLoading
-  const error = parish.error ?? deanery.error ?? diocese.error
+  const loading = school.isLoading || parish.isLoading || diocese.isLoading
+  const error = school.error ?? parish.error ?? diocese.error
   const choices = useMemo(
-    () => ownPlaceChoices([...(parish.data?.items ?? []), ...(deanery.data?.items ?? []), ...(diocese.data?.items ?? [])], places),
-    [parish.data, deanery.data, diocese.data, places],
+    () => ownPlaceChoices([...(school.data?.items ?? []), ...(parish.data?.items ?? []), ...(diocese.data?.items ?? [])], places),
+    [school.data, parish.data, diocese.data, places],
   )
   const options = useMemo(() => toDropdownOptions(ownPlaceOptions(choices)), [choices])
   const ticked = useMemo(() => places.map(audiencePlaceKey), [places])

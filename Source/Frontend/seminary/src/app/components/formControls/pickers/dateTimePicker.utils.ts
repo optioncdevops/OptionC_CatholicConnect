@@ -14,6 +14,9 @@ export const DEFAULT_DATETIME_DISPLAY_FORMAT = "dd/MM/yyyy hh:mm a";
 
 export const DATETIME_PREVIEW_PLACEHOLDER = "Select date and time";
 
+/** Shown when only the date or only the time was chosen: the field holds no value until both are set. */
+export const DATETIME_PARTIAL_MESSAGE = "Select both a date and a time.";
+
 /** Format 24h `HH:mm` for display as `h:mm AM/PM`. */
 export function formatTimeForDisplay(hhmm: string): string {
   const parsed = parseTimeToHourMinute(hhmm);

@@ -121,6 +121,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: motto too long.</summary>
         public const string MottoTooLong = "Motto Is Too Long.";
 
+        /// <summary>Validation: the bishop is missing on the diocese form.</summary>
+        public const string BishopRequired = "Bishop Is Required.";
+
         /// <summary>Validation: start date missing.</summary>
         public const string StartDateRequired = "Start Date Is Required.";
 
@@ -169,6 +172,15 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: landline not valid.</summary>
         public const string PhoneInvalid = "Phone (Landline) Must Have At Least 10 Digits.";
 
+        /// <summary>Validation: the landline country calling code is not a plus sign and one to four digits.</summary>
+        public const string LandlineCountryCodeInvalid = "Select A Valid Landline Country Code.";
+
+        /// <summary>Validation: a landline with the code +1 is not a valid US number (ten digits, area code and exchange code starting with 2 to 9).</summary>
+        public const string PhoneUsInvalid = "Enter A Valid US Landline Number, For Example (202) 555-0123.";
+
+        /// <summary>Validation: a landline of another country does not hold four to fourteen digits.</summary>
+        public const string PhoneInternationalInvalid = "Enter A Valid Landline Number With 4 To 14 Digits.";
+
         /// <summary>Validation: fax not valid.</summary>
         public const string FaxInvalid = "Fax Must Contain Digits Only.";
 
@@ -177,9 +189,6 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Validation: a person id is not a valid identifier.</summary>
         public const string PersonInvalid = "Select A Valid Person.";
-
-        /// <summary>Validation: the bishop of the diocese details is missing.</summary>
-        public const string BishopRequired = "Bishop Is Required.";
 
         /// <summary>Validation: the bishop's secretary of the diocese details is missing.</summary>
         public const string BishopSecretaryRequired = "Bishop's Secretary Is Required.";
@@ -1299,6 +1308,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Announcements: the text is longer than the limit.</summary>
         public const string AnnouncementContentTooLong = "Announcement Is Too Long.";
 
+        /// <summary>Announcements: the text has more than 1,000 characters (the tags not counted).</summary>
+        public const string AnnouncementContentTextTooLong = "Announcement Must Be 1,000 Characters Or Fewer.";
+
         /// <summary>Announcements: the first day is missing.</summary>
         public const string AnnouncementDateFromRequired = "Date From Is Required.";
 
@@ -1373,6 +1385,9 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Bishop's message: the text is longer than the limit.</summary>
         public const string BishopMessageTooLong = "Message Is Too Long.";
+
+        /// <summary>Bishop's message: the text has more than 1,000 characters (the tags not counted).</summary>
+        public const string BishopMessageTextTooLong = "Message Must Be 1,000 Characters Or Fewer.";
 
         /// <summary>Bishop's message history: the version number is missing or not positive.</summary>
         public const string BishopMessageVersionRequired = "Version Is Required.";

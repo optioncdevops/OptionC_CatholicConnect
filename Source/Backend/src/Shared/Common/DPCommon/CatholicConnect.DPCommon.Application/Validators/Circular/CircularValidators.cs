@@ -18,20 +18,22 @@ namespace CatholicConnect.DPCommon.Application.Validators.Circular
         {
             ArgumentNullException.ThrowIfNull(userContext);
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.CircularNumber).MaximumLength(CircularLimits.CircularNumberMaxLength).WithMessage(DPCommonMessages.CircularNumberTooLong);
+            RuleFor(input => input.CircularNumber).MaximumLength(CircularLimits.CircularNumberMaxLength).WithMessage(DPCommonMessages.CircularNumberTooLong)
+                .Matches(CircularLimits.CircularNumberPattern).WithMessage(DPCommonMessages.CircularNumberInvalid);
             RuleFor(input => input.Title).Must(title => !string.IsNullOrWhiteSpace(title)).WithMessage(DPCommonMessages.NewsTitleRequired).MaximumLength(NewsLimits.TitleMaxLength).WithMessage(DPCommonMessages.NewsTitleTooLong);
-            RuleFor(input => input.IssueDate).Must(date => ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) is not null).WithMessage(DPCommonMessages.NewsletterIssueDateInvalid);
+            RuleFor(input => input.IssueDate).Must(date => ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) is { Year: >= NewsLimits.DateYearMin and <= NewsLimits.DateYearMax }).WithMessage(DPCommonMessages.NewsletterIssueDateInvalid);
             RuleFor(input => input.IssuedById).GreaterThan(0).WithMessage(DPCommonMessages.CircularIssuedByRequired);
             RuleFor(input => input.CategoryId).GreaterThan(0).WithMessage(DPCommonMessages.NewsCategoryRequired);
             RuleFor(input => input.LanguageId).GreaterThan(0).WithMessage(DPCommonMessages.CircularLanguageInvalid).When(input => input.LanguageId is not null);
             RuleFor(input => input.ShortDescription).Must(text => !string.IsNullOrWhiteSpace(text)).WithMessage(DPCommonMessages.NewsShortDescriptionRequired).MaximumLength(NewsLimits.ShortDescriptionMaxLength).WithMessage(DPCommonMessages.NewsShortDescriptionTooLong);
-            RuleFor(input => input.Content).Must(text => (ConversionHelper.ToSafeRichText(text) ?? string.Empty).Length <= NewsLimits.DescriptionMaxLength).WithMessage(DPCommonMessages.CircularContentTooLong);
-            RuleFor(input => input.EffectiveDate).Must(date => ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) is not null).WithMessage(DPCommonMessages.CircularEffectiveDateInvalid)
+            RuleFor(input => input.Content).Must(text => (ConversionHelper.ToSafeRichText(text) ?? string.Empty).Length <= NewsLimits.DescriptionMaxLength).WithMessage(DPCommonMessages.CircularContentTooLong)
+                .Must(text => ConversionHelper.RichTextLength(ConversionHelper.ToSafeRichText(text)) <= NewsLimits.DescriptionTextMaxLength).WithMessage(DPCommonMessages.CircularContentTextTooLong);
+            RuleFor(input => input.EffectiveDate).Must(date => ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) is { Year: >= NewsLimits.DateYearMin and <= NewsLimits.DateYearMax }).WithMessage(DPCommonMessages.CircularEffectiveDateInvalid)
                 .Must((input, date) => ConversionHelper.ToDateOnlyNull(input.IssueDate, NewsLimits.DateFormat) is not { } issued || ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) >= issued).WithMessage(DPCommonMessages.CircularEffectiveDateBeforeIssueDate)
                 .When(input => !string.IsNullOrEmpty(input.EffectiveDate));
             RuleFor(input => input.ReadOutInstruction).MaximumLength(CircularLimits.ReadOutInstructionMaxLength).WithMessage(DPCommonMessages.CircularReadOutInstructionTooLong);
             RuleFor(input => input.AcknowledgmentDueDate).Must(date => !string.IsNullOrEmpty(date)).WithMessage(DPCommonMessages.CircularDueDateRequired)
-                .Must(date => ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) is not null).WithMessage(DPCommonMessages.CircularDueDateInvalid)
+                .Must(date => ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) is { Year: >= NewsLimits.DateYearMin and <= NewsLimits.DateYearMax }).WithMessage(DPCommonMessages.CircularDueDateInvalid)
                 .Must((input, date) => ConversionHelper.ToDateOnlyNull(input.IssueDate, NewsLimits.DateFormat) is not { } issued || ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) >= issued).WithMessage(DPCommonMessages.CircularDueDateBeforeIssueDate)
                 .When(input => input.IsAcknowledgmentRequired && userContext.ParishId <= 0);
             RuleFor(input => input.SupersedesId).GreaterThan(0).WithMessage(DPCommonMessages.CircularSupersedesInvalid).When(input => input.SupersedesId is not null);

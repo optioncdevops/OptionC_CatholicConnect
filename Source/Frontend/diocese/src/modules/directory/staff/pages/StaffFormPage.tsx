@@ -23,7 +23,8 @@ import {
 import { STAFF_FIELD_LIMITS, staffSchema } from '../validators/Staff.validator'
 import { StaffImageField } from './partials/StaffImageField'
 
-const PAGE_TITLE = 'Staff Details'
+const ADD_TITLE = 'Add Staff'
+const EDIT_TITLE = 'Edit Staff'
 
 /**
  * Add (`/add-staff`) and edit (`/edit-staff`, the id in `location.state`) a staff member (legacy `/add-staff`, `/add-staff/:id`). An add creates the sign-in account with its roles; an edit
@@ -35,6 +36,7 @@ export default function StaffFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === STAFF_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? staffIdFromState(location.state) : undefined
   const access = useFeatureAccess(STAFF_PATHS.list)
   const existing = useStaffMember(id)
@@ -172,7 +174,7 @@ export default function StaffFormPage() {
               />
             </FormSpan>
             <Show when={showCode}>
-              <FormTextField id="txtStaffCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={!isEdit} placeholder="Enter id" maxLength={STAFF_FIELD_LIMITS.code} />
+              <FormTextField id="txtStaffCode" control={control} name="code" label="Staff Id" required={!isEdit} disabled={isEdit} autoFocus={!isEdit} placeholder="Enter Staff Id" maxLength={STAFF_FIELD_LIMITS.code} />
             </Show>
             <FormSelect id="ddlPrefix" control={control} name="prefixId" label="Prefix" placeholder="Select prefix" clearable options={toSelectOptions(o?.prefixes ?? [])} />
             <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus={!showCode} placeholder="Enter first name" maxLength={STAFF_FIELD_LIMITS.name} />

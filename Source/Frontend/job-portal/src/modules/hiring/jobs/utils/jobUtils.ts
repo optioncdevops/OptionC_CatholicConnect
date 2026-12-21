@@ -355,19 +355,19 @@ export const toQuestionViews = (questions: readonly FormQuestion[]): QuestionVie
 //#endregion
 
 //#region Audience
-/** The word of a place kind as the pages show it (`Diocese`, `Deanery`, `Parish`; `Everyone` for kind 0). */
+/** The word of a place kind as the pages show it (`Diocese`, `Parish`, `School`; `Everyone` for kind 0). */
 export const audienceKindName = (kind: number): string =>
   kind === AUDIENCE_KIND.everyone ? 'Everyone' : AUDIENCE_KIND_OPTIONS.find((option) => option.value === idToText(kind))?.label ?? ''
 
-/** The key of a place from its kind and id (`Parish12`, `Deanery5`): the row id of the chosen list and the value of the pickers (rule F-20). */
+/** The key of a place from its kind and id (`Parish12`, `School5`): the row id of the chosen list and the value of the pickers (rule F-20). */
 export const audiencePlaceKey = (place: Pick<AudiencePlace, 'placeKind' | 'placeId'>): string => `${audienceKindName(place.placeKind)}${intToText(place.placeId)}`
 
-/** The text of a place in a picker: its name and, when it has one, its deanery or diocese (`St. Mary (North Deanery, Diocese Of X)`). */
+/** The text of a place in a picker: its name and, when it has one, its parish or diocese (`St. Mary School (St. Mary, Diocese Of X)`). */
 export const audiencePlaceLabel = (place: AudiencePlace): string => (place.parentName ? `${place.name} (${place.parentName})` : place.name)
 
 /** The placeholder of the place select for each kind. */
 const AUDIENCE_PLACE_PLACEHOLDERS: Readonly<Record<number, string>> = Object.freeze({
-  [AUDIENCE_KIND.diocese]: 'Select diocese', [AUDIENCE_KIND.deanery]: 'Select deanery', [AUDIENCE_KIND.parish]: 'Select parish',
+  [AUDIENCE_KIND.diocese]: 'Select diocese', [AUDIENCE_KIND.parish]: 'Select parish', [AUDIENCE_KIND.school]: 'Select school',
 })
 
 /** The placeholder of the place select for a kind (`Select parish`). */
@@ -420,7 +420,7 @@ export const sameAudience = (v: AudienceFormValues, saved: JobAudience): boolean
     && JSON.stringify(toAudienceGroupInputs(v.audienceLimitGroups, v.audienceGroups)) === JSON.stringify(toAudienceGroupInputs(before.audienceLimitGroups, before.audienceGroups))
 }
 
-/** The query of a place picker: the first places of a kind by name that start with the search, within a diocese when one is given (deaneries and parishes only). */
+/** The query of a place picker: the first places of a kind by name that start with the search, within a diocese when one is given (parishes and schools only). */
 export const toAudiencePlaceQuery = (placeKind: number, search: string, dioceseId?: number): AudiencePlaceQuery => ({
   placeKind, search: emptyToUndefined(search), dioceseId: placeKind === AUDIENCE_KIND.diocese ? undefined : dioceseId, pageNumber: 1, pageSize: AUDIENCE_LIMITS.pickerSize,
 })
@@ -431,7 +431,7 @@ export const audiencePlaceOptions = (rows: readonly AudiencePlace[], chosen: rea
   return rows.map((row) => ({ value: audiencePlaceKey(row), label: audiencePlaceLabel(row), disabled: taken.has(audiencePlaceKey(row)) }))
 }
 
-/** The places a Parish Poster can tick: the own places (parish, deanery, diocese) and any chosen place not among them, so it can be unticked. */
+/** The places a Parish Poster can tick: the own places (school, parish, diocese) and any chosen place not among them, so it can be unticked. */
 export const ownPlaceChoices = (own: readonly AudiencePlace[], chosen: readonly AudiencePlace[]): AudiencePlace[] => {
   const keys = new Set(own.map(audiencePlaceKey))
   return [...own, ...chosen.filter((place) => !keys.has(audiencePlaceKey(place)))]

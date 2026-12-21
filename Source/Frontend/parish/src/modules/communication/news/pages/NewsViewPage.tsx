@@ -64,7 +64,7 @@ export default function NewsViewPage() {
               <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
               <Show when={item.isEditable}><Badge tone={newsStatusTone(item.status)} dot>{newsStatusName(item.status)}</Badge></Show>
             </Row>
-            <Text id="txtNewsShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
+            <Text id="txtNewsShortDescription" size="md" weight="semibold" breakWords>{item.shortDescription}</Text>
             <RichTextView id="txtNewsDescription" value={item.description} />
             <Row gap={2} wrap>
               <Show when={item.videoUrl}>

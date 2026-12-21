@@ -22,22 +22,16 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Authentication
     }
 
     /// <summary>
-    /// The answer of a password sign-in (phase JP0b): the token, the account and every account of the e-mail. The base of the CFR launch answer.
+    /// The answer of a CFR launch: the token, the account, every account of the person and the CFR values the app switcher needs.
     /// </summary>
-    public class PasswordSignInResult: SignInResult
+    public class LaunchSignInResult: SignInResult
     {
-        /// <summary>Gets or sets every active account of the e-mail, the signed-in one first.</summary>
+        /// <summary>Gets or sets every active account of the person (one per CFR place), the signed-in one first.</summary>
         public List<AccountResult> Accounts { get; set; } = [];
 
         /// <summary>Gets or sets a value indicating whether the person must choose one of several accounts (Choose Your Account).</summary>
         public bool RequiresChoice { get; set; }
-    }
 
-    /// <summary>
-    /// The answer of a CFR launch: the password sign-in answer plus the CFR values the app switcher needs.
-    /// </summary>
-    public class LaunchSignInResult: PasswordSignInResult
-    {
         /// <summary>Gets or sets the CFR user id, for the CFR app switcher.</summary>
         public Guid CfrUserId { get; set; }
 

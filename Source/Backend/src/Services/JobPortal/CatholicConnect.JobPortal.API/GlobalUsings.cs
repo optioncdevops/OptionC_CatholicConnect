@@ -124,7 +124,6 @@ global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.MailService;
-global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;
 
 global using Swashbuckle.AspNetCore.Annotations;

@@ -150,6 +150,12 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the history received by the last UpdateDioceseAsync.</summary>
         public string? ReceivedHistory { get; private set; }
 
+        /// <summary>Gets the landline received by the last UpdateDioceseAsync.</summary>
+        public string? ReceivedPhone { get; private set; }
+
+        /// <summary>Gets the landline country code received by the last UpdateDioceseAsync.</summary>
+        public string? ReceivedLandlineCountryCode { get; private set; }
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
@@ -174,6 +180,8 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         {
             ArgumentNullException.ThrowIfNull(input);
             ReceivedHistory = input.History;
+            ReceivedPhone = input.Phone;
+            ReceivedLandlineCountryCode = input.LandlineCountryCode;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(UpdateStatus);
         }
     }

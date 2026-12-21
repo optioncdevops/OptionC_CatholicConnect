@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
-import { BookOpen, Landmark, MapPin, Save, X } from '@app/components/icons/fontAwesome'
+import { BookOpen, Landmark, MapPin, Pencil, Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor } from '@app/components/formControls'
-import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select } from '@app/components/formControls'
+import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
+import { DioceseDetailsView } from './partials/DioceseDetailsView'
 import { ProfileCompleteness } from './partials/ProfileCompleteness'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -17,14 +17,16 @@ import { idToText } from '@app/utilities/valueConvert'
 import { useDioceseOptions, useDioceseProfile, useUpdateDiocese } from '../hooks/useDiocese'
 import type { DioceseFormValues } from '../types/Diocese.types'
 import { DIOCESE_PATHS, toFormValues, toInput, toSelectOptions } from '../utils/dioceseUtils'
-import { DIOCESE_FIELD_LIMITS, dioceseSchema } from '../validators/Diocese.validator'
+import { DIOCESE_FIELD_LIMITS, LANDLINE_COUNTRY_CODES, LANDLINE_DEFAULT_COUNTRY_CODE, dioceseSchema } from '../validators/Diocese.validator'
 
 const PAGE_TITLE = 'Diocese Details'
 
-/** The signed-in user's diocese (legacy `/diocese-details`): edit only, the diocese is the one in the user's token. One panel holds the summary and the three sections. */
+/**
+ * The signed-in user's diocese (legacy `/diocese-details`): the diocese is the one in the user's token. The page opens as read-only cards (no form control is loaded);
+ * Edit on the page header opens the form, and Save or Cancel returns to the cards.
+ */
 export default function DioceseFormPage() {
   //#region Hooks
-  const navigate = useNavigate()
   const access = useFeatureAccess(DIOCESE_PATHS.details)
   const profile = useDioceseProfile()
   const options = useDioceseOptions()
@@ -33,10 +35,12 @@ export default function DioceseFormPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [isEditing, setIsEditing] = useState(false)
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<DioceseFormValues>({
+  const { control, handleSubmit, reset, setValue, formState: { isDirty, isSubmitting } } = useForm<DioceseFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(dioceseSchema),
     values: profile.data ? toFormValues(profile.data) : undefined,
   })
@@ -44,6 +48,9 @@ export default function DioceseFormPage() {
   // What the form holds now, for the completeness button in the title row: undefined on the first render, before the record is loaded into the form.
   const allValues = useWatch({ control }) as Partial<DioceseFormValues>
   const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] }) as [string | undefined, string | undefined]
+  const landlineCode = (useWatch({ control, name: 'landlineCountryCode' }) as string | undefined) ?? LANDLINE_DEFAULT_COUNTRY_CODE
+  /** The code list; a code saved with the record that the list does not offer is added, so the select never shows blank. */
+  const landlineCodeOptions = LANDLINE_COUNTRY_CODES.some((item) => item.value === landlineCode) ? LANDLINE_COUNTRY_CODES.map((item) => ({ value: item.value, label: item.label })) : [...LANDLINE_COUNTRY_CODES.map((item) => ({ value: item.value, label: item.label })), { value: landlineCode, label: landlineCode }]
   //#endregion
 
   //#region Functions
@@ -64,6 +71,7 @@ export default function DioceseFormPage() {
     setFormError(undefined)
     try {
       notify.result(PAGE_TITLE, await save.mutateAsync(toInput(values)))
+      setIsEditing(false)
     } catch (e) {
       setFormError(errorMessage(e))
     }
@@ -74,6 +82,15 @@ export default function DioceseFormPage() {
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
+
+  /** Leaves the form without saving: what was typed is dropped and the cards show the saved record again. */
+  const handleCancel = () => {
+    setFormError(undefined)
+    if (profile.data) reset(toFormValues(profile.data))
+    setIsEditing(false)
+  }
+
+  const openEdit = () => { setIsEditing(true) }
   //#endregion
 
   //#region Render
@@ -84,50 +101,69 @@ export default function DioceseFormPage() {
 
   return (
     <Stack gap={5}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={access.canWrite ? <><ProfileCompleteness values={allValues} /><Text id="txtRequiredNote" tone="muted"><Text as="span" tone="danger" weight="bold">*</Text> Indicates a required field</Text></> : <ProfileCompleteness values={allValues} />} />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={(
+        <Row gap={3}>
+          <Show when={isEditing}>
+            <ProfileCompleteness values={allValues} />
+          </Show>
+          <Show when={access.canWrite && isEditing}>
+            <Text id="txtRequiredNote" tone="muted"><Text as="span" tone="danger" weight="bold">*</Text> Indicates a required field</Text>
+          </Show>
+          <Show when={access.canWrite && !isEditing}>
+            <Button id="btnEditDiocese" variant="outline" startIcon={<Icon as={Pencil} />} onClick={openEdit}>Edit</Button>
+          </Show>
+        </Row>
+      )} />
+      <Show when={!isEditing && profile.data !== undefined}>
+        {profile.data && options.data ? <DioceseDetailsView profile={profile.data} options={options.data} /> : null}
+      </Show>
+      <Show when={isEditing}>
       <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormPanel>
           <FormPanelSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />}>
-            <FormGrid>
-              <FormTextField id="txtCode" control={control} name="code" label="ID" placeholder="Assigned By The System" disabled />
-              <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
-              <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" hint="Format: MM/DD/YYYY" max={today} />
-              <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" hint="Format: MM/DD/YYYY" max={today} />
-              <FormSpan span={2}>
-                <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
+            <FormGrid cols={4}>
+              <FormTextField id="txtCode" control={control} name="code" label="Diocese Id" placeholder="Assigned By The System" disabled />
+              <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter Diocese Name" maxLength={DIOCESE_FIELD_LIMITS.name} />
+              <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormSelect id="ddlBishop" control={control} name="bishopId" label="Bishop" required placeholder="Select Bishop" options={toSelectOptions(bishops)} />
+              <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" required label="Bishop's Secretary" placeholder="Select Bishop's Secretary" options={toSelectOptions(priests)} />
+              <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" required label="Vicar General" placeholder="Select Vicar General" options={toSelectOptions(priests)} />
+              <FormSelect id="ddlAdministrator" control={control} name="administratorId" required label="Administrator" placeholder="Select Administrator" options={toSelectOptions(bishops)} />
+              <FormSpan>
+                <FormTextarea id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter Motto" rows={3} maxLength={DIOCESE_FIELD_LIMITS.motto} showCount />
               </FormSpan>
-              <FormSelect id="ddlBishop" control={control} name="bishopId" required label="Bishop" placeholder="Select bishop" options={toSelectOptions(bishops)} />
-              <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" required label="Bishop's Secretary" placeholder="Select priest" options={toSelectOptions(priests)} />
-              <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" required label="Vicar General" placeholder="Select priest" options={toSelectOptions(priests)} />
-              <FormSelect id="ddlAdministrator" control={control} name="administratorId" required label="Administrator" placeholder="Select administrator" options={toSelectOptions(bishops)} />
             </FormGrid>
           </FormPanelSection>
 
           <FormPanelSection id="sectionAddressDetails" title="Address & Contact" description="Where the chancery is and how to reach it." icon={<Icon as={MapPin} />}>
             <FormGrid cols={2}>
-              <FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={DIOCESE_FIELD_LIMITS.address} />
-              <FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={DIOCESE_FIELD_LIMITS.address} />
+              <FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter Address Line 1" maxLength={DIOCESE_FIELD_LIMITS.address} />
+              <FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter Address Line 2" maxLength={DIOCESE_FIELD_LIMITS.address} />
             </FormGrid>
             <FormGrid cols={4}>
-              <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(countries)} />
-              <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toSelectOptions(countryStates)} />
-              <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={DIOCESE_FIELD_LIMITS.city} />
-              <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
+              <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select Country" options={toSelectOptions(countries)} />
+              <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select State" options={toSelectOptions(countryStates)} />
+              <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter City" maxLength={DIOCESE_FIELD_LIMITS.city} />
+              <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter Zip Code" inputFormat="zip" />
             </FormGrid>
             <FormGrid cols={4}>
-              <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={DIOCESE_FIELD_LIMITS.email} />
-              <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
-              <FormTextField id="txtPhone" control={control} name="phone" label="Phone (Landline)" type="tel" placeholder="Enter phone" inputFormat="phone" />
-              <FormTextField id="txtFax" control={control} name="fax" label="Fax" inputMode="numeric" placeholder="Enter fax" inputFormat="digits" maxLength={DIOCESE_FIELD_LIMITS.fax} />
-            </FormGrid>
-            <FormGrid cols={2}>
-              <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={DIOCESE_FIELD_LIMITS.website} />
+              <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter Email" maxLength={DIOCESE_FIELD_LIMITS.email} />
+              <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter Mobile Number" inputFormat="phone" />
+              <Stack gap={0}><Grid cols="1-2" align="end">
+                <Select id="ddlLandlineCountryCode" label="Landline Number" placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
+                <FormTextField id="txtLandlineNumber" control={control} name="phone" label="Landline Number Digits" hideLabel type="tel" placeholder="Enter Landline Number" inputFormat={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? 'phone' : 'digits'} maxLength={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? undefined : 14} />
+              </Grid></Stack>
+              <FormTextField id="txtFax" control={control} name="fax" label="Fax" type="tel" placeholder="Enter Fax" inputFormat="phone" />
+              <FormSpan>
+                <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter Website" maxLength={DIOCESE_FIELD_LIMITS.website} />
+              </FormSpan>
             </FormGrid>
           </FormPanelSection>
 
           <FormPanelSection id="sectionHistoryAndNotes" title="History & Notes" description="The story of the diocese and internal notes." icon={<Icon as={BookOpen} />}>
-            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={140} />
-            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
+            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter History" minHeight={140} maxLength={DIOCESE_FIELD_LIMITS.history} />
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter Notes" minHeight={140} maxLength={DIOCESE_FIELD_LIMITS.notes} />
           </FormPanelSection>
         </FormPanel>
 
@@ -135,9 +171,10 @@ export default function DioceseFormPage() {
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveDiocese" type="submit" variant="primary" loading={isSubmitting} disabled={!isDirty}>Save</Button>
           </Show>
-          <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" onClick={() => { void navigate(DIOCESE_PATHS.home) }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
+      </Show>
     </Stack>
   )
   //#endregion

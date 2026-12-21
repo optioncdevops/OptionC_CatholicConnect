@@ -81,9 +81,9 @@ export default function EventViewPage() {
                 <Show when={item.isEditable}><Badge tone={eventStatusTone(item.status)} dot>{eventStatusName(item.status)}</Badge></Show>
               </Row>
               <Show when={item.scheduleNote}>
-                <Text id="txtEventScheduleNote" tone="muted">{item.scheduleNote}</Text>
+                <Text id="txtEventScheduleNote" tone="muted" breakWords>{item.scheduleNote}</Text>
               </Show>
-              <Text id="txtEventShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
+              <Text id="txtEventShortDescription" size="md" weight="semibold" breakWords>{item.shortDescription}</Text>
               <RichTextView id="txtEventDescription" value={item.description} />
             </Stack>
           </SecondaryCard>

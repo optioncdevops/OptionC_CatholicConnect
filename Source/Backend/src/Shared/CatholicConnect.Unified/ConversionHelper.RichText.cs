@@ -93,6 +93,22 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Counts the characters of text in rich text, the way the editor's counter in the browser counts them: the tags are not counted and a character
+        /// reference (&amp;lt;, &amp;nbsp;) counts as the one character it stands for. Used by the length rule of a rich-text field (1,000 characters).
+        /// </summary>
+        /// <param name="html">The HTML, or null.</param>
+        /// <returns>The number of characters of text; 0 when the input is null or empty.</returns>
+        public static int RichTextLength(string? html)
+        {
+            if (string.IsNullOrEmpty(html))
+            {
+                return 0;
+            }
+
+            return WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]*>", string.Empty, RegexOptions.None, TimeSpan.FromSeconds(1))).Length;
+        }
+
+        /// <summary>
         /// Turns plain text into rich text for a rich-text field: every non-blank line becomes one paragraph (&lt;p&gt;) with its characters HTML-encoded, so text typed or proposed as plain text can never carry markup.
         /// </summary>
         /// <param name="text">The plain text, with line breaks between paragraphs, or null.</param>

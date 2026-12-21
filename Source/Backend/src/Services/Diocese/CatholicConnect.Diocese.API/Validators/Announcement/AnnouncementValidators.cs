@@ -16,7 +16,8 @@ namespace CatholicConnect.Diocese.API.Validators.Announcement
             RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.AnnouncementTitleRequired).MaximumLength(AnnouncementLimits.TitleMaxLength).WithMessage(DioceseMessages.AnnouncementTitleTooLong);
             RuleFor(input => input.Content).NotEmpty().WithMessage(DioceseMessages.AnnouncementContentRequired).Must(content => ConversionHelper.ToSafeRichText(content) is not null).WithMessage(DioceseMessages.AnnouncementContentRequired)
                 .MaximumLength(AnnouncementLimits.ContentMaxLength).WithMessage(DioceseMessages.AnnouncementContentTooLong)
-                .Must(content => (ConversionHelper.ToSafeRichText(content) ?? string.Empty).Length <= AnnouncementLimits.ContentMaxLength).WithMessage(DioceseMessages.AnnouncementContentTooLong);
+                .Must(content => (ConversionHelper.ToSafeRichText(content) ?? string.Empty).Length <= AnnouncementLimits.ContentMaxLength).WithMessage(DioceseMessages.AnnouncementContentTooLong)
+                .Must(content => ConversionHelper.RichTextLength(ConversionHelper.ToSafeRichText(content)) <= AnnouncementLimits.ContentTextMaxLength).WithMessage(DioceseMessages.AnnouncementContentTextTooLong);
             RuleFor(input => input.DateFrom).Must(date => date != default).WithMessage(DioceseMessages.AnnouncementDateFromRequired);
             RuleFor(input => input.DateTo).Must((input, dateTo) => dateTo is null || dateTo.Value.Date >= input.DateFrom.Date).WithMessage(DioceseMessages.AnnouncementDateToBeforeFrom);
             RuleFor(input => input.AudienceIds).NotNull().WithMessage(DioceseMessages.AnnouncementAudienceRequired).Must(ids => ids.Count > 0).WithMessage(DioceseMessages.AnnouncementAudienceRequired)

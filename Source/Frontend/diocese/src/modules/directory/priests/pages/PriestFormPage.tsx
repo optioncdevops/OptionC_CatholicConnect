@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { BookOpen, Church, GraduationCap, History, IdCard, Image, KeyRound, MapPin, Save, Tags, UserRound, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
@@ -27,7 +27,11 @@ import { PriestHistoryTab } from './partials/PriestHistoryTab'
 import { PriestImageField } from './partials/PriestImageField'
 import { PriestSacramentsTab } from './partials/PriestSacramentsTab'
 
-const PAGE_TITLE = 'Pastor Details'
+/** The country a new pastor starts in (compared in lower case with the name the list sends). */
+const DEFAULT_COUNTRY_NAME = 'united states'
+
+const ADD_TITLE = 'Add Pastor'
+const EDIT_TITLE = 'Edit Pastor'
 
 type TabKey = 'sacraments' | 'education' | 'formation' | 'history' | 'notes'
 
@@ -41,6 +45,7 @@ export default function PriestFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === PRIEST_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? priestIdFromState(location.state) : undefined
   const access = useFeatureAccess(PRIEST_PATHS.list)
   const existing = usePriest(id)
@@ -63,7 +68,8 @@ export default function PriestFormPage() {
 
   //#region Form
   const schema = useMemo(() => priestSchema(!isEdit), [isEdit])
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<PriestFormValues>({
+  const { control, handleSubmit, setValue, getValues, formState: { isDirty, isSubmitting } } = useForm<PriestFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(schema),
     defaultValues: emptyPriest(),
     values: existing.data ? toFormValues(existing.data) : undefined,
@@ -81,6 +87,7 @@ export default function PriestFormPage() {
   const stateIsStale = states !== undefined && stateId !== '' && !states.some((state) => idToText(state.id) === stateId && idToText(state.countryId) === countryId)
   const mailingStateIsStale = states !== undefined && mailingStateId !== '' && !states.some((state) => idToText(state.id) === mailingStateId && idToText(state.countryId) === mailingCountryId)
   const missionParishIsStale = missionParishes !== undefined && missionParishId !== '' && !missionParishes.some((missionParish) => idToText(missionParish.id) === missionParishId && idToText(missionParish.parishId) === parishId)
+  const defaultCountry = (options.data?.countries ?? []).find((country) => country.name.trim().toLowerCase() === DEFAULT_COUNTRY_NAME)
   const clearState = useCallback(() => { setValue('stateId', '', { shouldDirty: true }) }, [setValue])
   const clearMailingState = useCallback(() => { setValue('mailingStateId', '', { shouldDirty: true }) }, [setValue])
   const clearMissionParish = useCallback(() => { setValue('missionParishId', '', { shouldDirty: true }) }, [setValue])
@@ -89,6 +96,14 @@ export default function PriestFormPage() {
   //#endregion
 
   //#region Effects
+  // A new pastor starts in the United States (the address and the mailing address); it is set once, when the lists arrive, so a country the person clears or changes later stays as chosen.
+  const countryDefaulted = useRef(false)
+  useEffect(() => {
+    if (isEdit || countryDefaulted.current || defaultCountry === undefined) return
+    countryDefaulted.current = true
+    if (getValues('countryId') === '') setValue('countryId', idToText(defaultCountry.id))
+    if (getValues('mailingCountryId') === '') setValue('mailingCountryId', idToText(defaultCountry.id))
+  }, [isEdit, defaultCountry, getValues, setValue])
   // A state belongs to one country: when the country changes, a state of another is cleared. The mission parish (kept by the Parish portal, no longer edited here) belongs to one parish: when the parish changes, it is cleared.
   useClearStaleValue(stateIsStale, stateId !== '', clearState)
   useClearStaleValue(mailingStateIsStale, mailingStateId !== '', clearMailingState)
@@ -169,11 +184,11 @@ export default function PriestFormPage() {
             <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={PRIEST_FIELD_LIMITS.name} />
             <FormTextField id="txtMiddleName" control={control} name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={PRIEST_FIELD_LIMITS.middleName} />
             <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={PRIEST_FIELD_LIMITS.name} />
-            <FormTextField id="dtpBirthDate" control={control} name="birthDate" label="Date Of Birth" type="date" required placeholder="Select date of birth" max={today} />
+            <FormTextField id="dtpBirthDate" control={control} name="birthDate" label="Date of Birth" type="date" required placeholder="Select date of birth" max={today} />
             <FormSelect id="ddlBloodGroup" control={control} name="bloodGroupId" label="Blood Group" required placeholder="Select blood group" options={toSelectOptions(o?.bloodGroups ?? [])} />
             <FormSelect id="ddlRole" control={control} name="roleId" label="Role" required disabled={isEdit} placeholder="Select role" options={toSelectOptions(o?.roles ?? [])} />
             <Show when={!isBishop}>
-              <FormSelect id="ddlParish" control={control} name="parishId" label="Name Of Parish" disabled={isEdit} placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} hint={isEdit ? 'A pastor is moved to another parish with Pastor Transfer.' : undefined} />
+              <FormSelect id="ddlParish" control={control} name="parishId" label="Name of Parish" disabled={isEdit} placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} hint={isEdit ? 'A pastor is moved to another parish with Pastor Transfer.' : undefined} />
               <Show when={!isEdit && roleId === String(PRIEST_ROLE.pastor) && parishId !== ''}>
                 <FormCheckbox id="chkIsParishPriest" control={control} name="isParishPriest" label="Parish Priest" />
               </Show>
@@ -193,19 +208,19 @@ export default function PriestFormPage() {
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={PRIEST_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(o?.countries ?? [])} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toStateOptions(states ?? [], countryId)} />
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
             <FormSpan><FormCheckbox id="chkMailingSameAsAddress" control={control} name="mailingSameAsAddress" label="Mailing Address Same As Above" /></FormSpan>
             <Show when={!mailingSameAsAddress}>
               <FormSpan><FormAddressLines control={control} id="txtaMailingAddress" name1="mailingAddressLine1" name2="mailingAddressLine2" label="Mailing Address" required maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
               <FormTextField id="txtMailingCity" control={control} name="mailingCity" label="Mailing City" required placeholder="Enter mailing city" maxLength={PRIEST_FIELD_LIMITS.city} />
               <FormSelect id="ddlMailingCountry" control={control} name="mailingCountryId" label="Mailing Country" required placeholder="Select mailing country" options={toSelectOptions(o?.countries ?? [])} />
               <FormSelect id="ddlMailingState" control={control} name="mailingStateId" label="Mailing State" required placeholder="Select mailing state" options={toStateOptions(states ?? [], mailingCountryId)} />
-              <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Mailing Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
+              <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Mailing Zip Code" required placeholder="Enter mailing zip code" inputFormat="zip" />
             </Show>
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionPhotoAndSignature" title="Photo And Signature" description="A PNG or JPEG file of at most 1 MB each; a new pastor's images are uploaded after the first save." icon={<Icon as={Image} />}>
+        <FormSection id="sectionPhotoAndSignature" title="Photo and Signature" description="A PNG or JPEG file of at most 1 MB each; a new pastor's images are uploaded after the first save." icon={<Icon as={Image} />}>
           <Grid cols={2} gap={6}>
               <PriestImageField
                 title="Photo"
@@ -240,7 +255,7 @@ export default function PriestFormPage() {
           </Grid>
         </FormSection>
 
-        <FormSection id="sectionAccessAndSecurity" title="Access And Security" description={isEdit ? 'Leave the password empty to keep the current one.' : 'Whether and how the pastor signs in.'} icon={<Icon as={KeyRound} />}>
+        <FormSection id="sectionAccessAndSecurity" title="Access and Security" description={isEdit ? 'Leave the password empty to keep the current one.' : 'Whether and how the pastor signs in.'} icon={<Icon as={KeyRound} />}>
           <FormGrid cols={4}>
             <FormSpan><FormCheckbox id="chkHasPortalAccess" control={control} name="hasPortalAccess" label="Allow Sign-In Access" /></FormSpan>
             <Show when={hasPortalAccess}>
@@ -249,7 +264,7 @@ export default function PriestFormPage() {
               <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required={!isEdit} placeholder="Re-enter password" maxLength={PRIEST_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             </Show>
             <Show when={isEdit}>
-              <FormCheckbox fieldAligned id="chkIsLocked" control={control} name="isLocked" label="Locked Out Of Account" />
+              <FormCheckbox fieldAligned id="chkIsLocked" control={control} name="isLocked" label="Locked Out of Account" />
             </Show>
             <FormCheckbox fieldAligned id="chkIsActive" control={control} name="isActive" label="Account Is Active" />
           </FormGrid>
@@ -267,7 +282,7 @@ export default function PriestFormPage() {
             </Show>
             <Show when={tab === 'history'}><PriestHistoryTab rows={existing.data?.history ?? []} /></Show>
             <Show when={tab === 'notes'}>
-              <FormSection level="secondary" id="sectionTags" title="Tags"><FormTextarea id="txtaNotes" control={control} name="notes" label="Tags" placeholder="Enter tags" rows={6} /></FormSection>
+              <FormSection level="secondary" id="sectionTags" title="Tags"><FormTextarea id="txtaNotes" control={control} name="notes" label="Tags" placeholder="Enter tags" rows={6} maxLength={PRIEST_FIELD_LIMITS.notes} showCount /></FormSection>
             </Show>
           </Stack>
         </FormSection>

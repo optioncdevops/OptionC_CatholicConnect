@@ -18,7 +18,7 @@ import { EmployerLogoCard } from './partials/EmployerLogoCard'
 const PAGE_TITLE = 'Employer Profile'
 
 /**
- * Employer Profile (`/employer-profile`, posters only): what job seekers read about the poster's diocese, parish or organization. The unit name is read only
+ * Employer Profile (`/employer-profile`, posters only): what job seekers read about the poster's diocese, parish or school. The unit name is read only
  * (it comes from Catholic Connect); About (rich text), Website (https) and the logo are the poster's; Save sends the profile, then the picked logo. The router's
  * poster guard sends a Job Seeker to the dashboard (the API refuses them with a 403 anyway).
  */

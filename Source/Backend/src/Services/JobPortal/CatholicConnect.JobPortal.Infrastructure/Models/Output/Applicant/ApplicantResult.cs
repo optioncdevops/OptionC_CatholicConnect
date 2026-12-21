@@ -307,13 +307,10 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Applicant
         /// <summary>Gets or sets the diocese name.</summary>
         public string? DioceseName { get; set; }
 
-        /// <summary>Gets or sets the vicariate name.</summary>
-        public string? VicariateName { get; set; }
-
         /// <summary>Gets or sets the parish name.</summary>
         public string? ParishName { get; set; }
 
-        /// <summary>Gets or sets the organization name.</summary>
+        /// <summary>Gets or sets the school name.</summary>
         public string? OrganizationName { get; set; }
 
         /// <summary>Gets or sets the headline.</summary>

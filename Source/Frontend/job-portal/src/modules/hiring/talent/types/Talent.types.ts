@@ -7,7 +7,7 @@ export interface TalentLookup {
   name: string
 }
 
-/** One of the own places of a Parish Poster (`kind` 1 Diocese, 2 Deanery (vicariate), 3 Parish). */
+/** One of the own places of a Parish or School Poster (`kind` 1 Diocese, 3 Parish, 4 School). */
 export interface TalentOwnPlace {
   kind: number
   id: number
@@ -15,7 +15,7 @@ export interface TalentOwnPlace {
 }
 
 /**
- * `Talent/GetTalentFilters` (PHASE.md JP7 section 3): `anyPlace` true for a Diocese or Organization Poster (any live place, searched through
+ * `Talent/GetTalentFilters` (PHASE.md JP7 section 3): `anyPlace` true for a Diocese Poster (any live place, searched through
  * `Job/GetAudiencePlaces`), false for a Parish Poster (its own three places in `ownPlaces`); the skills, employment types and workplace types to filter by.
  */
 export interface TalentFilterOptions {
@@ -26,7 +26,7 @@ export interface TalentFilterOptions {
   workplaceTypes: TalentLookup[]
 }
 
-/** A place as `Job/GetAudiencePlaces` sends it (`placeKind` 1 to 3; `parentName` the diocese of a deanery, "deanery, diocese" of a parish). */
+/** A place as `Job/GetAudiencePlaces` sends it (`placeKind` 1, 3 or 4; `parentName` the diocese of a parish, "parish, diocese" of a school). */
 export interface TalentPlaceOption {
   placeKind: number
   placeId: number
@@ -155,7 +155,6 @@ export interface TalentProfileSnapshot {
   firstName: string | null
   lastName: string | null
   dioceseName: string | null
-  vicariateName: string | null
   parishName: string | null
   organizationName: string | null
   headline: string | null
@@ -168,7 +167,7 @@ export interface TalentProfileSnapshot {
   badges: SnapshotBadge[] | null
 }
 
-/** A Place I Would Work (`kind` 1 Diocese, 2 Deanery, 3 Parish; `parentName` as the place picker). */
+/** A Place I Would Work (`kind` 1 Diocese, 3 Parish, 4 School; `parentName` as the place picker). */
 export interface TalentWantedPlace {
   kind: number
   name: string

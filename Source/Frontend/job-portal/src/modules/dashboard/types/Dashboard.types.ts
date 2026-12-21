@@ -4,12 +4,11 @@ import type { PagedResult } from '@app/api/unwrapEnvelope'
 export interface DashboardAccount {
   accountId: number
   dioceseName: string | null
-  vicariateName: string | null
   parishName: string | null
   organizationName: string | null
 }
 
-/** One fact of the account card (Diocese, Deanery, Parish, Organization). */
+/** One fact of the account card (Diocese, Parish, School). */
 export interface DashboardFact {
   label: string
   value: string | null

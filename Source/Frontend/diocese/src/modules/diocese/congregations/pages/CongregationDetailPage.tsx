@@ -36,7 +36,7 @@ const DETAIL_TABS: readonly CongregationDetailTab[] = [
   { key: 'institutions', label: 'Institutions', icon: <Icon as={Briefcase} />, render: (props) => <CongregationInstitutionsTab kind={props.kind} presence={props.presence} /> },
   { key: 'parishes', label: 'Parishes', icon: <Icon as={Church} />, render: (props) => <CongregationParishesTab {...props} /> },
   { key: 'documents', label: 'Documents', icon: <Icon as={FileText} />, render: (props) => <CongregationDocumentsTab {...props} /> },
-  { key: 'approvals', label: 'Approvals', icon: <Icon as={CircleCheck} />, render: (props) => <CongregationApprovalsTab kind={props.kind} canWrite={props.canWrite} presenceId={props.presence.id} /> },
+  { key: 'approvals', label: 'Proposals', icon: <Icon as={CircleCheck} />, render: (props) => <CongregationApprovalsTab kind={props.kind} canWrite={props.canWrite} presenceId={props.presence.id} /> },
 ]
 
 /** Congregation Details: the congregation's profile (the master card, read only, and the presence) and its houses, members, institutions, parish links and documents in the diocese. */

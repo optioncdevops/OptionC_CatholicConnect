@@ -33,24 +33,24 @@ export const toPreferencesInput = (v: PreferencesFormValues, isAdult: boolean): 
 })
 
 //#region Places
-/** The word of a place kind as the page shows it (`Diocese`, `Deanery`, `Parish`). */
+/** The word of a place kind as the page shows it (`Diocese`, `Parish`, `School`). */
 export const placeKindName = (kind: number): string => PLACE_KIND_OPTIONS.find((option) => option.value === idToText(kind))?.label ?? ''
 
-/** The key of a place from its kind and id (`Parish12`, `Deanery5`): the row id of the chosen list and the value of the pickers (rule F-20). */
+/** The key of a place from its kind and id (`Parish12`, `School5`): the row id of the chosen list and the value of the pickers (rule F-20). */
 export const placeKey = (place: Pick<PreferencePlace, 'kind' | 'id'>): string => `${placeKindName(place.kind)}${intToText(place.id)}`
 
-/** The text of a place in a picker: its name and, when it has one, its deanery or diocese (`St. Mary (North Deanery, Diocese Of X)`). */
+/** The text of a place in a picker: its name and, when it has one, its parish or diocese (`St. Mary School (St. Mary, Diocese Of X)`). */
 const placeLabel = (place: PreferencePlace): string => (place.parentName ? `${place.name} (${place.parentName})` : place.name)
 
 /** The placeholder of the place select for each kind. */
 const PLACE_PLACEHOLDERS: Readonly<Record<number, string>> = Object.freeze({
-  [PLACE_KIND.diocese]: 'Select diocese', [PLACE_KIND.deanery]: 'Select deanery', [PLACE_KIND.parish]: 'Select parish',
+  [PLACE_KIND.diocese]: 'Select diocese', [PLACE_KIND.parish]: 'Select parish', [PLACE_KIND.school]: 'Select school',
 })
 
 /** The placeholder of the place select for a kind (`Select parish`). */
 export const placePlaceholder = (kind: number): string => PLACE_PLACEHOLDERS[kind] ?? ''
 
-/** The query of a place search: the first places of a kind by name that start with the search, within a diocese when one is given (deaneries and parishes only). */
+/** The query of a place search: the first places of a kind by name that start with the search, within a diocese when one is given (parishes and schools only). */
 export const toPlaceQuery = (placeKind: number, search: string, dioceseId?: number): PreferencePlaceQuery => ({
   placeKind, search: emptyToUndefined(search), dioceseId: placeKind === PLACE_KIND.diocese ? undefined : dioceseId, pageNumber: 1, pageSize: PREFERENCE_LIMITS.pickerSize,
 })

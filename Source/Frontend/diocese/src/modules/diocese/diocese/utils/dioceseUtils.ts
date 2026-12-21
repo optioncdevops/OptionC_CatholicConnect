@@ -1,7 +1,18 @@
 import { isoDatePart } from '@app/utilities/dateFormat'
-import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
+import { digitsOnly, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { DioceseFormValues, DioceseInput, DioceseProfile, LookupOption } from '../types/Diocese.types'
+import { LANDLINE_DEFAULT_COUNTRY_CODE } from '../validators/Diocese.validator'
+
+/** The landline as the form shows it: a number of the United States (or of a record without a code) as `(999) 999-9999`, any other number as its digits. */
+export const toLandlineText = (code: string | null | undefined, phone: string | null | undefined): string =>
+  (code ?? LANDLINE_DEFAULT_COUNTRY_CODE) === LANDLINE_DEFAULT_COUNTRY_CODE ? formatUsPhone(digitsOnly(phone).length === 11 && digitsOnly(phone).startsWith('1') ? digitsOnly(phone).slice(1) : phone) : digitsOnly(phone)
+
+/** The landline as the view shows it: the code and the number (`+1 (202) 555-0123`); the number alone for a record saved without a code; a blank when there is no number. */
+export const toLandlineView = (code: string | null | undefined, phone: string | null | undefined): string => {
+  const number = toLandlineText(code, phone)
+  return number === '' || !code ? number : `${code} ${number}`
+}
 
 /** The routes of the diocese screen (rule F-22): one page, the diocese is the signed-in user's own. */
 export const DIOCESE_PATHS = Object.freeze({ details: '/diocese', home: '/' } as const)
@@ -29,8 +40,9 @@ export const toFormValues = (profile: DioceseProfile): DioceseFormValues => ({
   zipCode: formatUsZip(profile.zipCode),
   email: profile.email ?? '',
   mobile: formatUsPhone(profile.mobile),
-  phone: formatUsPhone(profile.phone),
-  fax: profile.fax ?? '',
+  landlineCountryCode: profile.landlineCountryCode ?? LANDLINE_DEFAULT_COUNTRY_CODE,
+  phone: toLandlineText(profile.landlineCountryCode, profile.phone),
+  fax: formatUsPhone(profile.fax),
   website: profile.website ?? '',
   history: profile.history ?? '',
   notes: profile.notes ?? '',
@@ -54,8 +66,9 @@ export const toInput = (v: DioceseFormValues): DioceseInput => ({
   countryId: toPositiveInt(v.countryId) ?? 0,
   email: v.email.trim(),
   mobile: v.mobile.trim(),
+  landlineCountryCode: emptyToUndefined(v.phone) === undefined ? null : v.landlineCountryCode,
   phone: emptyToUndefined(v.phone) ?? null,
-  fax: emptyToUndefined(v.fax) ?? null,
+  fax: emptyToUndefined(digitsOnly(v.fax)) ?? null,
   website: emptyToUndefined(v.website) ?? null,
   history: emptyToUndefined(v.history) ?? null,
   notes: emptyToUndefined(v.notes) ?? null,

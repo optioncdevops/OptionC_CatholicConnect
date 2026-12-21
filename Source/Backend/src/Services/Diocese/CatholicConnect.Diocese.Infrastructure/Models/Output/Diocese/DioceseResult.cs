@@ -96,7 +96,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Diocese
         public string? Mobile { get; set; }
 
         /// <summary>
-        /// Gets or sets the landline number.
+        /// Gets or sets the country calling code of the landline number; null for a record saved before the code existed.
+        /// </summary>
+        public string? LandlineCountryCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the landline number: national digits, or the text as it was saved before the number was normalised.
         /// </summary>
         public string? Phone { get; set; }
 
