@@ -6,7 +6,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor, Select } from '@app/components/formControls'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
+import { FormFieldLabel } from '@app/components/formControls/FormFieldLabel'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -107,12 +108,13 @@ export default function VicariateFormPage() {
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
             <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter Mobile Number" inputFormat="phone" />
-            <Stack gap={0}>
-              <Grid cols="1-2" align="end">
-                <Select id="ddlLandlineCountryCode" label="Phone (Landline)" placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
+            <div className="flex min-w-0 flex-col gap-1">
+              <FormFieldLabel label="Phone (Landline)" htmlFor="ddlLandlineCountryCode" />
+              <div className="grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-2">
+                <Select id="ddlLandlineCountryCode" label="Landline country code" hideLabel placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
                 <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline) Number" hideLabel type="tel" placeholder="Enter Phone (Landline)" inputFormat={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? 'phone' : 'digits'} maxLength={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? undefined : 14} />
-              </Grid>
-            </Stack>
+              </div>
+            </div>
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter Email" maxLength={VICARIATE_FIELD_LIMITS.email} />
           </FormGrid>
         </FormSection>
