@@ -8,6 +8,7 @@ export const SETTINGS_FIELD_LIMITS = Object.freeze({
 
 export const SETTINGS_MESSAGES = Object.freeze({
   nameRequired: 'Name Is Required.',
+  yearLevelRequired: 'Year Level Is Required.',
   stageRequired: 'Stage Is Required.',
   gradeRequired: 'Grade Is Required.',
   philosophyRequired: 'Philosophy Credit Hours Are Required.',
@@ -17,9 +18,9 @@ export const SETTINGS_MESSAGES = Object.freeze({
   retentionRange: `Enter ${String(SETTINGS_FIELD_LIMITS.retentionMin)} To ${String(SETTINGS_FIELD_LIMITS.retentionMax)} Years.`,
 } as const)
 
-const name = (limit: number) => z.string().trim().min(1, SETTINGS_MESSAGES.nameRequired).max(limit)
+const name = (limit: number, required: string = SETTINGS_MESSAGES.nameRequired) => z.string().trim().min(1, required).max(limit)
 
-export const yearLevelSchema = z.object({ name: name(SETTINGS_FIELD_LIMITS.yearLevelName), stage: z.string().min(1, SETTINGS_MESSAGES.stageRequired) })
+export const yearLevelSchema = z.object({ name: name(SETTINGS_FIELD_LIMITS.yearLevelName, SETTINGS_MESSAGES.yearLevelRequired), stage: z.string().min(1, SETTINGS_MESSAGES.stageRequired) })
 
 export const gradeSchema = z.object({
   grade: z.string().trim().min(1, SETTINGS_MESSAGES.gradeRequired).max(SETTINGS_FIELD_LIMITS.grade),

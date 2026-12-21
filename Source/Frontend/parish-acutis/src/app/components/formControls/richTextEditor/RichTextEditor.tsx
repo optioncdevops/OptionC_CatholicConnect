@@ -154,17 +154,33 @@ function RichTextEditorField({
           contentEditable={!isEditingDisabled}
           suppressContentEditableWarning
           data-placeholder={placeholder}
-          onInput={() => {
-            if (maxLength !== undefined) {
-              // Only an edit that grows the text past the limit is undone, so a text already over it can still be shortened.
-              const len = editorRef.current?.textContent?.length ?? 0;
-              if (len > maxLength && len > plainLength) {
-                document.execCommand("undo");
-                return;
-              }
+          onBeforeInput={(event) => {
+            // At the limit, typed characters are refused before they reach the text (nothing typed so far is touched); a selection being replaced frees its own length.
+            if (maxLength === undefined) {return;}
+            const typed = event.data;
+            const room = maxLength - (editorRef.current?.textContent?.length ?? 0) + (window.getSelection()?.toString().length ?? 0);
+            if (typed.length > room) {
+              event.preventDefault();
+              if (room > 0) {document.execCommand("insertText", false, typed.slice(0, room));}
             }
-            emitChange();
           }}
+          onPaste={(event) => {
+            // A paste longer than the room left is cut to fit (as plain text); a paste that fits keeps its formatting.
+            if (maxLength === undefined) {return;}
+            const text = event.clipboardData.getData("text/plain");
+            const room = maxLength - (editorRef.current?.textContent?.length ?? 0) + (window.getSelection()?.toString().length ?? 0);
+            if (text.length > room) {
+              event.preventDefault();
+              if (room > 0) {document.execCommand("insertText", false, text.slice(0, room));}
+            }
+          }}
+          onDrop={(event) => {
+            // A drop that would pass the limit is refused.
+            if (maxLength === undefined) {return;}
+            const text = event.dataTransfer.getData("text/plain");
+            if ((editorRef.current?.textContent?.length ?? 0) + text.length > maxLength) {event.preventDefault();}
+          }}
+          onInput={emitChange}
           onBlur={emitChange}
           onKeyUp={refreshToolbar}
           onMouseUp={refreshToolbar}

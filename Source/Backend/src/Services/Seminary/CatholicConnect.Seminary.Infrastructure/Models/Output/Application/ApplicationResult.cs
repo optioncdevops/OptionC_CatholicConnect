@@ -359,6 +359,9 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Application
 
         /// <summary>Gets or sets the active states, each with its country.</summary>
         public List<AdmissionStateOptionResult> States { get; set; } = [];
+
+        /// <summary>Gets or sets the active ethnicities (dbo.Ethnicity, script 943).</summary>
+        public List<AdmissionOptionResult> Ethnicities { get; set; } = [];
     }
 
     /// <summary>
