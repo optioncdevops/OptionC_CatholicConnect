@@ -4,7 +4,7 @@ import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormRichTextEditor, FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
@@ -60,7 +60,7 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
   //#endregion
 
   //#region Functions
-  const pageTitle = target.id === undefined ? 'Add House' : 'Edit House'
+  const pageTitle = target.id === undefined ? 'Add House' : canWrite ? 'Edit House' : 'View House'
   const today = todayIsoDate()
   const houseTypeOptions = toLookupOptions(options.data?.houseTypes ?? [])
   const parishOptions = toParishOptions(parishes.data ?? [])
@@ -121,7 +121,7 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormTextarea id="txtaHouseNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} showCount />
+          <FormRichTextEditor id="txtaHouseNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} minHeight={140} />
         </FormSection>
 
         <FormActions>

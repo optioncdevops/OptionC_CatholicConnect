@@ -294,6 +294,7 @@ export const CONGREGATION_ASSIGNMENT_LIMITS = Object.freeze({ placeName: 200, ci
 /** The texts of the RC4 rules, the same as the server's. */
 export const CONGREGATION_ASSIGNMENT_MESSAGES = Object.freeze({
   memberRequired: 'Member Is Required.',
+  kindRequired: 'Kind is required.',
   kindInvalid: 'Select A Valid Assignment Kind.',
   placeRequired: 'Place Is Required.',
   placeNameTooLong: 'Place Name Must Be 200 Characters Or Fewer.',
@@ -331,7 +332,7 @@ export const congregationAssignmentSchema = (needsMember: boolean) =>
   z
     .object({
       memberId: z.string(),
-      assignmentKind: z.string().refine((value) => [...LIST_KINDS, ...PLACE_KINDS].includes(value), CONGREGATION_ASSIGNMENT_MESSAGES.kindInvalid),
+      assignmentKind: z.string().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.kindRequired).refine((value) => [...LIST_KINDS, ...PLACE_KINDS].includes(value), CONGREGATION_ASSIGNMENT_MESSAGES.kindInvalid),
       targetId: z.string(),
       placeName: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.placeName, CONGREGATION_ASSIGNMENT_MESSAGES.placeNameTooLong),
       placeCity: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.city, CONGREGATION_ASSIGNMENT_MESSAGES.cityTooLong),

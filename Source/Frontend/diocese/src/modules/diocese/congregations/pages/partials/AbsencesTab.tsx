@@ -112,7 +112,7 @@ function AbsencesList({ kind, presenceId, member, canWrite }: AbsencesListProps)
       <FilterBar>
         <Select id={`filter${kind.label}${idPart}AbsenceStatus`} label="Status" placeholder="All" clearable options={[...ABSENCE_STATUS_FILTER_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Show when={canWrite}>
-          <FilterAction>
+          <FilterAction flush>
             <Button id={`btnAdd${kind.label}${idPart}Absence`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'absence', 'add'), { state: toRecordState(presenceId, member) }) }}>Add Absence</Button>
           </FilterAction>
         </Show>

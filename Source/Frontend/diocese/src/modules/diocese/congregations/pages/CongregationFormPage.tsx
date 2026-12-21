@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormRichTextEditor, FormTextField, InputField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -213,7 +213,7 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.presenceNotes} showCount />
+          <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.presenceNotes} minHeight={140} />
         </FormSection>
 
         <FormActions>

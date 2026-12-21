@@ -1,5 +1,5 @@
 import type { Control, FieldPath } from 'react-hook-form'
-import { FormGrid, FormSection, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { FormGrid, FormSection, FormSelect, FormRichTextEditor, FormTextField } from '@app/components/formControls'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import type { CongregationMemberFormValues } from '../../types/Congregation.types'
 import { MEMBER_STATUS_OPTIONS } from '../../utils/congregationUtils'
@@ -31,7 +31,7 @@ export function MemberFields<T extends CongregationMemberFormValues>({ control, 
       </FormGrid>
       </FormSection>
       <FormSection id="sectionMemberNotes" title="Notes">
-      <FormTextarea id="txtaMemberNotes" control={control} name={name('notes')} label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_MEMBER_LIMITS.notes} showCount />
+      <FormRichTextEditor id="txtaMemberNotes" control={control} name={name('notes')} label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_MEMBER_LIMITS.notes} minHeight={140} />
       </FormSection>
     </>
   )

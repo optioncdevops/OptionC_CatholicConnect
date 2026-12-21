@@ -14,7 +14,7 @@ import { useDeletePriest, usePriestList } from '../hooks/usePriests'
 import type { PriestSummary } from '../types/Priest.types'
 import { PRIEST_PATHS, priestRoleText, toPriestQuery } from '../utils/priestUtils'
 
-const PAGE_TITLE = 'Pastors Details'
+const PAGE_TITLE = 'Parish Clergy'
 
 /** The list opens sorted by first name (the order the API returns with no sort), so the First Name header shows the active sort and its direction. */
 const FIRST_NAME_SORT: TableState = { ...INITIAL_TABLE_STATE, sorting: [{ id: 'firstName', desc: false }] }

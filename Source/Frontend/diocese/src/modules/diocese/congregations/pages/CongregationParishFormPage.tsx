@@ -4,7 +4,7 @@ import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormRichTextEditor, FormTextField, InputField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
@@ -104,7 +104,7 @@ function ParishLinkForm({ kind, target, link }: { kind: CongregationKindConfig; 
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormTextarea id="txtaLinkNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} showCount />
+          <FormRichTextEditor id="txtaLinkNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.notes} minHeight={140} />
         </FormSection>
 
         <FormActions>
