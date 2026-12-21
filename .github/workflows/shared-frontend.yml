@@ -19,14 +19,16 @@ on:
   workflow_call:
     inputs:
       # ============================================================================================
-      # WHERE THE TEST AND BUILD RUN (one place):  windows-latest  or  ubuntu-latest
-      # The code is developed and deployed on Windows (IIS), so Windows is the default.
+      # WHERE THE TEST AND BUILD RUN (one place): a JSON list of runner labels.
+      # Default: your own Windows runner (the labels of the deploy job), so GitHub bills no runner minutes.
+      # '["windows-latest"]' or '["ubuntu-latest"]' would use a GitHub-hosted machine again, billed per minute
+      # on a private repository (Windows at twice the Linux rate).
       # ============================================================================================
       runner:
-        description: 'GitHub-hosted runner for the test and build job: windows-latest or ubuntu-latest'
+        description: 'JSON list of runner labels for the test and build job: ["self-hosted","windows"] (default) or a GitHub-hosted one such as ["windows-latest"]'
         required: false
         type: string
-        default: 'windows-latest'
+        default: '["self-hosted","windows"]'
       # ============================================================================================
       # CHANGE THE ENVIRONMENT HERE (one place, applies to every frontend app):
       #   pilot    -> npm run build:pilot    (uses .env.pilot of each app)   GitHub environment: pilot
@@ -53,9 +55,13 @@ jobs:
   # ---------------------------------------------------------------- CHECK, THEN LIVE BUILD
   build:
     name: Check and build ${{ inputs.app }}
-    # a pull request is only tested and built when it comes from dev (the dev -> master pull request); any other pull request skips this job
-    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
-    runs-on: ${{ inputs.runner }}
+    # a pull request is only tested and built when it comes from dev of THIS repository (the dev -> master pull request); any other
+    # pull request skips this job. The job runs on the self-hosted server, so a pull request from a fork (even from a branch also
+    # named dev) must never run its code there: hence the repository check.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ${{ fromJSON(inputs.runner) }}
     timeout-minutes: 30
     defaults:
       run:
@@ -163,7 +169,7 @@ jobs:
           $source      = Join-Path $PWD 'package'
           $backupRoot  = Join-Path $base "_deploy_backups\frontend-$name"
           $backup      = Join-Path $backupRoot $env:GITHUB_RUN_NUMBER
-          $keepBackups = 5
+          $keepBackups = 2          # the 2 newest backups: this deployment's (the version live before it) and the one before; older ones are deleted
 
           if (-not (Test-Path (Join-Path $source 'index.html'))) { throw "Package not found or incomplete: $source" }
           if (-not (Test-Path $target)) { throw "Folder not found on server: $target" }
