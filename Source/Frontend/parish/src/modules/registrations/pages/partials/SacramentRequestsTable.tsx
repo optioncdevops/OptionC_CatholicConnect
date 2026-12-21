@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Show, Stack } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useSacramentRequests } from '../../hooks/useSacramentRequests'
@@ -67,13 +67,15 @@ export function SacramentRequestsTable({ canWrite, pageTitle }: SacramentRequest
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
-        <Select id="filterRegister" label="Register" placeholder="Select register" options={REGISTER_OPTIONS} value={kind} onChange={changeKind} />
-        <Select id="filterRequestStatus" label="Status" placeholder="Select status" options={STATUS_OPTIONS} value={status} onChange={changeStatus} />
-      </FilterBar>
       <DataTable
-        level="secondary"
+        embedded
         id="tblSacramentRequests"
+        filters={
+          <>
+          <Select id="filterRegister" label="Register" placeholder="Select register" options={REGISTER_OPTIONS} value={kind} onChange={changeKind} />
+          <Select id="filterRequestStatus" label="Status" placeholder="Select status" options={STATUS_OPTIONS} value={status} onChange={changeStatus} />
+          </>
+        }
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

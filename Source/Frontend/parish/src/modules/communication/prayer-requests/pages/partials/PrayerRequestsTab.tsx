@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Check, EyeOff, HandHeart, ShieldCheck, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
+import { Check, EyeOff, HandHeart, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
@@ -8,7 +8,6 @@ import { InputField, Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { PillButton, WallCard } from '@app/components/prayer'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, Skeleton, type BadgeTone } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
@@ -106,15 +105,8 @@ export function PrayerRequestsTab({ pageTitle, canWrite }: PrayerRequestsTabProp
           </Row>
         </Alert>
       </Show>
-      <Card
-        id="cardPrayerRequests"
-        title="Prayer Requests"
-        actions={total === 0 ? undefined : <Text size="sm" weight="semibold" tone="muted">{`${intToText(total)} ${total === 1 ? 'request' : 'requests'}`}</Text>}
-        icon={<Icon as={ShieldCheck} />}
-        header="line"
-      >
-        <Stack gap={4}>
-          <FilterBar fit tight>
+      <Stack gap={4}>
+          <FilterBar wide>
             <Select id="filterPrayerCategory" label="Category" placeholder="All Categories" value={filters.category} onChange={(value) => { changeFilter('category', value) }} options={CATEGORY_OPTIONS} />
             <Select id="filterPrayerStatus" label="Status" placeholder="All Statuses" value={filters.status} onChange={(value) => { changeFilter('status', value) }} options={STATUS_OPTIONS.map((option) => (option.value === String(PRAYER_STATUS.pending) && waiting > 0 ? { ...option, label: `${option.label} (${intToText(waiting)})` } : option))} />
             <InputField id="txtPrayerRequestSearch" label="Search" placeholder="Search Prayer Requests..." value={searchText} onChange={(e) => { setSearchText(e.target.value); setPageSize(PAGE_STEP) }} />
@@ -122,6 +114,9 @@ export function PrayerRequestsTab({ pageTitle, canWrite }: PrayerRequestsTabProp
               <Button id="btnClearPrayerFilters" variant="outline" startIcon={<Icon as={Undo2} />} disabled={category === undefined && status === undefined && searchText === ''} onClick={() => { setFilters(INITIAL_PRAYER_FILTERS); setSearchText(''); setPageSize(PAGE_STEP) }}>Reset Filters</Button>
             </FilterAction>
           </FilterBar>
+          <Show when={total > 0}>
+            <Text size="sm" weight="semibold" tone="muted">{`${intToText(total)} ${total === 1 ? 'request' : 'requests'}`}</Text>
+          </Show>
           <Show when={isLoading}>
             <Grid cols={2} gap={3}>
               <Skeleton height="lg" />
@@ -165,7 +160,6 @@ export function PrayerRequestsTab({ pageTitle, canWrite }: PrayerRequestsTabProp
             <Button id="btnShowMorePrayerRequests" variant="outline" loading={isFetching} onClick={() => { setPageSize((current) => current + PAGE_STEP) }}>Show More</Button>
           </Show>
         </Stack>
-      </Card>
       <ConfirmDialog
         id="dlgDeclinePrayerRequest"
         open={toDecline !== null}
