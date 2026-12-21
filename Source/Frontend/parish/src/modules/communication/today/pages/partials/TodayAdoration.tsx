@@ -51,9 +51,11 @@ export function TodayAdoration({ pageTitle, canWrite }: TodayAdorationProps) {
     <PortalCard
       id="cardTodayAdoration" icon={<Icon as={Church} size="md" />}
       title="Eucharistic Adoration"
-      description={planned && data ? [adorationDayLine(data), first && last ? `${hourLabel(first.startHour)} - ${hourLabel(last.startHour + 1)}` : ''].filter((part) => part !== '').join(' · ') : undefined}
     >
       <Stack gap={3}>
+        <Show when={planned && data !== undefined}>
+          <Text size="sm" weight="semibold">{[data ? adorationDayLine(data) : '', first && last ? `${hourLabel(first.startHour)} - ${hourLabel(last.startHour + 1)}` : ''].filter((part) => part !== '').join(' · ')}</Text>
+        </Show>
         <Text size="sm" tone="muted">Choose an hour to keep watch with the Lord. Hours with fewer than two adorers are outlined.</Text>
         <Show when={adoration.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(adoration.error)}</Alert>
