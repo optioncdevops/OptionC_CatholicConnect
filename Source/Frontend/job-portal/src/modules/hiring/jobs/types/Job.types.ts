@@ -18,7 +18,7 @@ export interface JobRow {
 
 /** The full job of the Edit Job and Job Details pages (`JobResult`); the rich-text parts are sanitised HTML. */
 export interface JobDetail extends JobRow {
-  /** 1 diocese, 2 parish, 3 organization, 4 institution. */
+  /** 1 diocese, 2 parish, 3 school (JP11). */
   hiringKind: number
   hiringId: number
   curiaOffice: string | null
@@ -76,7 +76,7 @@ export interface JobSkill extends JobOption {
   isActive: boolean
 }
 
-/** One unit the poster may hire for: the poster's own unit first, then the institutions it sponsors. */
+/** One unit the poster may hire for: the poster's own diocese, parish or school (JP11). */
 export interface HiringUnit {
   hiringKind: number
   hiringId: number
@@ -208,8 +208,8 @@ export interface JobFormValues {
 }
 
 /**
- * A place of a job's audience as the API sends it (`PlaceView`). `placeKind`: 0 Everyone, 1 Diocese, 2 Vicariate (shown as Deanery), 3 Parish; `placeId` is 0
- * for Everyone. `parentName`: the diocese of a vicariate, "vicariate, diocese" of a parish, else null.
+ * A place of a job's audience as the API sends it (`PlaceView`). `placeKind`: 0 Everyone, 1 Diocese, 3 Parish, 4 School; `placeId` is 0
+ * for Everyone. `parentName`: the diocese of a parish, "parish, diocese" of a school, else null.
  */
 export interface AudiencePlace {
   placeKind: number
@@ -237,7 +237,7 @@ export interface AudienceGroupKind {
 }
 
 /**
- * Who can see a job (`Job/GetJobAudience`). `anyPlace`: the poster may choose any diocese, vicariate or parish (Diocese or Organization Poster); false for a Parish
+ * Who can see a job (`Job/GetJobAudience`). `anyPlace`: the poster may choose any diocese, parish or school (Diocese Poster); false for a Parish or School
  * Poster. `groups`: the chosen groups (JP8, none when the job is not limited to groups); `groupKinds`: the kinds the step offers (read from the API, never a constant).
  * `version`: the job's version when read, sent back unchanged with the save (a job changed since then is refused, 409).
  */
@@ -272,7 +272,7 @@ export interface JobAudienceInput {
   version: number
 }
 
-/** The query of `Job/GetAudiencePlaces`: one kind (1 to 3), a name-prefix search and, for vicariates and parishes, an optional diocese; sorted by name, then id. */
+/** The query of `Job/GetAudiencePlaces`: one kind (1, 3 or 4), a name-prefix search and, for parishes and schools, an optional diocese; sorted by name, then id. */
 export interface AudiencePlaceQuery {
   placeKind: number
   search?: string

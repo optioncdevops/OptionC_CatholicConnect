@@ -25,12 +25,11 @@ export const DASHBOARD_PATHS = Object.freeze({
   job: '/job',
 } as const)
 
-/** The place of the account as facts of the account card: Diocese, Deanery (the vicariate), Parish, Organization (a fact without a value is left out by the card). */
+/** The place of the account as facts of the account card: Diocese, Parish, School (a fact without a value is left out by the card). */
 export const accountFacts = (account: DashboardAccount | undefined): DashboardFact[] => [
   { label: 'Diocese', value: account?.dioceseName ?? null },
-  { label: 'Deanery', value: account?.vicariateName ?? null },
   { label: 'Parish', value: account?.parishName ?? null },
-  { label: 'Organization', value: account?.organizationName ?? null },
+  { label: 'School', value: account?.organizationName ?? null },
 ]
 
 /** A count as tile text (`0` when the API sent none). */

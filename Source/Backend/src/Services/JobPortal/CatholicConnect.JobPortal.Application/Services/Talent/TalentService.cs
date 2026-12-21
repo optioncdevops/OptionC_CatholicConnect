@@ -19,7 +19,7 @@ namespace CatholicConnect.JobPortal.Application.Services.Talent
         /// <remarks>
         /// Purpose: The filters of the Talent Search page (T1).
         /// Request Flow: TalentController.GetTalentFilters() -> TalentService.GetTalentFiltersAsync() -> ITalentRepository.GetTalentFiltersAsync().
-        /// Business Logic: AnyPlace is false for a Parish Poster, who may filter only on its own diocese, deanery and parish (OwnPlaces); the others pick any live
+        /// Business Logic: AnyPlace is false for a Parish Poster, who may filter only on its own diocese and parish (a School Poster: also its school) (OwnPlaces); the others pick any live
         /// place through Job/GetAudiencePlaces.
         /// Response Details: Success with "Data retrieved successfully."; Forbidden when the account is no longer a current Poster; InternalServerError (logged).
         /// </remarks>

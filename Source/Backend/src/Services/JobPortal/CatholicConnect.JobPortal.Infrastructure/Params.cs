@@ -78,18 +78,18 @@ namespace CatholicConnect.JobPortal.Infrastructure
             /// (usp_Preference_Manage 2).</summary>
             public const string Places = "@Places";
 
-            /// <summary>The kind of place a picker lists (1 dioceses, 2 vicariates, 3 parishes; usp_JobAudience_Manage 3, usp_Preference_Manage 3).</summary>
+            /// <summary>The kind of place a picker lists (1 dioceses, 3 parishes, 4 schools; usp_JobAudience_Manage 3, usp_Preference_Manage 3).</summary>
             public const string PlaceKind = "@PlaceKind";
 
             /// <summary>The diocese a place picker is limited to (usp_JobAudience_Manage 3, usp_Preference_Manage 3), or the hiring diocese Find Jobs filters on
             /// (usp_JobSearch_Manage 2); NULL for none.</summary>
             public const string DioceseId = "@DioceseId";
 
-            /// <summary>The kind of the hiring unit (1 diocese, 2 parish, 3 organization, 4 institution): of a job (usp_Job_Manage) or the Find Jobs filter
+            /// <summary>The kind of the hiring unit (1 diocese, 2 parish, 3 school): of a job (usp_Job_Manage) or the Find Jobs filter
             /// (usp_JobSearch_Manage 2).</summary>
             public const string HiringKind = "@HiringKind";
 
-            /// <summary>The category (dbo.InstitutionRoleCategory id): of a job (usp_Job_Manage) or the Find Jobs filter (usp_JobSearch_Manage 2).</summary>
+            /// <summary>The category (JobPortal.JobCategory id): of a job (usp_Job_Manage) or the Find Jobs filter (usp_JobSearch_Manage 2).</summary>
             public const string CategoryId = "@CategoryId";
 
             /// <summary>Employment type ids as a JSON array: the preferences (usp_Preference_Manage 2) or the Find Jobs filter (usp_JobSearch_Manage 2).</summary>
@@ -107,7 +107,7 @@ namespace CatholicConnect.JobPortal.Infrastructure
             /// <summary>The location of a job (JobController) or the place of an in-person or phone interview (usp_Interview_Manage 1, ApplicantController).</summary>
             public const string Location = "@Location";
 
-            /// <summary>The length of a counting window in minutes: sign-in and password reset (SignInLimits.WindowMinutes, PasswordResetLimits.WindowMinutes; AuthenticationController) or the message rate (HiringLimits.MessageWindowMinutes; usp_ApplicationMessage_Manage 1).</summary>
+            /// <summary>The length of a counting window in minutes: the message rate (HiringLimits.MessageWindowMinutes; usp_ApplicationMessage_Manage 1).</summary>
             public const string WindowMinutes = "@WindowMinutes";
 
             /// <summary>A note: of the unit (usp_Applicant_Manage 1 and 2), of an interview proposal or cancellation, or the seeker's "times that suit me" (usp_Interview_Manage); plain text.</summary>
@@ -317,40 +317,12 @@ namespace CatholicConnect.JobPortal.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the AuthenticationController procedures and queries (JobPortal.usp_Account_Manage, QueryText.OrganizationUsersByEmail,
-        /// JobPortal.usp_Authentication_SignIn, JobPortal.usp_PasswordReset_Manage).
+        /// Parameters of the AuthenticationController procedure (JobPortal.usp_Account_Manage) that no other controller uses.
         /// </summary>
         public static class Authentication
         {
-            /// <summary>The e-mail CFR proved, or the e-mail typed on the sign-in and forgot-password forms.</summary>
-            public const string Email = "@Email";
-
-            /// <summary>The organization users of the e-mail read from optionccom_ed, as a JSON array (ActionId 1).</summary>
-            public const string OrganizationUsers = "@OrganizationUsers";
-
-            /// <summary>The password typed on the sign-in form; checked in SQL Server only (dbo.fn_PasswordMatches), never logged.</summary>
-            public const string Password = "@Password";
-
-            /// <summary>The wrong passwords within the window that lock an e-mail (SignInLimits.MaxFailures).</summary>
-            public const string MaxFailures = "@MaxFailures";
-
-            /// <summary>How long a locked e-mail stays locked, in minutes (SignInLimits.LockMinutes).</summary>
-            public const string LockMinutes = "@LockMinutes";
-
-            /// <summary>The SHA-256 of a reset token as lower-case hexadecimal (the token itself is never stored).</summary>
-            public const string TokenHash = "@TokenHash";
-
-            /// <summary>The new password of a reset; encrypted in SQL Server (dbo.usp_Password_Encrypt), never logged.</summary>
-            public const string NewPassword = "@NewPassword";
-
-            /// <summary>The minutes a reset token stays valid (PasswordResetLimits.ExpiryMinutes).</summary>
-            public const string ExpiryMinutes = "@ExpiryMinutes";
-
-            /// <summary>The most reset tokens one user can be sent within the window (PasswordResetLimits.MaxRequests).</summary>
-            public const string MaxRequests = "@MaxRequests";
-
-            /// <summary>The dbo.UserDetails id the password check matched (JobPortal.usp_Account_PasswordSignIn).</summary>
-            public const string UserId = "@UserId";
+            /// <summary>The CFR user id the launch exchange proved (auth.User.CFRUserId of CFRSaaSApps), ActionId 1.</summary>
+            public const string CfrUserId = "@CfrUserId";
         }
 
         /// <summary>

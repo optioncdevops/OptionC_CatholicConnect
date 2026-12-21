@@ -32,7 +32,6 @@ global using CatholicConnect.JobPortal.Infrastructure.Interfaces.SavedJob;
 global using CatholicConnect.JobPortal.Infrastructure.Interfaces.Talent;
 global using CatholicConnect.JobPortal.Infrastructure.Models.Input.Applicant;
 global using CatholicConnect.JobPortal.Infrastructure.Models.Input.Application;
-global using CatholicConnect.JobPortal.Infrastructure.Models.Input.Authentication;
 global using CatholicConnect.JobPortal.Infrastructure.Models.Input.BackgroundJob;
 global using CatholicConnect.JobPortal.Infrastructure.Models.Input.Employer;
 global using CatholicConnect.JobPortal.Infrastructure.Models.Input.FormTemplate;

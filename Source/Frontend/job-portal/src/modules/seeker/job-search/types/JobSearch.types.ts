@@ -16,7 +16,7 @@ export interface JobFilterOptions {
 
 /**
  * One job of a list (Find Jobs, Similar Jobs, the employer's jobs, Saved Jobs, Recently Viewed: `JobCard` of the contract). `hiringKind`: 1 diocese, 2 parish,
- * 3 organization, 4 institution. The salary fields are null unless the job shows its salary; `salaryPer` 1 per hour, 2 per month, 3 per year. `postedAt` is a
+ * 3 school. The salary fields are null unless the job shows its salary; `salaryPer` 1 per hour, 2 per month, 3 per year. `postedAt` is a
  * UTC instant, `closingDate` a date.
  */
 export interface JobCard {
@@ -188,7 +188,7 @@ export interface JobPageFact {
 
 /**
  * Why a job is on Jobs for You (`reasons` of `JobSearch/GetJobsForYou`, PHASE.md JP6 D6-11): `skillMatches` the seeker's skills the job asks for (at most 5
- * counted), `employmentType` / `workplaceType` the job's type is in the preferences, `place` 0 none, 1 own parish, 2 own deanery, 3 own diocese, 4 a place
+ * counted), `employmentType` / `workplaceType` the job's type is in the preferences, `place` 0 none, 1 own parish, 2 own school, 3 own diocese, 4 a place
  * the seeker would work, `isNew` posted in the last 7 days.
  */
 export interface JobForYouReasons {

@@ -2,7 +2,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Job
 {
     /// <summary>
     /// FluentValidation validator for one AudiencePlaceDTO (phase JP2, PHASE.md section 2): a kind of 0 to 3 (AudienceKind), an id of 0 for Everyone and above 0
-    /// for a diocese, deanery (vicariate) or parish. Whether the place exists, is live and (for a Parish Poster) is one of its own is the procedure's rule.
+    /// for a diocese, parish or school (JP11; the deanery, kind 2, is retired). Whether the place exists, is live and (for a Parish Poster) is one of its own is the procedure's rule.
     /// </summary>
     public class AudiencePlaceDTOValidator: AbstractValidator<AudiencePlaceDTO>
     {
@@ -11,9 +11,9 @@ namespace CatholicConnect.JobPortal.API.Validators.Job
         /// </summary>
         public AudiencePlaceDTOValidator()
         {
-            RuleFor(place => place.PlaceKind).InclusiveBetween((int)AudienceKind.Everyone, (int)AudienceKind.Parish).WithMessage(JobPortalMessages.AudienceInvalid);
+            RuleFor(place => place.PlaceKind).Must(kind => kind == (int)AudienceKind.Everyone || AudienceLimits.PlaceKinds.Contains(kind)).WithMessage(JobPortalMessages.AudienceInvalid);
             RuleFor(place => place.PlaceId).Equal(0).WithMessage(JobPortalMessages.AudienceInvalid).When(place => place.PlaceKind == (int)AudienceKind.Everyone);
-            RuleFor(place => place.PlaceId).GreaterThan(0).WithMessage(JobPortalMessages.AudienceInvalid).When(place => place.PlaceKind is >= (int)AudienceKind.Diocese and <= (int)AudienceKind.Parish);
+            RuleFor(place => place.PlaceId).GreaterThan(0).WithMessage(JobPortalMessages.AudienceInvalid).When(place => AudienceLimits.PlaceKinds.Contains(place.PlaceKind));
         }
     }
 
@@ -62,8 +62,8 @@ namespace CatholicConnect.JobPortal.API.Validators.Job
     }
 
     /// <summary>
-    /// FluentValidation validator for AudiencePlaceQueryDTO (the place picker): the paging and search of PagedQueryDTOValidator, a kind of diocese, deanery
-    /// (vicariate) or parish, a diocese filter above 0 when sent, and no sort other than by name.
+    /// FluentValidation validator for AudiencePlaceQueryDTO (the place picker): the paging and search of PagedQueryDTOValidator, a kind of diocese, parish
+    /// or school, a diocese filter above 0 when sent, and no sort other than by name.
     /// </summary>
     public class AudiencePlaceQueryDTOValidator: AbstractValidator<AudiencePlaceQueryDTO>
     {
@@ -74,7 +74,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Job
         {
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.SortBy).Must(sortBy => AudienceLimits.SortColumns.Contains(sortBy, StringComparer.OrdinalIgnoreCase)).WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrWhiteSpace(input.SortBy));
-            RuleFor(input => input.PlaceKind).InclusiveBetween((int)AudienceKind.Diocese, (int)AudienceKind.Parish).WithMessage(JobPortalMessages.PlaceKindInvalid);
+            RuleFor(input => input.PlaceKind).Must(kind => AudienceLimits.PlaceKinds.Contains(kind)).WithMessage(JobPortalMessages.PlaceKindInvalid);
             RuleFor(input => input.DioceseId).GreaterThan(0).WithMessage(JobPortalMessages.DioceseFilterInvalid).When(input => input.DioceseId.HasValue);
         }
     }

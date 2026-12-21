@@ -4,9 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRadioGroup, FormRequiredNote, FormTextField } from '@app/components/formControls'
+import { Form, FormActions, FormRadioGroup, FormTextField } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
+import { joinDateTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { usePublishJob } from '../hooks/useJobs'
 import type { JobPublishFormValues } from '../types/Job.types'
@@ -76,11 +77,10 @@ function JobPublishForm({ jobId, pageTitle, onClose, onPublished, onAudience }: 
   //#region Render
   return (
     <Form id="formJobPublish" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting}>
-      <FormRadioGroup control={control} id="rdoJobPublishWhen" name="when" legend="Publish" options={JOB_PUBLISH_WHEN_OPTIONS} required />
+      <FormRadioGroup control={control} id="rdoJobPublishWhen" name="when" legend="Publish" options={JOB_PUBLISH_WHEN_OPTIONS} />
       <Show when={when === JOB_PUBLISH_WHEN.later}>
-        <FormTextField control={control} id="dtpJobPublishAt" name="publishAt" label="Publish At" type="datetime-local" required autoFocus placeholder="Select publish at" />
+        <FormTextField control={control} id="dtpJobPublishAt" name="publishAt" label="Publish At" type="datetime-local" autoFocus placeholder="Select publish at" min={joinDateTime(todayIsoDate(), '00:00')} />
       </Show>
-      <FormRequiredNote id="txtJobPublishRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Send} />} id="btnConfirmJobPublish" type="submit" variant="primary" loading={isSubmitting}>Publish</Button>
         <Show when={unprocessable && onAudience}>

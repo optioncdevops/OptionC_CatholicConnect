@@ -1,7 +1,7 @@
 namespace CatholicConnect.JobPortal.API.Validators.Preference
 {
     /// <summary>
-    /// FluentValidation validator for one PreferencePlaceDTO (PHASE.md D3-8): a kind of diocese, deanery (vicariate) or parish (AudienceKind 1 to 3) and an id above 0.
+    /// FluentValidation validator for one PreferencePlaceDTO (PHASE.md D3-8): a kind of diocese, parish or school (AudienceLimits.PlaceKinds: 1, 3, 4) and an id above 0.
     /// Whether the place exists and is live is the procedure's rule.
     /// </summary>
     public class PreferencePlaceDTOValidator: AbstractValidator<PreferencePlaceDTO>
@@ -11,7 +11,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Preference
         /// </summary>
         public PreferencePlaceDTOValidator()
         {
-            RuleFor(place => place.Kind).InclusiveBetween((int)AudienceKind.Diocese, (int)AudienceKind.Parish).WithMessage(JobPortalMessages.PreferenceChoiceInvalid);
+            RuleFor(place => place.Kind).Must(kind => AudienceLimits.PlaceKinds.Contains(kind)).WithMessage(JobPortalMessages.PreferenceChoiceInvalid);
             RuleFor(place => place.Id).GreaterThan(0).WithMessage(JobPortalMessages.PreferenceChoiceInvalid);
         }
     }
@@ -39,7 +39,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Preference
 
     /// <summary>
     /// FluentValidation validator for PreferencePlaceQueryDTO (the place picker of Job Preferences): the paging and search of PagedQueryDTOValidator, a kind of
-    /// diocese, deanery (vicariate) or parish, a diocese filter above 0 when sent, and no sort other than by name.
+    /// diocese, parish or school, a diocese filter above 0 when sent, and no sort other than by name.
     /// </summary>
     public class PreferencePlaceQueryDTOValidator: AbstractValidator<PreferencePlaceQueryDTO>
     {
@@ -50,7 +50,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Preference
         {
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.SortBy).Must(sortBy => PreferenceLimits.SortColumns.Contains(sortBy, StringComparer.OrdinalIgnoreCase)).WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrWhiteSpace(input.SortBy));
-            RuleFor(input => input.PlaceKind).InclusiveBetween((int)AudienceKind.Diocese, (int)AudienceKind.Parish).WithMessage(JobPortalMessages.PlaceKindInvalid);
+            RuleFor(input => input.PlaceKind).Must(kind => AudienceLimits.PlaceKinds.Contains(kind)).WithMessage(JobPortalMessages.PlaceKindInvalid);
             RuleFor(input => input.DioceseId).GreaterThan(0).WithMessage(JobPortalMessages.DioceseFilterInvalid).When(input => input.DioceseId.HasValue);
         }
     }

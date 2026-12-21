@@ -2,10 +2,7 @@ import { isPosterRole, isSeekerRole } from '@app/config/app.config'
 import { ApiError } from '@app/config/httpClient'
 import type { MenuEntry, SessionUser } from '@app/types/session'
 import { emptyToUndefined, idToText, joinFilled, queryParam } from '@app/utilities/valueConvert'
-import type {
-  AccountPlace, AccountResult, AccountSession, AccountTokenAnswer, ForgotPasswordFormValues, ForgotPasswordInput, LaunchOutcome, LaunchSignInAnswer, LaunchSignInInput, PasswordSignInAnswer, PasswordSignInInput,
-  PasswordSignInOutcome, PortalRole, ResetPasswordFormValues, ResetPasswordInput, SignInFormValues,
-} from '../types/SignIn.types'
+import type { AccountPlace, AccountResult, AccountSession, AccountTokenAnswer, LaunchOutcome, LaunchSignInAnswer, LaunchSignInInput, PortalRole } from '../types/SignIn.types'
 import { isLaunchCode } from '../validators/SignIn.validator'
 
 /** The routes of the sign-in flow: the address CFR opens, the No Access page, the account chooser, the dashboard and the sign-in page. */
@@ -15,33 +12,7 @@ export const SIGN_IN_PATHS = Object.freeze({
   chooseAccount: '/choose-account',
   home: '/',
   login: '/login',
-  forgotPassword: '/forgot-password',
-  resetPassword: '/reset-password',
 } as const)
-
-/** The fragment parameter of the reset link the mail carries (`/reset-password#token=...`): a fragment never reaches a server log, a proxy or a Referer. */
-const RESET_TOKEN_PARAM = 'token'
-
-/** The one-time token of the reset link (`location.hash`), or `''` when there is none. Read once and kept in memory only: never logged, never stored. */
-export const resetTokenFromHash = (hash: string): string => queryParam(hash.replace(/^#/, ''), RESET_TOKEN_PARAM)?.trim() ?? ''
-
-/** A new sign-in form. */
-export const emptySignIn = (): SignInFormValues => ({ email: '', password: '' })
-
-/** A new Forgot Password form. */
-export const emptyForgotPassword = (): ForgotPasswordFormValues => ({ email: '' })
-
-/** A new Reset Password form. */
-export const emptyResetPassword = (): ResetPasswordFormValues => ({ newPassword: '', confirmPassword: '' })
-
-/** The body of a sign-in: the e-mail trimmed, the password exactly as typed. */
-export const toSignInInput = (values: SignInFormValues): PasswordSignInInput => ({ email: values.email.trim(), password: values.password })
-
-/** The body of a Forgot Password call: the e-mail trimmed. */
-export const toForgotPasswordInput = (values: ForgotPasswordFormValues): ForgotPasswordInput => ({ email: values.email.trim() })
-
-/** The body of a reset: the token of the link and the new password (the confirmation stays in the form). */
-export const toResetPasswordInput = (token: string, values: ResetPasswordFormValues): ResetPasswordInput => ({ token, newPassword: values.newPassword })
 
 /** The query parameter CFR puts in the launch address. */
 const LAUNCH_CODE_PARAM = 'code'
@@ -51,7 +22,7 @@ export const PORTAL_ROLE_LABELS: Readonly<Record<PortalRole, string>> = Object.f
   1: 'Job Seeker',
   2: 'Diocese Poster',
   3: 'Parish Poster',
-  4: 'Organization Poster',
+  4: 'School Poster',
 })
 
 /** The launch input read from the address (`location.search`), or `null` when there is no code. */
@@ -130,16 +101,12 @@ export const toLaunchOutcome = (answer: LaunchSignInAnswer): LaunchOutcome => ({
   cfr: { cfrUserId: answer.cfrUserId, cfrEmail: answer.cfrEmail, cfrLaunchToken: answer.cfrLaunchToken, cfrProductId: answer.cfrProductId },
 })
 
-/** A password sign-in as the page uses it: the same session as a launch, without the CFR widget values. */
-export const toPasswordSignInOutcome = (answer: PasswordSignInAnswer): PasswordSignInOutcome => ({ session: toAccountSession(answer), requiresChoice: answer.requiresChoice })
-
-/** The places of an account that have a value, in the order Diocese, Deanery (the vicariate), Parish, Organization. */
+/** The places of an account that have a value, in the order Diocese, Parish, School. */
 export const accountPlaces = (account: AccountResult): AccountPlace[] =>
   [
     { key: 'diocese', label: 'Diocese', value: account.dioceseName },
-    { key: 'deanery', label: 'Deanery', value: account.vicariateName },
     { key: 'parish', label: 'Parish', value: account.parishName },
-    { key: 'organization', label: 'Organization', value: account.organizationName },
+    { key: 'school', label: 'School', value: account.organizationName },
   ].flatMap((place) => {
     const value = emptyToUndefined(place.value)
     return value ? [{ key: place.key, label: place.label, value }] : []
@@ -148,8 +115,8 @@ export const accountPlaces = (account: AccountResult): AccountPlace[] =>
 /** True when the account is the one the session is signed in with. */
 export const isCurrentAccount = (account: AccountResult, user: SessionUser | null): boolean => user?.id === idToText(account.accountId)
 
-/** The HTTP status of a refused launch of a person who has no account in Catholic Connect. */
+/** The HTTP status of a refused launch of a person who has no place in CFR. */
 const NO_ACCESS_STATUS = 403
 
-/** True when the launch was refused because the person has no account in Catholic Connect (the No Access page shows the API's message). */
+/** True when the launch was refused because the person has no place in CFR (the No Access page shows the API's message). */
 export const isNoAccess = (error: unknown): boolean => error instanceof ApiError && error.status === NO_ACCESS_STATUS

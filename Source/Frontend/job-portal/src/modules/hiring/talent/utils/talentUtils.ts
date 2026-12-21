@@ -60,13 +60,13 @@ export const toTalentQuery = (filters: TalentFilters, state: TableState): Talent
 export const hasTalentFilters = (filters: TalentFilters): boolean =>
   filters.place !== null || filters.placeKind !== '' || filters.skillIds.length > 0 || filters.employmentTypeIds.length > 0 || filters.workplaceTypeIds.length > 0
 
-/** The word of a place kind (`Diocese`, `Deanery`, `Parish`), or `''`. */
+/** The word of a place kind (`Diocese`, `Parish`, `School`), or `''`. */
 export const placeKindName = (kind: number): string => PLACE_KIND_OPTIONS.find((option) => option.value === idToText(kind))?.label ?? ''
 
 /** The value of an own place in the Where select (`2-15`: kind and id). */
 const ownPlaceValue = (place: Pick<TalentOwnPlace, 'kind' | 'id'>): string => `${idToText(place.kind)}-${idToText(place.id)}`
 
-/** The options of a Parish Poster's own places (the parish, its deanery, its diocese). */
+/** The options of a Parish Poster's own places (the school of a School Poster, the parish, the diocese). */
 export const ownPlaceOptions = (places: readonly TalentOwnPlace[] | undefined): FieldOption[] =>
   (places ?? []).map((place) => ({ value: ownPlaceValue(place), label: place.name, description: placeKindName(place.kind) }))
 
@@ -174,9 +174,8 @@ export const toSnapshotView = (snapshot: TalentProfileSnapshot): SnapshotView =>
     { key: 'Name', label: 'Name', value: joinFilled([snapshot.firstName, snapshot.lastName], ' ') },
     { key: 'Headline', label: 'Headline', value: snapshot.headline ?? '' },
     { key: 'Diocese', label: 'Diocese', value: snapshot.dioceseName ?? '' },
-    { key: 'Deanery', label: 'Deanery', value: snapshot.vicariateName ?? '' },
     { key: 'Parish', label: 'Parish', value: snapshot.parishName ?? '' },
-    { key: 'Organization', label: 'Organization', value: snapshot.organizationName ?? '' },
+    { key: 'School', label: 'School', value: snapshot.organizationName ?? '' },
   ],
   about: snapshot.about ?? '',
   experiences: (snapshot.experiences ?? []).map((item, index) => ({

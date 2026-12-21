@@ -1,18 +1,18 @@
 namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Preference
 {
     /// <summary>
-    /// One Place I Would Work (phase JP3, D3-8): a diocese, deanery (vicariate) or parish by kind and id. Serialised into the @Places JSON with these property
+    /// One Place I Would Work (phase JP3, D3-8): a diocese, parish or school by kind and id. Serialised into the @Places JSON with these property
     /// names (usp_Preference_Manage 2 reads $.Kind and $.Id).
     /// </summary>
     public class PreferencePlaceDTO
     {
         /// <summary>
-        /// Gets or sets the kind of place (AudienceKind 1 diocese, 2 vicariate, 3 parish).
+        /// Gets or sets the kind of place (AudienceKind 1 diocese, 3 parish, 4 school).
         /// </summary>
         public int Kind { get; set; }
 
         /// <summary>
-        /// Gets or sets the place id (dbo.Diocese, dbo.Vicariate or dbo.Parish).
+        /// Gets or sets the place id (JobPortal.PlaceDiocese, PlaceParish or PlaceSchool).
         /// </summary>
         public int Id { get; set; }
     }

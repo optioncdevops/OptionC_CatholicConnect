@@ -529,6 +529,7 @@ namespace CatholicConnect.JobPortal.Application.Tests.Services.Job
         [InlineData(JobManageStatus.HiringNotAllowed, ErrorCodes.UnprocessableEntity)]
         [InlineData(JobManageStatus.LookupInvalid, ErrorCodes.UnprocessableEntity)]
         [InlineData(JobManageStatus.WrongState, ErrorCodes.Conflict)]
+        [InlineData(JobManageStatus.ClosingDatePassed, ErrorCodes.UnprocessableEntity)]
         public async Task SaveJobAsync_ProcedureRefuses_ReturnsTheMatchingStatusWithoutData(JobManageStatus status, int expected)
         {
             _repository.Manage = new JobManageResult { Result = (int)status };

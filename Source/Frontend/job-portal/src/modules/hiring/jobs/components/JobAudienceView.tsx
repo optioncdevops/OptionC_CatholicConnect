@@ -15,7 +15,7 @@ export interface JobAudienceViewProps {
 const NO_GROUPS = 'Anyone In These Places'
 
 /**
- * Who can see a job, read only: Everyone, or the chosen places with their kind (Diocese, Deanery, Parish) and the place they belong to, whether the job is
+ * Who can see a job, read only: Everyone, or the chosen places with their kind (Diocese, Parish, School) and the place they belong to, whether the job is
  * also open to people who want to work there, and the Groups line (JP8: the chosen groups, or "Anyone In These Places"). Used by Job Details and the Preview
  * step of the job form.
  */
