@@ -11,7 +11,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ReligiousEducationFormRow, ReligiousPersonOptions } from '../../types/ReligiousPerson.types'
 import { emptyEducationRow } from '../../utils/religiousPersonUtils'
-import { PROGRAM_REQUIRED_ABOVE_LEVEL, RELIGIOUS_FIELD_LIMITS, currentYear, educationRowSchema } from '../../validators/ReligiousPerson.validator'
+import { PROGRAM_REQUIRED_ABOVE_LEVEL, RELIGIOUS_FIELD_LIMITS, educationRowSchema } from '../../validators/ReligiousPerson.validator'
 
 export interface EducationDialogProps {
   open: boolean
@@ -30,7 +30,7 @@ export interface EducationDialogProps {
 export function EducationDialog({ open, row, options, pageTitle, onSave, onClose }: EducationDialogProps) {
   //#region Form
   const schema = useMemo(() => educationRowSchema(), [])
-  const { control, handleSubmit, setValue } = useForm<ReligiousEducationFormRow>({ resolver: zodResolver(schema), defaultValues: row ?? emptyEducationRow() })
+  const { control, handleSubmit, setValue } = useForm<ReligiousEducationFormRow>({ mode: 'onChange', resolver: zodResolver(schema), defaultValues: row ?? emptyEducationRow() })
   const [levelId, programId] = useWatch({ control, name: ['educationLevelId', 'educationProgramId'] })
   const programShown = (toPositiveInt(levelId) ?? 0) > PROGRAM_REQUIRED_ABOVE_LEVEL
   const programs = useMemo(() => options.programs.filter((program) => idToText(program.educationLevelId) === levelId), [options.programs, levelId])
@@ -66,7 +66,7 @@ export function EducationDialog({ open, row, options, pageTitle, onSave, onClose
           <FormSelect control={control} id="ddlEducationProgram" name="educationProgramId" label="Program" required placeholder="Select program" options={programs.map((program) => ({ value: idToText(program.id), label: program.name }))} />
         </Show>
         <FormTextField control={control} id="txtEducationInstitution" name="institution" label="Institution" required placeholder="Enter institution" maxLength={RELIGIOUS_FIELD_LIMITS.institution} />
-        <FormTextField control={control} id="txtYearOfPassing" name="yearOfPassing" label="Year Of Passing" type="number" required placeholder="Enter year of passing" min={RELIGIOUS_FIELD_LIMITS.earliestYear} max={currentYear()} />
+        <FormTextField control={control} id="txtYearOfPassing" name="yearOfPassing" label="Year Of Passing" required placeholder="Enter year of passing" inputFormat="digits" maxLength={4} />
         <FormTextarea control={control} id="txtaEducationNotes" name="notes" label="Other Notes" placeholder="Enter other notes" rows={3} maxLength={RELIGIOUS_FIELD_LIMITS.educationNotes} />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveEducation" type="submit" variant="primary">Save</Button>

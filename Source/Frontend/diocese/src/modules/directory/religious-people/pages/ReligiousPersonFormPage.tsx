@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
@@ -25,6 +25,9 @@ import { FormationCard } from './partials/FormationCard'
 import { PersonAddressFields } from './partials/PersonAddressFields'
 import { PhotoCard } from './partials/PhotoCard'
 import { SacramentFields } from './partials/SacramentFields'
+
+/** The country a new person starts in (compared in lower case with the name the list sends). */
+const DEFAULT_COUNTRY_NAME = 'united states'
 
 /** Add (`/add-religious-man`, ...) and edit (`/edit-religious-man`, ..., the id in `location.state`) one person of the page's kind. */
 export default function ReligiousPersonFormPage() {
@@ -65,7 +68,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => religiousPersonSchema({ kind, choosesParish: RELIGIOUS_CHOOSES_PARISH, passwordRequired: !isEdit, stateRequired }), [kind, isEdit, stateRequired])
   const values = useMemo(() => (existing.data ? toReligiousPersonFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<ReligiousPersonFormValues>({
+  const { control, handleSubmit, setValue, getValues, formState: { isDirty, isSubmitting } } = useForm<ReligiousPersonFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyReligiousPerson(),
     values,
@@ -77,10 +80,19 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
     () => (options.data?.missionParishes ?? []).filter((mission) => !RELIGIOUS_CHOOSES_PARISH || idToText(mission.mainParishId) === parishId),
     [options.data?.missionParishes, parishId],
   )
+  const defaultCountry = countries?.find((country) => country.countryName.trim().toLowerCase() === DEFAULT_COUNTRY_NAME)
   const clearMission = useCallback(() => { setValue('missionParishId', '', { shouldDirty: true }) }, [setValue])
   //#endregion
 
   //#region Effects
+  // A new person starts in the United States (the physical and mailing address); set once when the list arrives so any later change stays as chosen.
+  const countryDefaulted = useRef(false)
+  useEffect(() => {
+    if (isEdit || countryDefaulted.current || defaultCountry === undefined) return
+    countryDefaulted.current = true
+    if (getValues('countryId') === '') setValue('countryId', idToText(defaultCountry.countryId))
+    if (getValues('mailingCountryId') === '') setValue('mailingCountryId', idToText(defaultCountry.countryId))
+  }, [isEdit, defaultCountry, getValues, setValue])
   // The mission parish is kept by the Parish portal and no longer edited here; in the Diocese portal it is cleared when the parish changes (the API refuses the pair).
   useClearStaleValue(!missionParishes.some((mission) => idToText(mission.id) === missionParishId), missionParishId !== '', clearMission)
   //#endregion

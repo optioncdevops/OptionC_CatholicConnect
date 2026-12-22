@@ -10,7 +10,6 @@ import { Show, Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { todayIsoDate } from '@app/utilities/dateFormat'
 import { idToText } from '@app/utilities/valueConvert'
 import type { PriestEducationLevelOption, PriestEducationProgramOption, PriestEducationRow } from '../../types/Priest.types'
 import { levelHasPrograms, nextRowKey, toProgramOptions, toSelectOptions } from '../../utils/priestUtils'
@@ -69,8 +68,8 @@ function EducationDialog({ row, levels, programs, pageTitle, onSave, onClose }: 
           <FormSelect id="ddlEducationProgram" control={control} name="educationProgramId" label="Program" required placeholder="Select program" options={toProgramOptions(programs, levelId)} />
         </Show>
         <FormTextField id="txtEducationInstitution" control={control} name="institution" label="Institution" required autoFocus placeholder="Enter institution" maxLength={PRIEST_FIELD_LIMITS.institution} />
-        <FormTextField id="txtEducationYear" control={control} name="yearOfPassing" label="Year of Passing" type="number" required placeholder="Enter year of passing" min={PRIEST_FIELD_LIMITS.earliestYear} max={todayIsoDate().slice(0, 4)} />
-        <FormTextarea id="txtaEducationNotes" control={control} name="notes" label="Other Notes" placeholder="Enter other notes" rows={3} />
+        <FormTextField id="txtEducationYear" control={control} name="yearOfPassing" label="Year of Passing" required placeholder="Enter year of passing" inputFormat="digits" maxLength={4} />
+        <FormTextarea id="txtaEducationNotes" control={control} name="notes" label="Other Notes" placeholder="Enter other notes" rows={3} maxLength={PRIEST_FIELD_LIMITS.educationNotes} showCount />
       </Stack>
     </Modal>
   )

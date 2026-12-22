@@ -23,6 +23,8 @@ export const PRIEST_FIELD_LIMITS = Object.freeze({
   sacramentText: 150,
   anointingPlace: 100,
   institution: 200,
+  educationNotes: 1000,
+  notes: 1000,
   head: 50,
   formationPlace: 150,
   passwordMin: 8,
@@ -80,6 +82,8 @@ export const PRIEST_MESSAGES = Object.freeze({
   educationProgramRequired: 'Program is required for this education level.',
   institutionRequired: 'Institution is required.',
   institutionTooLong: 'Institution is too long.',
+  educationNotesTooLong: 'Other notes must be 1000 characters or fewer.',
+  notesTooLong: 'Tags must be 1000 characters or fewer.',
   yearRequired: 'Year of passing is required.',
   yearInvalid: 'Year of passing must be between 1900 and this year.',
   stageRequired: 'Formation stage is required.',
@@ -192,7 +196,7 @@ export const priestSchema = (isNew: boolean) =>
       confirmPassword: z.string(),
       isLocked: z.boolean(),
       isActive: z.boolean(),
-      notes: z.string(),
+      notes: optionalText(PRIEST_FIELD_LIMITS.notes, PRIEST_MESSAGES.notesTooLong),
       sacrament: sacramentSchema,
       education: z.array(educationRowSchemaShape),
       formation: z.array(formationRowSchemaShape),
@@ -237,7 +241,7 @@ export const educationRowSchema = (programRequired: boolean) =>
     educationProgramId: z.string(),
     institution: z.string().trim().min(1, PRIEST_MESSAGES.institutionRequired).max(PRIEST_FIELD_LIMITS.institution, PRIEST_MESSAGES.institutionTooLong),
     yearOfPassing: z.string().min(1, PRIEST_MESSAGES.yearRequired).refine((value) => isYearInRange(value), PRIEST_MESSAGES.yearInvalid),
-    notes: z.string(),
+    notes: optionalText(PRIEST_FIELD_LIMITS.educationNotes, PRIEST_MESSAGES.educationNotesTooLong),
   }).superRefine((v, ctx) => {
     if (programRequired && v.educationProgramId === '') ctx.addIssue({ code: 'custom', path: ['educationProgramId'], message: PRIEST_MESSAGES.educationProgramRequired })
   })
