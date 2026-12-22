@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Stack, Text } from '@app/components/layout'
 import { AlertTriangle, ArrowDown, ChartColumn, History, Layers, SlidersHorizontal, type AppIconComponent } from '@app/components/icons/fontAwesome'
-import { Icon, PrimaryCard, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { Icon, TabPanel, Tabs, type TabItem } from '@app/components/ui'
+import { SectionHeading } from '@app/components/portal'
 import type { StoreInventoryTab as StoreInventoryTabKey } from '../../types/VirtualStore.types'
 import { STORE_INVENTORY_TABS } from '../../utils/storeInventoryUtils'
 import { LowStockTab } from './LowStockTab'
@@ -62,7 +63,10 @@ export function StoreInventoryTab({ pageTitle, canWrite, initialTab, stockInRequ
         {tab === 'balance' ? (
           <Stack gap={6}>
             <StockBalanceTab pageTitle={pageTitle} canWrite={canWrite} onOpen={open} />
-            <PrimaryCard id="cardStoreMovementReport" title="Movement Report"><MovementReportTab pageTitle={pageTitle} /></PrimaryCard>
+            <Stack gap={4}>
+              <SectionHeading id="hdgStoreMovementReport" title="Movement Report" />
+              <MovementReportTab pageTitle={pageTitle} />
+            </Stack>
           </Stack>
         ) : null}
         {tab === 'stockIn' ? <StockInGrid pageTitle={pageTitle} initialSearch={itemSearch} /> : null}

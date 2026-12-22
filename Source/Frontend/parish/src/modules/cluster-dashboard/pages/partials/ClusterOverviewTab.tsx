@@ -1,3 +1,4 @@
+import { MetricBar } from '@app/components/layout'
 import { useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -61,17 +62,13 @@ export function ClusterOverviewTab({ dashboard, loading, switching, canSwitch, o
   const { totals } = dashboard
   return (
     <CardGrid>
-      <CardCell span="3" stretch>
-        <KpiCard id="crdClusterParishes" label="Parishes" description="Parishes in the selection" value={intToText(dashboard.figures.length)} zero={dashboard.figures.length === 0} icon={<Icon as={Church} size="lg" />} />
-      </CardCell>
-      <CardCell span="3" stretch>
-        <KpiCard id="crdClusterSacramentRequests" label="Sacrament Requests" description="Made in the period" value={intToText(totals.sacramentRequests)} zero={totals.sacramentRequests === 0} icon={<Icon as={ClipboardList} size="lg" />} />
-      </CardCell>
-      <CardCell span="3" stretch>
-        <KpiCard id="crdClusterPendingSacramentRequests" label="Pending Sacrament Requests" description="Waiting for a decision" value={intToText(totals.pendingSacramentRequests)} zero={totals.pendingSacramentRequests === 0} icon={<Icon as={Inbox} size="lg" />} />
-      </CardCell>
-      <CardCell span="3" stretch>
-        <KpiCard id="crdClusterPendingMassRequests" label="Pending Mass Requests" description="Waiting for a decision" value={intToText(totals.pendingMassRequests)} zero={totals.pendingMassRequests === 0} icon={<Icon as={Mail} size="lg" />} />
+      <CardCell span="12">
+        <MetricBar>
+          <KpiCard id="crdClusterParishes" label="Parishes" description="Parishes in the selection" value={intToText(dashboard.figures.length)} zero={dashboard.figures.length === 0} icon={<Icon as={Church} size="lg" />} />
+          <KpiCard id="crdClusterSacramentRequests" label="Sacrament Requests" description="Made in the period" value={intToText(totals.sacramentRequests)} zero={totals.sacramentRequests === 0} icon={<Icon as={ClipboardList} size="lg" />} />
+          <KpiCard id="crdClusterPendingSacramentRequests" label="Pending Sacrament Requests" description="Waiting for a decision" value={intToText(totals.pendingSacramentRequests)} zero={totals.pendingSacramentRequests === 0} icon={<Icon as={Inbox} size="lg" />} />
+          <KpiCard id="crdClusterPendingMassRequests" label="Pending Mass Requests" description="Waiting for a decision" value={intToText(totals.pendingMassRequests)} zero={totals.pendingMassRequests === 0} icon={<Icon as={Mail} size="lg" />} />
+        </MetricBar>
       </CardCell>
       <CardCell span="6" stretch>
         <SecondaryCard id="cardClusterSacraments" title={<ClusterCardTitle icon={Droplet} title="Sacraments In The Period" />} description="Recorded between the dates of the filter">

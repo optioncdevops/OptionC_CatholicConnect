@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CircleCheck, Clock, Cross, Droplet, FileText, Flame, HeartPulse, History, Info, Ring, Wheat, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DetailList, Grid, MilestoneTimeline, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { DetailList, MilestoneTimeline, PageHeader, Show, Stack, Text, MetricBar } from '@app/components/layout'
 import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
 import { Alert, Avatar, Badge, Button, Tabs, Icon, PageSpinner, Skeleton } from '@app/components/ui'
 import { SectionPanel } from '@app/components/workspace'
@@ -119,10 +119,10 @@ export default function SacramentalRecordsPage() {
             </BentoCell>
             <BentoCell span={5}>
               <PortalCard id="cardSacramentProgress" title="Sacrament Progress" icon={<Icon as={History} size="md" />}>
-                <Grid cols={2}>
+                <MetricBar>
                   <MetricCard id="crdSacramentsReceived" label="Received" value={intToText(receivedCount)} zero={receivedCount === 0} icon={<Icon as={CircleCheck} size="md" />} />
                   <MetricCard id="crdSacramentsNotRecorded" label="Not Recorded" value={intToText(notRecordedCount)} zero={notRecordedCount === 0} icon={<Icon as={Clock} size="md" />} />
-                </Grid>
+                </MetricBar>
               </PortalCard>
             </BentoCell>
 

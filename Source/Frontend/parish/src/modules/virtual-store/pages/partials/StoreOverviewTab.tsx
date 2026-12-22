@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DonutChartCard } from '@app/components/charts'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { StatStrip } from '@app/components/portal'
+import { FigureBand } from '@app/components/portal'
 import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, ProgressBar } from '@app/components/ui'
 import { formatUsDateTime } from '@app/utilities/dateFormat'
@@ -75,20 +75,20 @@ export function StoreOverviewTab({ pageTitle, canOpenInventory, onSelectTab }: S
   const figures = overview.data
   const stockTab: StoreStaffTab = canOpenInventory ? 'inventory' : 'items'
   const stats = [
-    { id: 'cardStoreTotalItems', label: 'Total Items', value: figures.totalItems, icon: Layers, tab: 'items' as const },
-    { id: 'cardStoreAvailableItems', label: 'Available Items', value: figures.availableItems, icon: Store, tab: 'items' as const },
-    { id: 'cardStoreLowStock', label: 'Low Stock', value: figures.lowStockItems, icon: TriangleAlert, tab: stockTab },
-    { id: 'cardStoreOutOfStock', label: 'Out Of Stock', value: figures.outOfStockItems, icon: CircleX, tab: stockTab },
-    { id: 'cardStoreDraftItems', label: 'Draft Items', value: figures.draftItems, icon: Pencil, tab: 'items' as const },
+    { id: 'cardStoreTotalItems', tone: 'primary' as const, label: 'Total Items', value: figures.totalItems, icon: Layers, tab: 'items' as const },
+    { id: 'cardStoreAvailableItems', tone: 'success' as const, label: 'Available Items', value: figures.availableItems, icon: Store, tab: 'items' as const },
+    { id: 'cardStoreLowStock', tone: 'warning' as const, label: 'Low Stock', value: figures.lowStockItems, icon: TriangleAlert, tab: stockTab },
+    { id: 'cardStoreOutOfStock', tone: 'danger' as const, label: 'Out Of Stock', value: figures.outOfStockItems, icon: CircleX, tab: stockTab },
+    { id: 'cardStoreDraftItems', tone: 'info' as const, label: 'Draft Items', value: figures.draftItems, icon: Pencil, tab: 'items' as const },
   ]
   const recent = figures.recentItems.slice(0, RECENT_ITEM_COUNT)
   const widest = overviewCategoryMax(figures)
 
   return (
     <Stack gap={4}>
-      <StatStrip
+      <FigureBand
         id="secStoreFigures"
-        items={stats.map((stat) => ({ id: stat.id, label: stat.label, value: String(stat.value), zero: stat.value === 0, icon: <Icon as={stat.icon} />, onSelect: () => { onSelectTab(stat.tab) } }))}
+        items={stats.map((stat) => ({ id: stat.id, label: stat.label, value: String(stat.value), tone: stat.tone, zero: stat.value === 0, icon: <Icon as={stat.icon} />, onSelect: () => { onSelectTab(stat.tab) } }))}
       />
       <Show when={figures.totalItems === 0}>
         <PrimaryCard id="cardStoreStart">

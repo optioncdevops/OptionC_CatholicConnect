@@ -1,6 +1,6 @@
 import { Church, History, Landmark, Map, MapPin, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack, MetricBar } from '@app/components/layout'
 import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
 import { SectionPanel } from '@app/components/workspace'
 import { Alert, Avatar, Icon, PageSpinner, RichTextView } from '@app/components/ui'
@@ -40,10 +40,10 @@ export default function DiocesePage() {
         </BentoCell>
         <BentoCell span={5}>
           <PortalCard id="cardDioceseGlance" title="Diocese At A Glance" icon={<Icon as={Landmark} size="md" />}>
-            <Grid cols={2}>
+            <MetricBar>
               <MetricCard id="crdDioceseParishes" label="Parishes" value={intToText(data.parishCount)} zero={data.parishCount === 0} hint="In the diocese" icon={<Icon as={Church} size="md" />} />
               <MetricCard id="crdDioceseDeaneries" label="Deaneries" value={intToText(data.vicariateCount)} zero={data.vicariateCount === 0} hint="Neighboring parishes" icon={<Icon as={Map} size="md" />} />
-            </Grid>
+            </MetricBar>
           </PortalCard>
         </BentoCell>
         <BentoCell span={7}>
