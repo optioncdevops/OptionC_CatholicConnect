@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
+import { FilterBar, Grid, PageHeader, PagePanel, Show, Stack, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Icon, Skeleton } from '@app/components/ui'
 import { CardCell, CardGrid, KpiCard } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -85,17 +85,13 @@ export default function ComplianceRenewalListPage() {
         </Show>
         <Show when={counts}>
           <CardGrid>
-            <CardCell span="3" stretch>
-              <KpiCard id="crdComplianceOverdue" label="Overdue" value={intToText(counts?.overdue ?? 0)} zero={!counts?.overdue} icon={<Icon as={TriangleAlert} size="lg" />} tone="danger" />
-            </CardCell>
-            <CardCell span="3" stretch>
-              <KpiCard id="crdComplianceDue30" label="Due In 30 Days" value={intToText(counts?.dueIn30 ?? 0)} zero={!counts?.dueIn30} icon={<Icon as={CalendarClock} size="lg" />} tone="warning" />
-            </CardCell>
-            <CardCell span="3" stretch>
-              <KpiCard id="crdComplianceDue90" label="Due In 90 Days" value={intToText(counts?.dueIn90 ?? 0)} zero={!counts?.dueIn90} icon={<Icon as={CalendarClock} size="lg" />} tone="info" />
-            </CardCell>
-            <CardCell span="3" stretch>
-              <KpiCard id="crdComplianceSafeEnvironment" label="Safe Environment Not Compliant" value={intToText((counts?.safeEnvironmentExpired ?? 0) + (counts?.safeEnvironmentNotCleared ?? 0))} zero={!counts?.safeEnvironmentExpired && !counts?.safeEnvironmentNotCleared} icon={<Icon as={ShieldCheck} size="lg" />} tone="danger" description={`Of ${intToText(counts?.currentStaff ?? 0)} current staff`} />
+            <CardCell span="12">
+              <MetricBar>
+                <KpiCard id="crdComplianceOverdue" label="Overdue" value={intToText(counts?.overdue ?? 0)} zero={!counts?.overdue} icon={<Icon as={TriangleAlert} size="lg" />} tone="danger" />
+                <KpiCard id="crdComplianceDue30" label="Due In 30 Days" value={intToText(counts?.dueIn30 ?? 0)} zero={!counts?.dueIn30} icon={<Icon as={CalendarClock} size="lg" />} tone="warning" />
+                <KpiCard id="crdComplianceDue90" label="Due In 90 Days" value={intToText(counts?.dueIn90 ?? 0)} zero={!counts?.dueIn90} icon={<Icon as={CalendarClock} size="lg" />} tone="info" />
+                <KpiCard id="crdComplianceSafeEnvironment" label="Safe Environment Not Compliant" value={intToText((counts?.safeEnvironmentExpired ?? 0) + (counts?.safeEnvironmentNotCleared ?? 0))} zero={!counts?.safeEnvironmentExpired && !counts?.safeEnvironmentNotCleared} icon={<Icon as={ShieldCheck} size="lg" />} tone="danger" description={`Of ${intToText(counts?.currentStaff ?? 0)} current staff`} />
+              </MetricBar>
             </CardCell>
           </CardGrid>
         </Show>

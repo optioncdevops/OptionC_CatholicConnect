@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DonutChartCard } from '@app/components/charts'
 import { actionsColumn, DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Row, Show, Stack, Text, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, LinkButton, Skeleton } from '@app/components/ui'
 import { Card, CardCell, CardGrid } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -139,10 +139,14 @@ export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
       </Show>
       <CardGrid>
         <Show when={totals} fallback={<><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell></>}>
-          <DashboardKpi span="3" tone="success" id="cardAmountDonated" label="Amount Donated" value={formatMoney(totals?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(totals?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
-          <DashboardKpi span="3" tone="secondary" id="cardGiftsDonated" label="Gifts Donated" value={formatCount(totals?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
-          <DashboardKpi span="3" tone="primary" id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
-          <DashboardKpi span="3" tone="warning" id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} size="lg" />} />
+          <CardCell span="12">
+            <MetricBar>
+              <DashboardKpi tone="success" id="cardAmountDonated" label="Amount Donated" value={formatMoney(totals?.yearToDateAmount)} hint="Year To Date" fact={{ label: 'Overall', value: formatMoney(totals?.overallAmount) }} icon={<Icon as={DollarSign} size="lg" />} />
+              <DashboardKpi tone="secondary" id="cardGiftsDonated" label="Gifts Donated" value={formatCount(totals?.giftQuantity)} hint="Gifts Count" fact={{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }} icon={<Icon as={Gift} size="lg" />} />
+              <DashboardKpi tone="primary" id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} size="lg" />} />
+              <DashboardKpi tone="warning" id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} size="lg" />} />
+            </MetricBar>
+          </CardCell>
         </Show>
         {/* The table and the chart of the Recent 10 Donations fill the row, so the two cards are always the same height (owner request 2026-12-07). */}
         <CardCell span="7" stretch>

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, Download } from '@app/components/icons/fontAwesome'
+import { ClipboardList, Download, Layers, TriangleAlert, CircleX } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 
 import { Select } from '@app/components/formControls'
-import { FilterBar, Grid, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterBar, Show, Stack } from '@app/components/layout'
+import { FigureBand } from '@app/components/portal'
 import { Alert, Icon } from '@app/components/ui'
 import { formatUsDateTime } from '@app/utilities/dateFormat'
 
@@ -72,11 +73,14 @@ export function StockBalanceTab({ pageTitle, canWrite, onOpen }: StockBalanceTab
       <Show when={error ?? options.error ?? summary.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error ?? summary.error)}</Alert>
       </Show>
-      <Grid cols={3} gap={4}>
-        <StatCard label="Total Items" value={String(summary.data?.totalItems ?? 0)} tone="primary" />
-        <StatCard label="Low Stock" value={String(summary.data?.lowStockItems ?? 0)} tone="warning" muted={(summary.data?.lowStockItems ?? 0) === 0} />
-        <StatCard label="Out Of Stock" value={String(summary.data?.outOfStockItems ?? 0)} tone="danger" muted={(summary.data?.outOfStockItems ?? 0) === 0} />
-      </Grid>
+      <FigureBand
+        id="secStockBalanceFigures"
+        items={[
+          { id: 'cardStockTotalItems', label: 'Total Items', value: String(summary.data?.totalItems ?? 0), icon: <Icon as={Layers} />, tone: 'primary', zero: (summary.data?.totalItems ?? 0) === 0 },
+          { id: 'cardStockLowStock', label: 'Low Stock', value: String(summary.data?.lowStockItems ?? 0), icon: <Icon as={TriangleAlert} />, tone: 'warning', zero: (summary.data?.lowStockItems ?? 0) === 0 },
+          { id: 'cardStockOutOfStock', label: 'Out Of Stock', value: String(summary.data?.outOfStockItems ?? 0), icon: <Icon as={CircleX} />, tone: 'danger', zero: (summary.data?.outOfStockItems ?? 0) === 0 },
+        ]}
+      />
       <FilterBar>
         <Select id="filterStockBalanceCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
         <Select id="filterStockBalanceAvailability" label="Availability" placeholder="All" value={filters.availabilityId} onChange={(value) => { changeFilters({ availabilityId: value ?? '' }) }} options={lookupOptions(options.data?.availabilities ?? [])} />

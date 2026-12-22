@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Filter } from '@app/components/icons/fontAwesome'
+import { Filter, CreditCard, Undo2, Wallet, CircleX } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { InputField } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
+import { FigureBand } from '@app/components/portal'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { usePaymentReport } from '../../hooks/useStorePayment'
@@ -57,12 +58,15 @@ export function PaymentReportTab({ pageTitle }: PaymentReportTabProps) {
           <Button id="btnClearPaymentReportFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={dateFrom === '' && dateTo === ''} onClick={() => { setDateFrom(''); setDateTo('') }}>Clear Filters</Button>
         </FilterAction>
       </FilterBar>
-      <Grid cols={3} gap={4}>
-        <StatCard label="Paid" value={moneyText(totals?.paidAmount ?? 0, null)} hint={`${String(totals?.paidCount ?? 0)} Payments`} tone="primary" />
-        <StatCard label="Refunded" value={moneyText(totals?.refundedAmount ?? 0, null)} hint={`${String(totals?.refundedCount ?? 0)} Refunds`} tone="danger" muted={(totals?.refundedAmount ?? 0) === 0} />
-        <StatCard label="Net" value={moneyText(totals?.netAmount ?? 0, null)} tone="info" />
-        <StatCard label="Failed Payments" value={String(totals?.failedCount ?? 0)} tone="warning" muted={(totals?.failedCount ?? 0) === 0} />
-      </Grid>
+      <FigureBand
+        id="secPaymentFigures"
+        items={[
+          { id: 'cardPaymentPaid', label: 'Paid', value: moneyText(totals?.paidAmount ?? 0, null), icon: <Icon as={CreditCard} />, tone: 'success', hint: `${String(totals?.paidCount ?? 0)} Payments`, zero: (totals?.paidAmount ?? 0) === 0 },
+          { id: 'cardPaymentRefunded', label: 'Refunded', value: moneyText(totals?.refundedAmount ?? 0, null), icon: <Icon as={Undo2} />, tone: 'danger', hint: `${String(totals?.refundedCount ?? 0)} Refunds`, zero: (totals?.refundedAmount ?? 0) === 0 },
+          { id: 'cardPaymentNet', label: 'Net', value: moneyText(totals?.netAmount ?? 0, null), icon: <Icon as={Wallet} />, tone: 'primary', zero: (totals?.netAmount ?? 0) === 0 },
+          { id: 'cardPaymentFailed', label: 'Failed Payments', value: String(totals?.failedCount ?? 0), icon: <Icon as={CircleX} />, tone: 'warning', zero: (totals?.failedCount ?? 0) === 0 },
+        ]}
+      />
       <DataTable
         id="tblPaymentReport"
         columns={columns}

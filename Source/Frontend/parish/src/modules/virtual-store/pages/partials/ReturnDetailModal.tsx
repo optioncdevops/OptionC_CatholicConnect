@@ -1,9 +1,10 @@
+import { FigureBand } from '@app/components/portal'
 import { useMemo } from 'react'
 import { ClipboardList, Wallet, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Fact, Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useReturn } from '../../hooks/useStoreSales'
@@ -61,7 +62,10 @@ export function ReturnDetailModal({ returnId, pageTitle, onClose }: ReturnDetail
                 <Fact id="txtReturnRecordedBy" label="Approved By" value={data.header.approvedByName} />
               </Grid>
             </OrderSectionCard>
-            <StatCard label="Refund" value={moneyText(data.header.refundAmount, null)} icon={<Icon as={Wallet} />} tone="primary" />
+            <FigureBand
+              id="secReturnDetailModalFigures"
+              items={[{ id: 'crdReturnDetailRefund', label: 'Refund', value: moneyText(data.header.refundAmount, null), icon: <Icon as={Wallet} />, tone: 'primary' }]}
+            />
             <OrderSectionCard id="cardReturnItems" icon={ClipboardList} title="Items Returned">
               <DataTable id="tblReturnLines" level="secondary" columns={columns} data={data.lines} getRowId={(row) => String(row.returnLineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This return has no items." />
             </OrderSectionCard>

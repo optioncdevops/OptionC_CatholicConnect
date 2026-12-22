@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Grid, PageHeader, Row, Show, StatCard, Stack, Text } from '@app/components/layout'
+import { FilterBar, Grid, PageHeader, Row, Show, StatCard, Stack, Text, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Skeleton } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
@@ -110,12 +110,12 @@ function CircularAcknowledgmentReport({ circularId }: { circularId: number }) {
             </Grid>
           )}
         >
-          <Grid cols="kpi">
+          <MetricBar>
             <StatCard id="txtCircularReportTotal" label="Total" value={intToText(summary?.total)} />
             <StatCard id="txtCircularReportAcknowledged" label="Acknowledged" value={intToText(summary?.acknowledged)} tone="primary" />
             <StatCard id="txtCircularReportPending" label="Pending" value={intToText(summary?.pending)} tone="warning" />
             <StatCard id="txtCircularReportOverdue" label="Overdue" value={intToText(summary?.overdue)} tone="danger" />
-          </Grid>
+          </MetricBar>
         </Show>
       </Show>
       <FilterBar>
