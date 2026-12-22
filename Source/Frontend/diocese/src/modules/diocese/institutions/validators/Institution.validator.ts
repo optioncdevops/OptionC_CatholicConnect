@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { containsHtmlTag, isCodeText } from '@app/utilities/textRules'
 
 /*
  * Form rules of the Institutions screens (phase IN0): a preview of the DPCommon validators (`InstitutionDTOValidator`, `InstitutionUpdateDTOValidator`, `InstitutionCloseDTOValidator`,
@@ -23,6 +24,7 @@ export const INSTITUTION_MESSAGES = Object.freeze({
   nameRequired: 'Name Is Required.',
   nameTooLong: 'Name Must Be 200 Characters Or Fewer.',
   codeTooLong: 'Code Must Be 20 Characters Or Fewer.',
+  codeInvalid: 'Code Must Start With A Letter Or Digit And Contain Only Letters, Digits, Periods, Underscores And Hyphens.',
   typeRequired: 'Type Is Required.',
   ownerInvalid: 'Owned By Must Be Diocese Or Independent Catholic.',
   recognitionRequired: 'Catholic Recognition On Is Required For An Independent Catholic Institution.',
@@ -42,7 +44,13 @@ export const INSTITUTION_MESSAGES = Object.freeze({
   endedOnInFuture: 'Ended On Cannot Be In The Future.',
   endedBeforeStarted: 'Ended On Cannot Be Before Started On.',
   notesTooLong: 'Notes Must Be 500 Characters Or Fewer.',
+  nameHtml: 'Name Must Not Contain HTML Tags.',
+  adminNameHtml: 'Admin Name Must Not Contain HTML Tags.',
+  closedReasonHtml: 'Reason Must Not Contain HTML Tags.',
+  notesHtml: 'Notes Must Not Contain HTML Tags.',
 } as const)
+
+const noHtml = (value: string): boolean => !containsHtmlTag(value)
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const notFuture = (message: string) => z.string().refine((value) => value === '' || !isFutureIsoDate(value), message)
@@ -52,14 +60,14 @@ const inOrder = (earlier: string, later: string) => earlier === '' || later === 
 export const institutionSchema = (isNew: boolean) => z
   .object({
     sponsorKind: z.string().refine((value) => OWNED_BY_VALUES.includes(value), INSTITUTION_MESSAGES.ownerInvalid),
-    name: z.string().trim().min(1, INSTITUTION_MESSAGES.nameRequired).max(INSTITUTION_FIELD_LIMITS.name, INSTITUTION_MESSAGES.nameTooLong),
-    code: z.string().trim().max(INSTITUTION_FIELD_LIMITS.code, INSTITUTION_MESSAGES.codeTooLong),
+    name: z.string().trim().min(1, INSTITUTION_MESSAGES.nameRequired).max(INSTITUTION_FIELD_LIMITS.name, INSTITUTION_MESSAGES.nameTooLong).refine(noHtml, INSTITUTION_MESSAGES.nameHtml),
+    code: z.string().trim().max(INSTITUTION_FIELD_LIMITS.code, INSTITUTION_MESSAGES.codeTooLong).refine(isCodeText, INSTITUTION_MESSAGES.codeInvalid),
     institutionTypeId: z.string().min(1, INSTITUTION_MESSAGES.typeRequired),
     locatedInParishId: z.string(),
     establishedOn: notFuture(INSTITUTION_MESSAGES.establishedOnInFuture),
     catholicRecognitionOn: notFuture(INSTITUTION_MESSAGES.recognitionOnInFuture),
-    adminFirstName: z.string().trim().max(INSTITUTION_FIELD_LIMITS.personName, INSTITUTION_MESSAGES.adminNameTooLong),
-    adminLastName: z.string().trim().max(INSTITUTION_FIELD_LIMITS.personName, INSTITUTION_MESSAGES.adminNameTooLong),
+    adminFirstName: z.string().trim().max(INSTITUTION_FIELD_LIMITS.personName, INSTITUTION_MESSAGES.adminNameTooLong).refine(noHtml, INSTITUTION_MESSAGES.adminNameHtml),
+    adminLastName: z.string().trim().max(INSTITUTION_FIELD_LIMITS.personName, INSTITUTION_MESSAGES.adminNameTooLong).refine(noHtml, INSTITUTION_MESSAGES.adminNameHtml),
     adminEmail: z.string().trim().max(INSTITUTION_FIELD_LIMITS.email, INSTITUTION_MESSAGES.emailInvalid).refine((value) => value === '' || EMAIL_PATTERN.test(value), INSTITUTION_MESSAGES.emailInvalid),
   })
   .superRefine((values, ctx) => {
@@ -80,14 +88,14 @@ export const institutionCloseSchema = (establishedOn: string) =>
       .min(1, INSTITUTION_MESSAGES.closedOnRequired)
       .refine((value) => !isFutureIsoDate(value), INSTITUTION_MESSAGES.closedOnInFuture)
       .refine((value) => inOrder(establishedOn, value), INSTITUTION_MESSAGES.closedBeforeEstablished),
-    closedReason: z.string().trim().max(INSTITUTION_FIELD_LIMITS.closedReason, INSTITUTION_MESSAGES.closedReasonTooLong),
+    closedReason: z.string().trim().max(INSTITUTION_FIELD_LIMITS.closedReason, INSTITUTION_MESSAGES.closedReasonTooLong).refine(noHtml, INSTITUTION_MESSAGES.closedReasonHtml),
   })
 
 /** The Add Supporting Parish dialog. */
 export const institutionParishSchema = z.object({
   parishId: z.string().min(1, INSTITUTION_MESSAGES.parishRequired),
   startedOn: z.string().min(1, INSTITUTION_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), INSTITUTION_MESSAGES.startedOnInFuture),
-  notes: z.string().trim().max(INSTITUTION_FIELD_LIMITS.notes, INSTITUTION_MESSAGES.notesTooLong),
+  notes: z.string().trim().max(INSTITUTION_FIELD_LIMITS.notes, INSTITUTION_MESSAGES.notesTooLong).refine(noHtml, INSTITUTION_MESSAGES.notesHtml),
 })
 
 /** The End Support dialog: the end date, not in the future and not before `startedOn`. */

@@ -14,12 +14,12 @@ namespace CatholicConnect.Diocese.API.Validators.Activity
         public ActivityBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.ActivityTitleRequired).MaximumLength(ActivityLimits.TitleMaxLength).WithMessage(DioceseMessages.ActivityTitleTooLong);
+            RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.ActivityTitleRequired).MaximumLength(ActivityLimits.TitleMaxLength).WithMessage(DioceseMessages.ActivityTitleTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.StartsAt).Must(start => start != default).WithMessage(DioceseMessages.ActivityStartRequired);
             RuleFor(input => input.Status).InclusiveBetween(ActivityLimits.StatusMin, ActivityLimits.StatusMax).WithMessage(DioceseMessages.ActivityStatusInvalid);
-            RuleFor(input => input.Objective).MaximumLength(ActivityLimits.TextMaxLength).WithMessage(DioceseMessages.ActivityObjectiveTooLong);
-            RuleFor(input => input.ResultsAchieved).MaximumLength(ActivityLimits.TextMaxLength).WithMessage(DioceseMessages.ActivityResultsTooLong);
-            RuleFor(input => input.SponsoredBy).MaximumLength(ActivityLimits.SponsoredByMaxLength).WithMessage(DioceseMessages.ActivitySponsorTooLong);
+            RuleFor(input => input.Objective).MaximumLength(ActivityLimits.TextMaxLength).WithMessage(DioceseMessages.ActivityObjectiveTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.ResultsAchieved).MaximumLength(ActivityLimits.TextMaxLength).WithMessage(DioceseMessages.ActivityResultsTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.SponsoredBy).MaximumLength(ActivityLimits.SponsoredByMaxLength).WithMessage(DioceseMessages.ActivitySponsorTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.ParticipantsMen).InclusiveBetween(0, ActivityLimits.ParticipantsMax).WithMessage(DioceseMessages.ActivityParticipantsInvalid);
             RuleFor(input => input.ParticipantsWomen).InclusiveBetween(0, ActivityLimits.ParticipantsMax).WithMessage(DioceseMessages.ActivityParticipantsInvalid);
             RuleFor(input => input.ParticipantsChildren).InclusiveBetween(0, ActivityLimits.ParticipantsMax).WithMessage(DioceseMessages.ActivityParticipantsInvalid);
