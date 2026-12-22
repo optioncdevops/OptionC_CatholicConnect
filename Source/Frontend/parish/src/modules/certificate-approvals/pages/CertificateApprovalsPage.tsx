@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
@@ -76,14 +76,14 @@ export default function CertificateApprovalsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="Certificates requested by members for the sacramental registers of this parish." />
-      <FilterBar>
-        <Select id="filterCertificateApprovalStatus" label="Filter By Status" placeholder="All statuses" value={statusFilter} options={CERTIFICATE_APPROVAL_STATUS_FILTERS} onChange={selectStatus} />
-      </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
         id="tblCertificateApprovals"
+        filters={
+          <Select id="filterCertificateApprovalStatus" label="Status" placeholder="All statuses" value={statusFilter} options={CERTIFICATE_APPROVAL_STATUS_FILTERS} onChange={selectStatus} />
+        }
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

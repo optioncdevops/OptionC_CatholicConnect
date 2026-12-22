@@ -117,7 +117,7 @@ export function FilterBar({ actions, children }: { actions?: ReactNode; children
   // title, so the filters belong to the table (as in diocese, parish and parish-acutis); otherwise it stays where it is written.
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
   const bar = (
-    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:[&>[data-date-range]]:col-span-2">
       {children}
       {actions && <div className="flex min-h-10 flex-wrap items-center gap-2 self-end">{actions}</div>}
     </div>

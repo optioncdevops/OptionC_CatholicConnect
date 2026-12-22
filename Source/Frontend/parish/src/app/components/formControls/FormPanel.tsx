@@ -2,10 +2,24 @@ import { Check, Info } from '@app/components/icons/fontAwesome'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { INFO_TIP_CLASS, Tooltip } from '@app/components/ui/Tooltip'
 import { claimTitleSlot } from '../layout/pageHeaderSlot'
+import { ROW_SPACING } from './rowSpacing'
+import { useModalLayout } from '../ui/modalLayout'
 import { PortalCard } from '../portal/PortalCard'
 import type { SectionProgress } from './Form'
 import { SectionProgressContext, type ReportRequired } from './FormProgress'
 import { defaultSectionIcon } from './sectionIcon'
+
+/**
+ * The body of a section: 20 px above, below, at the sides and under every row of controls. A field's message line is shortened so it takes exactly that space under
+ * the control (an error makes its row a little taller); a cell without one (a switch, a checkbox, an editor) gets the same margin, and the grid adds no row gap.
+ * A section that ends in fields drops its own bottom padding; anything else at the end (a table, an alert) keeps it.
+ */
+const SECTION_BODY = [
+  'flex min-w-0 flex-col gap-4 py-5!',
+  ROW_SPACING,
+  '[&>*:has(.min-h-5)+*]:-mt-4',
+  '[&:has(>:last-child_.grid_.min-h-5,>.min-h-5:last-child,>:last-child>.min-h-5:last-child)]:pb-0!',
+].join(' ')
 
 export interface FormPanelProps {
   children: ReactNode
@@ -15,11 +29,14 @@ export interface FormPanelProps {
 
 /** One panel for a whole form page: its sections are separated by hairlines inside the one white surface, not drawn as cards of their own. The first panel of a page also takes the page title as its top band (`PageHeader` draws into the empty slot at the top), so the title and the sections read as one panel. */
 export function FormPanel({ children, footer }: FormPanelProps) {
+  // A dialog is already the panel: no second frame or tint inside it.
+  if (useModalLayout()) return <div className="flex min-w-0 flex-col gap-4">{children}{footer}</div>
   return (
     <div className="overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
       <div ref={claimTitleSlot} className="border-b border-line-strong empty:hidden" />
       <div className="flex min-w-0 flex-col gap-4 bg-surface-muted/50 p-3 sm:p-4 dark:bg-transparent">{children}</div>
-      {footer ? <div className="border-t border-line-strong">{footer}</div> : null}
+      {/* The wrapper is the sticky box: a sticky bar inside a wrapper of its own height can never move. */}
+      {footer ? <div className="sticky bottom-0 z-20 border-t border-line-strong [@media(max-height:30rem)]:static">{footer}</div> : null}
     </div>
   )
 }
@@ -77,7 +94,7 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
         </Tooltip>
       )}{status}</>}
     >
-      <SectionProgressContext.Provider value={report}><div className="flex min-w-0 flex-col gap-4">{note}{children}</div></SectionProgressContext.Provider>
+      <SectionProgressContext.Provider value={report}><div className={SECTION_BODY}>{note}{children}</div></SectionProgressContext.Provider>
     </PortalCard>
   )
 }
