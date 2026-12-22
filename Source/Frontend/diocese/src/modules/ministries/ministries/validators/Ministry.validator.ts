@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
+import { containsHtmlTag, isNameText } from '@app/utilities/textRules'
 
 /*
  * Form rules of the ministry screens (council, commissions, associations, communities): a preview of the API validators (`MinistryBaseDTOValidator`,
@@ -27,8 +28,11 @@ export const MINISTRY_MESSAGES = Object.freeze({
   establishedInFuture: 'Establishment Date Cannot Be In The Future.',
   statusRequired: 'Status Is Required.',
   visionTooLong: 'Vision Is Too Long.',
+  visionHasHtml: 'Vision Must Not Contain HTML Tags.',
   missionTooLong: 'Mission Is Too Long.',
+  missionHasHtml: 'Mission Must Not Contain HTML Tags.',
   descriptionTooLong: 'Description Is Too Long.',
+  descriptionHasHtml: 'Description Must Not Contain HTML Tags.',
   membersTooMany: 'A Body Cannot Have More Than 200 Members.',
   memberRepeated: 'The Same Person Cannot Hold The Same Role Twice.',
   memberPersonRequired: 'Member Is Required.',
@@ -42,14 +46,16 @@ export const MINISTRY_MESSAGES = Object.freeze({
   memberExitBeforeJoining: 'Date Of Exit Cannot Be Before The Date Of Joining.',
   processTitleRequired: 'Title Is Required.',
   processTitleTooLong: 'Title Is Too Long.',
+  processTitleHasHtml: 'Title Must Not Contain HTML Tags.',
   processDescriptionRequired: 'Description Is Required.',
   processDescriptionTooLong: 'Description Is Too Long.',
+  processDescriptionHasHtml: 'Description Must Not Contain HTML Tags.',
 } as const)
 
 /** The name rules of a body, worded with the kind's label ("Council Name Is Required."). */
-export const ministryNameMessages = (label: string) => Object.freeze({ required: `${label} Name Is Required.`, tooLong: `${label} Name Is Too Long.` } as const)
+export const ministryNameMessages = (label: string) => Object.freeze({ required: `${label} Name Is Required.`, tooLong: `${label} Name Is Too Long.`, invalid: `${label} Name Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.` } as const)
 
-const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
+const optionalText = (max: number, message: string, htmlMessage: string) => z.string().trim().max(max, message).refine((value) => !containsHtmlTag(value), htmlMessage)
 
 const memberRowShape = z.object({
   key: z.string(),
@@ -74,12 +80,12 @@ export const ministrySchema = (label: string) => {
   const names = ministryNameMessages(label)
   return z
     .object({
-      name: z.string().trim().min(1, names.required).max(MINISTRY_FIELD_LIMITS.name, names.tooLong),
+      name: z.string().trim().min(1, names.required).max(MINISTRY_FIELD_LIMITS.name, names.tooLong).refine(isNameText, names.invalid),
       establishedOn: z.string().min(1, MINISTRY_MESSAGES.establishedRequired).refine((value) => !isFutureIsoDate(value), MINISTRY_MESSAGES.establishedInFuture),
       isActive: z.string().refine((value) => value === '1' || value === '0', MINISTRY_MESSAGES.statusRequired),
-      vision: optionalText(MINISTRY_FIELD_LIMITS.text, MINISTRY_MESSAGES.visionTooLong),
-      mission: optionalText(MINISTRY_FIELD_LIMITS.text, MINISTRY_MESSAGES.missionTooLong),
-      description: optionalText(MINISTRY_FIELD_LIMITS.text, MINISTRY_MESSAGES.descriptionTooLong),
+      vision: optionalText(MINISTRY_FIELD_LIMITS.text, MINISTRY_MESSAGES.visionTooLong, MINISTRY_MESSAGES.visionHasHtml),
+      mission: optionalText(MINISTRY_FIELD_LIMITS.text, MINISTRY_MESSAGES.missionTooLong, MINISTRY_MESSAGES.missionHasHtml),
+      description: optionalText(MINISTRY_FIELD_LIMITS.text, MINISTRY_MESSAGES.descriptionTooLong, MINISTRY_MESSAGES.descriptionHasHtml),
       allowPriestNun: z.boolean(),
       allowStaff: z.boolean(),
       members: z.array(memberRowShape).max(MINISTRY_FIELD_LIMITS.maxMembers, MINISTRY_MESSAGES.membersTooMany),
@@ -122,6 +128,6 @@ export const memberRowSchema = (establishedOn: string) =>
 
 /** The schema of the association process dialog: the title (150) and the description (4,000) are required. */
 export const processSchema = z.object({
-  title: z.string().trim().min(1, MINISTRY_MESSAGES.processTitleRequired).max(MINISTRY_FIELD_LIMITS.processTitle, MINISTRY_MESSAGES.processTitleTooLong),
-  description: z.string().trim().min(1, MINISTRY_MESSAGES.processDescriptionRequired).max(MINISTRY_FIELD_LIMITS.processDescription, MINISTRY_MESSAGES.processDescriptionTooLong),
+  title: z.string().trim().min(1, MINISTRY_MESSAGES.processTitleRequired).max(MINISTRY_FIELD_LIMITS.processTitle, MINISTRY_MESSAGES.processTitleTooLong).refine((value) => !containsHtmlTag(value), MINISTRY_MESSAGES.processTitleHasHtml),
+  description: z.string().trim().min(1, MINISTRY_MESSAGES.processDescriptionRequired).max(MINISTRY_FIELD_LIMITS.processDescription, MINISTRY_MESSAGES.processDescriptionTooLong).refine((value) => !containsHtmlTag(value), MINISTRY_MESSAGES.processDescriptionHasHtml),
 })

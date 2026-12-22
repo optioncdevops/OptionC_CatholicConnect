@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { richTextLength } from '@app/utilities/richText'
+import { richTextLength, hasMarkup } from '@app/utilities/richText'
 import { shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { EventFile } from '../types/Event.types'
@@ -46,6 +46,8 @@ export const EVENT_WHEN_OPTIONS = Object.freeze([{ value: '1', label: 'Upcoming'
 
 /** The texts of the form and file rules, written in the wording of the News texts of `DPCommonMessageCatalog` (use the server's texts once they exist). */
 export const EVENT_MESSAGES = Object.freeze({
+  expiresAtInPast: 'Expires At Cannot Be In The Past.',
+  titleHasMarkup: 'Title Cannot Contain HTML Tags.',
   categoryRequired: 'Category Is Required.',
   titleRequired: 'Title Is Required.',
   titleTooLong: 'Title Must Be 200 Characters Or Fewer.',
@@ -110,10 +112,10 @@ const optionalTime = (invalid: string) => z.string().refine((value) => value ===
  * registration link and deadline only when registration is required (the form hides them otherwise and the mapping sends null). The parishes are required when
  * All Parishes is off (the Diocese controller's rule, as News).
  */
-export const eventSchema = z
+export const eventSchema = (isNew: boolean) => z
   .object({
     categoryId: z.string().min(1, EVENT_MESSAGES.categoryRequired),
-    title: z.string().trim().min(1, EVENT_MESSAGES.titleRequired).max(EVENT_FIELD_LIMITS.title, EVENT_MESSAGES.titleTooLong),
+    title: z.string().trim().min(1, EVENT_MESSAGES.titleRequired).max(EVENT_FIELD_LIMITS.title, EVENT_MESSAGES.titleTooLong).refine((value) => !hasMarkup(value), EVENT_MESSAGES.titleHasMarkup),
     startDate: z.string().min(1, EVENT_MESSAGES.startDateRequired),
     endDate: z.string().min(1, EVENT_MESSAGES.endDateRequired),
     isAllDay: z.boolean(),
@@ -145,6 +147,8 @@ export const eventSchema = z
     roleIds: z.array(z.string()),
   })
   .superRefine((v, ctx) => {
+    // On add only, a set Expires At must lie ahead (the server skips it when Expires At is not after Publish At, which the rule below reports).
+    if (isNew && v.expiresAt !== '' && !(v.publishAt !== '' && v.expiresAt <= v.publishAt) && new Date(v.expiresAt).getTime() <= Date.now()) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: EVENT_MESSAGES.expiresAtInPast })
     if (v.startDate !== '' && v.endDate !== '') {
       if (v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: EVENT_MESSAGES.endDateBeforeStart })
       else if (v.endDate > shiftIsoDate(v.startDate, 0, EVENT_FIELD_LIMITS.maxLengthDays)) ctx.addIssue({ code: 'custom', path: ['endDate'], message: EVENT_MESSAGES.eventTooLong })

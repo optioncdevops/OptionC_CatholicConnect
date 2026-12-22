@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { ALL_ROWS_PAGE_SIZE, DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaleForReturn, useSaveReturn } from '../../hooks/useStoreSales'
@@ -133,10 +133,12 @@ export function NewReturnForm({ pageTitle, onReturned }: NewReturnFormProps) {
         <FormSection id="sectionReturnSale" title="Sale" description="Enter the receipt number printed on the customer's receipt.">
           <Row gap={3} wrap align="end">
             <FormTextField control={control} id="txtReturnReceiptNumber" name="receiptNumber" label="Receipt Number" required autoFocus placeholder="Enter receipt number" maxLength={STORE_SALES_FIELD_LIMITS.receiptNumber} autoComplete="off" />
-            <Button id="btnFindReturnSale" type="submit" variant="primary" startIcon={<Icon as={Search} />} loading={isSubmitting || sale.isFetching}>Find Sale</Button>
-            <Show when={receiptNumber !== undefined}>
-              <Button id="btnClearReturnSale" variant="outline" startIcon={<Icon as={X} />} onClick={clear}>Clear</Button>
-            </Show>
+            <FilterAction>
+              <Button id="btnFindReturnSale" type="submit" variant="primary" startIcon={<Icon as={Search} />} loading={isSubmitting || sale.isFetching}>Find Sale</Button>
+              <Show when={receiptNumber !== undefined}>
+                <Button id="btnClearReturnSale" variant="outline" startIcon={<Icon as={X} />} onClick={clear}>Clear</Button>
+              </Show>
+            </FilterAction>
           </Row>
         </FormSection>
       </Form>

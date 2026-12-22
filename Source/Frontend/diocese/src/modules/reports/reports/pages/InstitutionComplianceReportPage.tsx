@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Grid, PageHeader, PagePanel, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterBar, Grid, PageHeader, PagePanel, Show, Stack, StatCard, MetricBar } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useInstitutionCompliance, useInstitutionComplianceSummary } from '../hooks/useInstitutionCompliance'
@@ -86,12 +86,12 @@ export default function InstitutionComplianceReportPage() {
           </Grid>
         </Show>
         <Show when={totals}>
-          <Grid cols="kpi">
+          <MetricBar>
             <StatCard label="Institutions" value={intToText(totals?.institutions ?? 0)} icon={<Icon as={Building2} />} hint={`${intToText(totals?.institutionsNeedingAttention ?? 0)} need attention`} muted={!totals?.institutions} />
             <StatCard label="Current Staff" value={intToText(totals?.currentStaff ?? 0)} icon={<Icon as={Users} />} tone="info" muted={!totals?.currentStaff} />
             <StatCard label="Compliant" value={intToText(totals?.compliant ?? 0)} icon={<Icon as={ShieldCheck} />} hint={`${intToText(totals?.dueSoon ?? 0)} due soon`} muted={!totals?.compliant} />
             <StatCard label="Expired Or Not Cleared" value={intToText((totals?.expired ?? 0) + (totals?.notCleared ?? 0))} icon={<Icon as={TriangleAlert} />} tone="danger" muted={!totals?.expired && !totals?.notCleared} />
-          </Grid>
+          </MetricBar>
         </Show>
         <FilterBar>
           <Select id="ddlInstitutionComplianceOwner" label="Owner" placeholder="All Owners" clearable options={INSTITUTION_OWNER_OPTIONS} value={filter.sponsorKind} onChange={handleFilter('sponsorKind')} />

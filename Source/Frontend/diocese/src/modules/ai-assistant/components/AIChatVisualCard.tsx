@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ChartColumn, LayoutDashboard } from '@app/components/icons/fontAwesome'
 import { ALL_ROWS_PAGE_SIZE, DataTable } from '@app/components/dataTable'
-import { Grid, Heading, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { Heading, Row, Show, Stack, StatCard, Text, MetricBar } from '@app/components/layout'
 import { Icon, ProgressBar, TabPanel, Tabs, TertiaryCard, type TabItem } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import type { AIVisualBar, AIVisualCard } from '../types/AIAssistant.types'
@@ -51,9 +51,9 @@ export function AIChatVisualCard({ messageKey, card }: AIChatVisualCardProps) {
     <TertiaryCard id={`cardAIVisual${messageKey}`} title={card.title} footer={card.source ? <Text size="xs" tone="muted">Source: {card.source}</Text> : undefined}>
       <Stack gap={4}>
         <Show when={card.kpis.length > 0}>
-          <Grid cols={2} gap={3}>
+          <MetricBar>
             {card.kpis.map((kpi) => <StatCard key={kpi.label} label={kpi.label} value={intToText(kpi.value)} hint={kpi.hint === '' ? undefined : kpi.hint} muted={kpi.value === 0} />)}
-          </Grid>
+          </MetricBar>
         </Show>
         <Show when={card.charts.length > 0}>
           <Tabs id={tabsId} items={viewItems} value={view} onChange={setView} />

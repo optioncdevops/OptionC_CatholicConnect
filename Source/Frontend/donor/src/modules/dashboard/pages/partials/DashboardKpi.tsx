@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Text } from '@app/components/layout'
-import { CardCell, CardLink, KpiCard, type CardSpan, type KpiTone } from '@app/components/workspace'
+import { CardLink, KpiCard, type KpiTone } from '@app/components/workspace'
 
 export interface DashboardKpiProps {
   /** Id of the card (`cardFundsRaised`). */
@@ -17,32 +17,29 @@ export interface DashboardKpiProps {
   /** The figure is zero or unknown: it is drawn quiet. */
   zero?: boolean
   icon: ReactNode
-  span?: CardSpan
   /** The soft colour of the card, chosen for what the figure means (money in: success; people and events: primary; a ratio: info; something time-bound: warning). */
   tone?: KpiTone
 }
 
-/** One headline count as a card of the card grid (the Diocese count-card pattern): the label, the figure and one icon, the period and the second figure on the left of the bottom line, View All on the right. */
-export function DashboardKpi({ id, label, value, hint, fact, to, zero, icon, span = '4', tone }: DashboardKpiProps) {
+/** One headline count as a metric of a `MetricBar` (the Diocese count-card pattern): the label, the figure and one icon, the period and the second figure on the left of the bottom line, View All on the right. */
+export function DashboardKpi({ id, label, value, hint, fact, to, zero, icon, tone }: DashboardKpiProps) {
   //#region Render
   const note = [hint ?? '', fact ? `${fact.label}: ${fact.value}` : ''].filter((part) => part !== '').join(' · ')
   return (
-    <CardCell span={span} stretch>
-      <KpiCard
-        id={id}
-        label={label}
-        value={value}
-        zero={zero}
-        icon={icon}
-        tone={tone}
-        actions={note === '' && !to ? undefined : (
-          <>
-            <Text tone="muted" size="sm">{note}</Text>
-            {to ? <CardLink id={`lnkViewAll${id.replace(/^card|^lnk/, '')}`} to={to} arrow outline description={`View all ${label.toLowerCase()}`}>View All</CardLink> : null}
-          </>
-        )}
-      />
-    </CardCell>
+    <KpiCard
+      id={id}
+      label={label}
+      value={value}
+      zero={zero}
+      icon={icon}
+      tone={tone}
+      actions={note === '' && !to ? undefined : (
+        <>
+          <Text tone="muted" size="sm">{note}</Text>
+          {to ? <CardLink id={`lnkViewAll${id.replace(/^card|^lnk/, '')}`} to={to} arrow outline description={`View all ${label.toLowerCase()}`}>View All</CardLink> : null}
+        </>
+      )}
+    />
   )
   //#endregion
 }

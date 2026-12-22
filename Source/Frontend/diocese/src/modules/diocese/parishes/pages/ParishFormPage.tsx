@@ -5,8 +5,8 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select } from '@app/components/formControls'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select, PrefixedFieldGroup } from '@app/components/formControls'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -60,7 +60,9 @@ export default function ParishFormPage() {
   //#endregion
 
   //#region Form
-  const schema = useMemo(() => parishSchema(!isEdit), [isEdit])
+  const isAutoCode = options.data?.isAutoCode ?? false
+  const codeRequired = !isEdit && !isAutoCode
+  const schema = useMemo(() => parishSchema(!isEdit, codeRequired), [isEdit, codeRequired])
   const { control, handleSubmit, setValue, getValues, trigger, formState: { isDirty, isSubmitting } } = useForm<ParishFormValues>({
     mode: 'onChange',
     resolver: zodResolver(schema),
@@ -144,7 +146,7 @@ export default function ParishFormPage() {
   if ((isEdit && existing.isLoading) || options.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
   if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
-  const { vicariates = [], freePastors = [], clergy = [], countries = [], isAutoCode = false } = options.data ?? {}
+  const { vicariates = [], freePastors = [], clergy = [], countries = [] } = options.data ?? {}
   const showCode = isEdit || !isAutoCode
   const codeIsFirst = showCode && !isEdit
   // On an edit the clergy controls list every priest, plus the priests the parish already has, so a saved value is always shown by name.
@@ -207,12 +209,10 @@ export default function ParishFormPage() {
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={4}>
             <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter Mobile Number" inputFormat="phone" />
-            <Stack gap={0}>
-              <Grid cols="1-2" align="end">
-                <Select id="ddlLandlineCountryCode" label="Phone (Landline)" placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
-                <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline) Number" hideLabel type="tel" placeholder="Enter Phone (Landline)" inputFormat={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? 'phone' : 'digits'} maxLength={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? undefined : 14} />
-              </Grid>
-            </Stack>
+            <PrefixedFieldGroup label="Phone (Landline)" htmlFor="ddlLandlineCountryCode">
+              <Select id="ddlLandlineCountryCode" label="Landline Country Code" hideLabel placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
+              <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline) Number" hideLabel type="tel" placeholder="Enter Phone (Landline)" inputFormat={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? 'phone' : 'digits'} maxLength={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? undefined : 14} />
+            </PrefixedFieldGroup>
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter Email" maxLength={PARISH_FIELD_LIMITS.email} />
             <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter Website" maxLength={PARISH_FIELD_LIMITS.website} />
           </FormGrid>

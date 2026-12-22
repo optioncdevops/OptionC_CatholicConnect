@@ -157,5 +157,33 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Program
             Assert.False(new ProgramQueryDTOValidator().Validate(new ProgramQueryDTO { PageNumber = 0, PageSize = 10 }).IsValid);
             Assert.False(new ProgramQueryDTOValidator().Validate(new ProgramQueryDTO { PageNumber = 1, PageSize = Constant.Paging.MaxPageSize + 1 }).IsValid);
         }
+
+        /// <summary>
+        /// Every plain-text field of a program refuses an HTML tag with its own message.
+        /// </summary>
+        [Fact]
+        public void PlainTextFields_WithHtmlTag_EachFailsWithTheHtmlMessage()
+        {
+            var input = Valid();
+            input.Name = "<b>x</b>";
+            input.Vision = "<b>x</b>";
+            input.Mission = "<b>x</b>";
+            input.Description = "<b>x</b>";
+
+            Assert.Equal(["Name Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.", "Vision Must Not Contain HTML Tags.", "Mission Must Not Contain HTML Tags.", "Description Must Not Contain HTML Tags."], Messages(input));
+        }
+
+        /// <summary>
+        /// Plain text with punctuation passes the HTML check.
+        /// </summary>
+        [Fact]
+        public void PlainTextFields_WithPunctuation_Pass()
+        {
+            var input = Valid();
+            input.Name = "St. Mary's Sons-Guild";
+            input.Vision = "Under 5 < 6 people";
+
+            Assert.Empty(Messages(input));
+        }
     }
 }

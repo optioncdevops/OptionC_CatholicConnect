@@ -112,7 +112,7 @@ export function FilterBar({ children, fourAcross = false }: {
   fourAcross?: boolean
 }) {
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
-  const bar = <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2', fourAcross ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>{children}</div>
+  const bar = <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2 md:[&>[data-date-range]]:col-span-2', fourAcross ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>{children}</div>
   // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
   return slot ? createPortal(bar, slot) : bar
 }

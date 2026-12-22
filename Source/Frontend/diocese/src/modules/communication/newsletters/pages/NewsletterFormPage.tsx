@@ -50,6 +50,7 @@ export default function NewsletterFormPage() {
  */
 function NewsletterForm({ id }: { id: number | undefined }) {
   //#region Hooks
+  const isEdit = id !== undefined
   const navigate = useNavigate()
   const access = useFeatureAccess(NEWSLETTERS_PATH)
   const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
@@ -70,7 +71,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   //#region Form
   const storedIssueFile = issueFileOf(existing.data?.files ?? [])
   const hasIssueFile = storedIssueFile !== undefined
-  const schema = useMemo(() => newsletterSchema(hasIssueFile), [hasIssueFile])
+  const schema = useMemo(() => newsletterSchema(hasIssueFile, !isEdit), [hasIssueFile, isEdit])
   const values = useMemo(() => (existing.data ? toNewsletterFormValues(existing.data) : undefined), [existing.data])
   // A file sent or removed refetches the newsletter; `keepDirtyValues` keeps what was typed (and the files still queued) and not saved yet.
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<NewsletterFormValues>({ resolver: zodResolver(schema), defaultValues: emptyNewsletter(), values, resetOptions: { keepDirtyValues: true } })
@@ -164,7 +165,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   const item = existing.data?.item
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Newsletter' : 'Add Newsletter'} />
       <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This newsletter is read only for you.</Alert> : undefined} id="formNewsletter" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNewsletter" title="Details">

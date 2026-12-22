@@ -1,10 +1,10 @@
-import { isSunday, parseISO } from 'date-fns'
+import { format, isSunday, isValid, parseISO } from 'date-fns'
 import type { TableState } from '@app/components/dataTable'
-import { formatClockTime, isoDatePart, toApiTime, toInputTime } from '@app/utilities/dateFormat'
+import { formatClockTime, formatDate, isoDatePart, toApiTime, toInputTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   RehearsalFormValues, RehearsalInput, RehearsalRow, WorshipItem, WorshipItemFormValues, WorshipItemInput, WorshipLookup, WorshipMemberFormRow,
-  OfficeTimingFormRow, WorshipDefaultTimes, WorshipService, WorshipServiceFormValues, WorshipServiceInput, WorshipServiceQuery, WorshipServiceRouteState, WorshipServiceTab,
+  OfficeTimingFormRow, WorshipDefaultTimes, WorshipService, WorshipServiceRow, WorshipServiceFormValues, WorshipServiceInput, WorshipServiceQuery, WorshipServiceRouteState, WorshipServiceTab,
   WorshipSetting, WorshipSettingFormValues, WorshipSettingInput, WorshipTeam, WorshipTeamBaseInput, WorshipTeamFormValues, WorshipTeamRouteState,
 } from '../types/WorshipPlanner.types'
 import { REHEARSAL_STATUS_OPTIONS, WORSHIP_ITEM_STATUS_OPTIONS } from '../validators/WorshipPlanner.validator'
@@ -214,3 +214,21 @@ export const toWorshipTeamInput = (serviceId: number | undefined, v: WorshipTeam
   members: v.members.map((member) => ({ userId: toPositiveInt(member.userId) ?? 0, roleId: toPositiveInt(member.roleId) ?? 0, isActive: member.status === 'active' })),
 })
 //#endregion
+
+
+/** A CSV of the services (Title, Date, Time, Place, Template) for the Export button; a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
+export const worshipServicesCsv = (rows: readonly WorshipServiceRow[]): string => {
+  const cell = (value: string): string => {
+    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  }
+  const lines = [['Service Title', 'Date Of Service', 'Time', 'Place', 'Template'].join(',')]
+  for (const row of rows) lines.push([row.title, formatDate(row.serviceDate), timeRange(row.startsAt, row.endsAt), row.place, row.isTemplate ? 'Yes' : 'No'].map(cell).join(','))
+  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
+}
+
+/** The full day name (Thursday) of a service date, for the card header; empty when the date is not valid. */
+export const weekdayName = (day: string): string => {
+  const date = parseISO(isoDatePart(day))
+  return isValid(date) ? format(date, 'EEEE') : ''
+}

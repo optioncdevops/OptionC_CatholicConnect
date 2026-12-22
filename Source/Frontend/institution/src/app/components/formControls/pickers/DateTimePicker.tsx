@@ -296,7 +296,7 @@ const DateTimePickerInner: React.FC<DateTimePickerInnerProps> = ({
                   ? "text-foreground"
                   : error
                     ? "text-danger-500"
-                    : "text-secondary-400",
+                    : "text-fg-subtle",
             )}
           >
             {displayText}

@@ -25,7 +25,7 @@ To change a step for everyone edit `shared-backend.yml` / `shared-frontend.yml`;
 
 A **pull request from `dev` into `master`** runs steps 1 and 2 only (never the deploy); a pull request from any other branch, or into another branch, runs no tests (the job is skipped or the workflow does not start). A **push to `master`** runs all steps, and `workflow_dispatch` (Actions tab, **Run workflow**, once the file is on `master`) does the same by hand.
 
-The test and build job runs on a GitHub-hosted **Windows** machine (`windows-latest`, the `runner` input at the top of `shared-backend.yml` and `shared-frontend.yml`; `ubuntu-latest` also works). The deploy job always runs on your own Windows runner.
+The test and build job runs on **your own Windows runner**, like the deploy job (since 2026-12-21; the `runner` input at the top of `shared-backend.yml` and `shared-frontend.yml`, a JSON list of labels, default `["self-hosted","windows"]`), so GitHub bills no runner minutes. Before that it ran on a GitHub-hosted `windows-latest` machine, which a private repository pays for per minute, Windows at twice the Linux rate; `'["windows-latest"]'` or `'["ubuntu-latest"]'` in that input brings it back. Because the job runs pull-request code on your server, a pull request is built only when its `dev` branch belongs to this repository: one from a fork is skipped, whatever its branch is called.
 
 Each workflow starts only when something it depends on changes: its own `src` and `tests` folder (or `Source/Frontend/{app}`), `Source/Backend/src/Shared`, `Source/Backend/tests/Shared`, `Directory.Build.props`, and its own workflow files. **A change in `Shared` therefore starts all eleven backend workflows**, and each one waits for its own approval.
 
@@ -33,7 +33,7 @@ Files never copied to or removed from a server folder (the server owns them): `w
 
 ## 3. One-time setup
 
-1. **Runner.** On the server, register a self-hosted runner for this repository (Settings > Actions > Runners > New self-hosted runner, Windows). Run it as a service under an account that can write to the site folders. It gets the labels `self-hosted` and `windows` that the deploy jobs ask for.
+1. **Runner.** On the server, register a self-hosted runner for this repository (Settings > Actions > Runners > New self-hosted runner, Windows). Run it as a service under an account that can write to the site folders. It gets the labels `self-hosted` and `windows` that the build and deploy jobs ask for. The machine needs nothing else installed: the build steps run in Windows PowerShell 5.1 (part of Windows; they used Git Bash before 2026-12-21, which a server does not have), and the .NET 10 SDK and Node are downloaded into the runner's own tool folder (`_work\_tool`) by `setup-dotnet` and `setup-node` on the first run and reused after that. The .NET SDK goes there because `DOTNET_INSTALL_DIR` points there: its default, `C:\Program Files\dotnet`, is not writable by the runner service. Git for Windows is optional: without it `actions/checkout` downloads the code as an archive instead of cloning it. One runner takes one job at a time, so the eleven backend builds a `Shared` change starts run one after another; register two or three runners on the machine (each in its own folder, same labels) to run them side by side. Builds and tests then use the CPU and memory of the server that hosts the sites: a separate build machine with a runner of the same labels avoids that. On a public repository, also set Settings > Actions > General > "Require approval for all outside collaborators".
 2. **Approval.** Settings > Environments > `production`: add required reviewers and limit deployments to `master`. Without reviewers every push to `master` deploys straight away.
 3. **Variables** (Settings > Secrets and variables > Actions > Variables):
 
@@ -87,7 +87,7 @@ To add a component, create its IIS site and folder (with its own `web.config` an
 ## 6. Rollback
 
 - **Automatic:** if the copy fails, the step restores the backup of that component and fails the run.
-- **Manual:** backups are in `C:\Inetpub\vhosts\newoptionc\_deploy_backups\{backend|frontend}-{component}\{run number}`, and the 5 newest per component are kept. To restore an API, put `app_offline.htm` in its folder, then:
+- **Manual:** backups are in `C:\Inetpub\vhosts\newoptionc\_deploy_backups\{backend|frontend}-{component}\{run number}`; only the 2 newest per component are kept (since 2026-12-21, `$keepBackups` in the deploy step of `shared-backend.yml` and `shared-frontend.yml`; it was 5): the version that was live before the last deployment and the one before it. A new deployment deletes the older ones once its own backup is taken. To restore an API, put `app_offline.htm` in its folder, then:
 
   ```powershell
   robocopy "C:\Inetpub\vhosts\newoptionc\_deploy_backups\backend-<Component>\<run>" "<site folder>" /MIR /XF web.config appsettings*.json app_offline.htm *.pdb /XD logs Logs serilogs

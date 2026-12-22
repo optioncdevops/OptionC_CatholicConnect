@@ -49,6 +49,7 @@ export default function CircularFormPage() {
  */
 function CircularForm({ id }: { id: number | undefined }) {
   //#region Hooks
+  const isEdit = id !== undefined
   const navigate = useNavigate()
   const access = useFeatureAccess(CIRCULARS_PATH)
   const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
@@ -73,7 +74,7 @@ function CircularForm({ id }: { id: number | undefined }) {
   //#region Form
   const values = useMemo(() => (existing.data ? toCircularFormValues(existing.data) : undefined), [existing.data])
   // A removed file refetches the circular; `keepDirtyValues` keeps what was typed and not saved yet.
-  const { control, handleSubmit, reset, setValue, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, reset, setValue, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema(!isEdit)), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
   const status = useWatch({ control, name: 'status' })
   const isAcknowledgmentRequired = useWatch({ control, name: 'isAcknowledgmentRequired' })
   const allParishes = useWatch({ control, name: 'allParishes' })
@@ -191,7 +192,7 @@ function CircularForm({ id }: { id: number | undefined }) {
   const hasQueued = queuedFile.length > 0 || queuedAttachments.length > 0
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Circular' : 'Add Circular'} />
       <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This circular is read only for you.</Alert> : undefined} id="formCircular" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueued} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionCircular" title="Details">

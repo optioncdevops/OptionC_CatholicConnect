@@ -157,7 +157,7 @@ export function FormSection({ id, title, description, icon, footer, level = 'pri
 }
 
 /** Fields laid out in columns that collapse on a phone: three to a row on a large screen by default, four (`cols={4}`) for a group of four or eight short fields, two for a dialog. */
-export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; children: ReactNode }) {
+export function FormGrid({ cols = 3, compact = false, children }: { cols?: 1 | 2 | 3 | 4; compact?: boolean; children: ReactNode }) {
   // The columns follow the width of the grid's own box (a container query), so the same grid is right in a full-width form, beside a section title and in a dialog.
   const map = {
     1: 'grid-cols-1',
@@ -165,7 +165,9 @@ export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; childre
     3: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3',
     4: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4',
   }
-  return <div className="@container"><div className={`grid gap-x-4 gap-y-2.5 ${map[cols]}`}>{children}</div></div>
+  // Labelled fields already reserve a line for feedback. In compact grids that line separates the rows.
+  const spacing = compact ? 'gap-x-4 gap-y-0' : 'gap-x-4 gap-y-2.5'
+  return <div className="@container"><div className={`grid ${spacing} ${map[cols]}`}>{children}</div></div>
 }
 
 /** A field that spans the full width of a `FormGrid`; `span` (2 or 3) makes it that many columns wide on a four-column grid and the full width below it. */

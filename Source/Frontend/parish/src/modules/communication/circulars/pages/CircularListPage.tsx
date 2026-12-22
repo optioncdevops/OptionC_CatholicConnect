@@ -145,7 +145,7 @@ export default function CircularListPage() {
       <FilterBar fit>
         <Select id="filterCircularSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={CIRCULAR_SOURCE_OPTIONS} clearable={false} />
         <Select id="filterCircularStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={CIRCULAR_STATUS_OPTIONS} />
-        <FilterAction flush>
+        <FilterAction>
           <CommonSwitch name="chkCircularPendingAcknowledgment" label="Pending Acknowledgment" checked={filters.pendingAcknowledgment} onCheckedChange={changePending} />
         </FilterAction>
       </FilterBar>

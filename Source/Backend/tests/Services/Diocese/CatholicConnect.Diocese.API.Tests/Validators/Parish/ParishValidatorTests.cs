@@ -121,7 +121,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Parish
             var input = Valid();
             input.Mobile = "555-0102";
 
-            Assert.Contains(DioceseMessages.MobileInvalid, Messages(input));
+            Assert.Contains(DioceseMessages.PhoneNumberImpossible.Replace("{PropertyName}", "Mobile"), Messages(input));
         }
 
         [Fact]
@@ -130,7 +130,63 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Parish
             var input = Valid();
             input.Website = "ftp://example.org";
 
-            Assert.Contains(DioceseMessages.WebsiteInvalid, Messages(input));
+            Assert.Contains(DioceseMessages.WebsiteAddressInvalid.Replace("{PropertyName}", "Website"), Messages(input));
+        }
+
+        /// <summary>The mobile and the landline refuse an impossible number and accept a real one.</summary>
+        /// <param name="number">The typed number.</param>
+        /// <param name="valid">Whether it is accepted.</param>
+        [Theory]
+        [InlineData("(000) 000-0000", false)]
+        [InlineData("(123) 456-7890", false)]
+        [InlineData("(415) 555-2671", true)]
+        public void Add_MobileAndLandline_FollowTheUsNumberRule(string number, bool valid)
+        {
+            var input = Valid();
+            input.Mobile = number;
+            input.Landline = number;
+
+            var messages = Messages(input);
+
+            Assert.Equal(valid, !messages.Contains(DioceseMessages.PhoneNumberImpossible.Replace("{PropertyName}", "Mobile")));
+            Assert.Equal(valid, !messages.Contains(DioceseMessages.PhoneNumberImpossible.Replace("{PropertyName}", "Landline")));
+        }
+
+        /// <summary>The city refuses digits and symbols; the website needs a full address.</summary>
+        [Fact]
+        public void Add_CityAndWebsite_FollowTheirRules()
+        {
+            var input = Valid();
+            input.City = "12345 @#$";
+            input.Website = "http://x";
+
+            var messages = Messages(input);
+            Assert.Contains(DioceseMessages.CityNameInvalid.Replace("{PropertyName}", "City"), messages);
+            Assert.Contains(DioceseMessages.WebsiteAddressInvalid.Replace("{PropertyName}", "Website"), messages);
+
+            input.City = "St. Louis";
+            input.Website = "https://www.example.org";
+            Assert.True(new ParishDTOValidator().Validate(input).IsValid);
+        }
+
+        /// <summary>The plain-text fields refuse an HTML tag.</summary>
+        [Fact]
+        public void Add_PlainTextWithHtml_Fails()
+        {
+            var input = Valid();
+            input.Name = "<b>St. Mary</b>";
+            input.Patron = "<i>Our Lady</i>";
+            input.AddressLine1 = "<u>1 Main</u>";
+            input.AddressLine2 = "<u>Suite</u>";
+            input.Landmark = "<script>x</script>";
+
+            var messages = Messages(input);
+
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Patron"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Address Line1"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Address Line2"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Landmark"), messages);
         }
 
         [Fact]
@@ -263,6 +319,19 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Parish
         public void Query_Default_IsValid()
         {
             Assert.True(new ParishQueryDTOValidator().Validate(new ParishQueryDTO()).IsValid);
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithTheHtmlMessage(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new ParishDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
         }
     }
 }

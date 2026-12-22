@@ -22,6 +22,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Sign-in succeeded.</summary>
         public const string SignedInSuccessfully = "Signed In Successfully.";
 
+        /// <summary>The sign-out of a Diocese app session (the sign-in cookies were removed).</summary>
+        public const string SignedOutSuccessfully = "Signed Out Successfully.";
+
         /// <summary>The transfer id of a sign-in-as request is missing.</summary>
         public const string TransferIdRequired = "Transfer Id Is Required.";
 
@@ -160,6 +163,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: zip code missing.</summary>
         public const string ZipCodeRequired = "Zip Code Is Required.";
 
+        /// <summary>Validation: a zip code that cannot exist (five zeros, or a ZIP+4 add-on of four zeros).</summary>
+        public const string ZipCodeImpossible = "Enter A Valid Zip Code, For Example 45202.";
+
         /// <summary>Validation: zip code not valid.</summary>
         public const string ZipCodeInvalid = "Enter A Valid Zip Code.";
 
@@ -186,6 +192,24 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Validation: website not valid.</summary>
         public const string WebsiteInvalid = "Enter A Valid Website Address.";
+
+        /// <summary>Validation: a phone, mobile or fax number that cannot exist (shared by every Diocese form; {PropertyName} is the field).</summary>
+        public const string PhoneNumberImpossible = "{PropertyName} Must Be A Valid US Phone Number, For Example (202) 555-0123.";
+
+        /// <summary>Validation: a city that is not made of letters, spaces, periods, apostrophes and hyphens (shared by every Diocese form; {PropertyName} is the field).</summary>
+        public const string CityNameInvalid = "{PropertyName} Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.";
+
+        /// <summary>Validation: an id or code that is not made of letters, digits, periods, underscores and hyphens (shared by every Diocese id field; {PropertyName} is the field).</summary>
+        public const string CodeTextInvalid = "{PropertyName} Must Start With A Letter Or Digit And Contain Only Letters, Digits, Periods, Underscores And Hyphens.";
+
+        /// <summary>Validation: a name that is not made of letters, spaces, periods, apostrophes and hyphens (the Diocese name; {PropertyName} is the field).</summary>
+        public const string NameTextInvalid = "{PropertyName} Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.";
+
+        /// <summary>Validation: a website that is not a full web address with a domain (shared by every Diocese form; {PropertyName} is the field).</summary>
+        public const string WebsiteAddressInvalid = "{PropertyName} Must Be A Full Web Address, For Example https://www.example.org.";
+
+        /// <summary>Validation: a plain-text field that carries an HTML tag (shared by every Diocese form; {PropertyName} is the field).</summary>
+        public const string HtmlTagNotAllowed = "{PropertyName} Must Not Contain HTML Tags.";
 
         /// <summary>Validation: a person id is not a valid identifier.</summary>
         public const string PersonInvalid = "Select A Valid Person.";
@@ -1301,6 +1325,52 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Announcements: the title is longer than the column.</summary>
         public const string AnnouncementTitleTooLong = "Announcement Title Is Too Long.";
+
+        /// <summary>
+        /// Message when the announcement title carries HTML markup (the title is plain text).
+        /// </summary>
+        public const string AnnouncementTitleHasMarkup = "Announcement Title Cannot Contain HTML Tags.";
+
+        /// <summary>
+        /// Message when a new announcement would already be over (its last day, or its only day, is before today).
+        /// </summary>
+        public const string AnnouncementAlreadyExpired = "Date To Cannot Be In The Past.";
+
+        /// <summary>Plain-text fields: a name (cluster, parish, vicariate, ministry, support data) carries HTML markup.</summary>
+        public const string NameHasMarkup = "Name Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: a title (activity, association process, parish notification) carries HTML markup.</summary>
+        public const string TitleHasMarkup = "Title Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: the diocese name carries HTML markup.</summary>
+        public const string DioceseNameHasMarkup = "Diocese Name Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: the certificate template name carries HTML markup.</summary>
+        public const string CertificateTemplateNameHasMarkup = "Template Name Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: the program name carries HTML markup.</summary>
+        public const string ProgramNameHasMarkup = "Program Name Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: the meeting name carries HTML markup.</summary>
+        public const string MeetingNameHasMarkup = "Meeting Name Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: the custom report name carries HTML markup.</summary>
+        public const string CustomReportNameHasMarkup = "Report Name Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: a first name (priest, staff) carries HTML markup.</summary>
+        public const string FirstNameHasMarkup = "First Name Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: a middle name (priest, staff) carries HTML markup.</summary>
+        public const string MiddleNameHasMarkup = "Middle Name Cannot Contain HTML Tags.";
+
+        /// <summary>Plain-text fields: a last name (priest, staff) carries HTML markup.</summary>
+        public const string LastNameHasMarkup = "Last Name Cannot Contain HTML Tags.";
+
+        /// <summary>Parish notifications: a new notification would already be over (its end date, or its start date when it has no end, is before today).</summary>
+        public const string ParishNotificationAlreadyExpired = "End Date Cannot Be In The Past.";
+
+        /// <summary>News, circulars, events and newsletters of the Diocese portal: a new item would already be expired (its expiry instant is not after now).</summary>
+        public const string ExpiresAtInPast = "Expires At Cannot Be In The Past.";
 
         /// <summary>Announcements: the text is missing.</summary>
         public const string AnnouncementContentRequired = "Announcement Is Required.";

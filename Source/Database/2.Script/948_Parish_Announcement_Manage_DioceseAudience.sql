@@ -1,5 +1,5 @@
 -- =============================================================================================================
--- Script      : 944_Parish_Announcement_Manage_DioceseAudience.sql
+-- Script      : 948_Parish_Announcement_Manage_DioceseAudience.sql
 -- Database    : optionccom_parish
 -- Schema      : Parish
 -- Purpose     : A diocese announcement reaches only the parish users it is addressed to, as diocese news does (dbo.usp_News_Manage). Parish.usp_Announcement_Manage, next version.

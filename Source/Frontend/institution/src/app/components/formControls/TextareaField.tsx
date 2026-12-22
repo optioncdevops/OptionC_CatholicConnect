@@ -70,7 +70,7 @@ const countStatusClasses: Record<CountStatus, string> = {
   danger: "text-danger-600 font-semibold dark:text-danger-400",
 };
 
-function CharacterCount({
+export function CharacterCount({
   length,
   maxLength,
 }: {

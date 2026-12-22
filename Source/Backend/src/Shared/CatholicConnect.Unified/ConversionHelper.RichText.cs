@@ -76,6 +76,17 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Tells whether a plain-text value (a title, a name) carries HTML markup: an opening, closing or self-closing tag such as &lt;b&gt;, &lt;/p&gt; or
+        /// &lt;img src=x&gt;, or an HTML comment. A lone "&lt;" or "&gt;" as in "a &lt; b" is not markup. Used by the rule that refuses markup in a plain-text field.
+        /// </summary>
+        /// <param name="text">The text, or null.</param>
+        /// <returns>True when the text holds a tag or a comment; false for null, empty or plain text.</returns>
+        public static bool HasMarkup(string? text)
+        {
+            return !string.IsNullOrEmpty(text) && Regex.IsMatch(text, @"<\s*/?\s*[a-zA-Z][^<>]*>|<!--", RegexOptions.None, TimeSpan.FromSeconds(1));
+        }
+
+        /// <summary>
         /// Tells whether rich text holds any text once its tags are removed (an emptied editor leaves "&lt;p&gt;&lt;br&gt;&lt;/p&gt;"): the required rule of a
         /// rich-text field.
         /// </summary>

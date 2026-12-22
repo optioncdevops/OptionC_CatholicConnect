@@ -1,6 +1,6 @@
 -- Test of AIAssistant script 035 (the AI chat gives a parish user only the diocese announcements addressed to that user). One transaction that is rolled back: the script is applied inside it.
 -- Run from Source/Database/AIAssistant (the :r path is relative to it): sqlcmd -C -I -b -W -d optionccom_parish -i ..\..\Tests\Database\AIAssistant\phase-8-data-tools\db-test-035-parish-announcement-audience.sql
--- It needs a Pastor, and a parish that has both a member with a user and an active Director or President of a ministry. Compare each list with the PRINT line above it (the qa944 rows; others may exist).
+-- It needs a Pastor, and a parish that has both a member with a user and an active Director or President of a ministry. Compare each list with the PRINT line above it (the qa948 rows; others may exist).
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
@@ -31,12 +31,12 @@ DECLARE @Aud TABLE (Label nvarchar(40), AudienceId int);
 INSERT INTO @Aud VALUES (N'All', -1), (N'Parish', -3), (N'Diocese Ministries Head', -5), (N'Ministries Head', -6);
 INSERT INTO @Aud SELECT r.Name, r.Id FROM dbo.Role AS r WHERE r.IsDeleted = 0 AND r.ParishId IS NULL AND r.DioceseId IS NULL AND r.RoleType IN (0, 1) AND r.Id <> 1;
 INSERT INTO dbo.Announcement (DioceseId, ParishId, Title, Content, DateFrom, CreatedBy)
-SELECT d.DioceseId, NULL, N'qa944 ' + a.Label, N'x', @Today, 0
+SELECT d.DioceseId, NULL, N'qa948 ' + a.Label, N'x', @Today, 0
 FROM (SELECT DISTINCT DioceseId FROM dbo.Parish WHERE Id IN (@HeadParish, @PastorParish)) AS d CROSS JOIN @Aud AS a;
 INSERT INTO dbo.AnnouncementAudience (AnnouncementId, AudienceId)
-SELECT n.Id, a.AudienceId FROM dbo.Announcement AS n INNER JOIN @Aud AS a ON n.Title = N'qa944 ' + a.Label;
+SELECT n.Id, a.AudienceId FROM dbo.Announcement AS n INNER JOIN @Aud AS a ON n.Title = N'qa948 ' + a.Label;
 -- A parish announcement for another role: the Pastor still sees it.
-INSERT INTO dbo.Announcement (DioceseId, ParishId, Title, Content, DateFrom, CreatedBy) SELECT DioceseId, Id, N'qa944 own parish', N'x', @Today, 0 FROM dbo.Parish WHERE Id = @PastorParish;
+INSERT INTO dbo.Announcement (DioceseId, ParishId, Title, Content, DateFrom, CreatedBy) SELECT DioceseId, Id, N'qa948 own parish', N'x', @Today, 0 FROM dbo.Parish WHERE Id = @PastorParish;
 INSERT INTO dbo.AnnouncementAudience (AnnouncementId, AudienceId) VALUES (SCOPE_IDENTITY(), 10);
 SELECT @HeadUser AS HeadUser, @HeadParish AS HeadParish, @HeadMember AS HeadMember, @PastorUser AS PastorUser, @PastorParish AS PastorParish INTO #State;
 GO

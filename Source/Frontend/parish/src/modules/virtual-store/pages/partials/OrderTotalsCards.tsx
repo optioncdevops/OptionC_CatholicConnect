@@ -1,5 +1,6 @@
+import { FigureBand } from '@app/components/portal'
 import { Layers, MapPin, Tag } from '@app/components/icons/fontAwesome'
-import { Grid, StatCard } from '@app/components/layout'
+
 import { Icon } from '@app/components/ui'
 import { moneyText } from '../../utils/storeSalesUtils'
 
@@ -15,11 +16,14 @@ export interface OrderTotalsCardsProps {
 export function OrderTotalsCards({ subtotal, deliveryFee, total, currency }: OrderTotalsCardsProps) {
   //#region Render
   return (
-    <Grid cols={deliveryFee === undefined ? 2 : 3} gap={3}>
-      <StatCard label="Subtotal" value={moneyText(subtotal, currency)} icon={<Icon as={Layers} />} tone="info" />
-      {deliveryFee === undefined ? null : <StatCard label="Delivery Fee" value={moneyText(deliveryFee, currency)} icon={<Icon as={MapPin} />} tone="info" muted={deliveryFee === 0} />}
-      <StatCard label="Total" value={moneyText(total, currency)} icon={<Icon as={Tag} />} tone="primary" />
-    </Grid>
+    <FigureBand
+      id="secOrderTotalsCardsFigures"
+      items={[
+        { id: 'crdOrderTotalsSubtotal', label: 'Subtotal', value: moneyText(subtotal, currency), icon: <Icon as={Layers} />, tone: 'info' as const },
+        ...(deliveryFee === undefined ? [] : [{ id: 'crdOrderTotalsDeliveryFee', label: 'Delivery Fee', value: moneyText(deliveryFee, currency), icon: <Icon as={MapPin} />, tone: 'info' as const, zero: deliveryFee === 0 }]),
+        { id: 'crdOrderTotalsTotal', label: 'Total', value: moneyText(total, currency), icon: <Icon as={Tag} />, tone: 'primary' as const },
+      ]}
+    />
   )
   //#endregion
 }

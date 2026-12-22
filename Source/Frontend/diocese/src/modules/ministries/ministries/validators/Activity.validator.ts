@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { containsHtmlTag } from '@app/utilities/textRules'
 
 /*
  * Form rules of the activity screens (the Activities tab of a council, commission, association or community, and of a program): a preview of the API validators
@@ -31,12 +32,16 @@ export const ACTIVITY_STATUS_OPTIONS = Object.freeze([
 export const ACTIVITY_MESSAGES = Object.freeze({
   titleRequired: 'Title Is Required.',
   titleTooLong: 'Title Is Too Long.',
+  titleHasHtml: 'Title Must Not Contain HTML Tags.',
   startRequired: 'Date And Start Time Are Required.',
   startBeforeEstablished: 'Activity Cannot Start Before The Establishment Date.',
   statusRequired: 'Status Is Required.',
   objectiveTooLong: 'Objective Is Too Long.',
+  objectiveHasHtml: 'Objective Must Not Contain HTML Tags.',
   resultsTooLong: 'Results Achieved Is Too Long.',
+  resultsHasHtml: 'Results Achieved Must Not Contain HTML Tags.',
   sponsorTooLong: 'Sponsored By Is Too Long.',
+  sponsorHasHtml: 'Sponsored By Must Not Contain HTML Tags.',
   participantsRequired: 'Number Of Participants Is Required.',
   participantsInvalid: 'Participants Must Be Between 0 And 9,999.',
   expensesRequired: 'Expenses Is Required.',
@@ -45,7 +50,7 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   organizersTooMany: 'Too Many People Head This Activity.',
 } as const)
 
-const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
+const optionalText = (max: number, message: string, htmlMessage: string) => z.string().trim().max(max, message).refine((value) => !containsHtmlTag(value), htmlMessage)
 
 const participants = () =>
   z.number().optional().superRefine((value, ctx) => {
@@ -60,12 +65,12 @@ const participants = () =>
 export const activitySchema = (establishedOn: string) =>
   z
     .object({
-      title: z.string().trim().min(1, ACTIVITY_MESSAGES.titleRequired).max(ACTIVITY_FIELD_LIMITS.title, ACTIVITY_MESSAGES.titleTooLong),
+      title: z.string().trim().min(1, ACTIVITY_MESSAGES.titleRequired).max(ACTIVITY_FIELD_LIMITS.title, ACTIVITY_MESSAGES.titleTooLong).refine((value) => !containsHtmlTag(value), ACTIVITY_MESSAGES.titleHasHtml),
       startDate: z.string().min(1, ACTIVITY_MESSAGES.startRequired),
       startTime: z.string().min(1, ACTIVITY_MESSAGES.startRequired),
       status: z.string().refine((value) => ACTIVITY_STATUS_OPTIONS.some((option) => option.value === value), ACTIVITY_MESSAGES.statusRequired),
-      objective: optionalText(ACTIVITY_FIELD_LIMITS.text, ACTIVITY_MESSAGES.objectiveTooLong),
-      sponsoredBy: optionalText(ACTIVITY_FIELD_LIMITS.sponsoredBy, ACTIVITY_MESSAGES.sponsorTooLong),
+      objective: optionalText(ACTIVITY_FIELD_LIMITS.text, ACTIVITY_MESSAGES.objectiveTooLong, ACTIVITY_MESSAGES.objectiveHasHtml),
+      sponsoredBy: optionalText(ACTIVITY_FIELD_LIMITS.sponsoredBy, ACTIVITY_MESSAGES.sponsorTooLong, ACTIVITY_MESSAGES.sponsorHasHtml),
       participantsMen: participants(),
       participantsWomen: participants(),
       participantsChildren: participants(),
@@ -73,7 +78,7 @@ export const activitySchema = (establishedOn: string) =>
         if (value === undefined) ctx.addIssue({ code: 'custom', message: ACTIVITY_MESSAGES.expensesRequired })
         else if (value < 0 || value > ACTIVITY_FIELD_LIMITS.expensesMax) ctx.addIssue({ code: 'custom', message: ACTIVITY_MESSAGES.expensesInvalid })
       }),
-      resultsAchieved: optionalText(ACTIVITY_FIELD_LIMITS.text, ACTIVITY_MESSAGES.resultsTooLong),
+      resultsAchieved: optionalText(ACTIVITY_FIELD_LIMITS.text, ACTIVITY_MESSAGES.resultsTooLong, ACTIVITY_MESSAGES.resultsHasHtml),
       organizerIds: z.array(z.string()).min(1, ACTIVITY_MESSAGES.organizersRequired).max(ACTIVITY_FIELD_LIMITS.maxOrganizers, ACTIVITY_MESSAGES.organizersTooMany),
     })
     .superRefine((values, ctx) => {

@@ -1,4 +1,4 @@
--- AIAssistant script 035: the AI chat gives a parish user only the diocese announcements addressed to that user (2026-12-22), the rule of the Announcements page since 2.Script/944.
+-- AIAssistant script 035: the AI chat gives a parish user only the diocese announcements addressed to that user (2026-12-22), the rule of the Announcements page since 2.Script/948.
 -- Why: the data tool kept the old rule, so a Pastor or an Admin could get the announcements for the Vicar General, the seminarians and so on, and a ministry head did not get those for "Parish Ministries Head".
 -- What it holds: AIAssistant.usp_DataTool_ParishGetRecentAnnouncements re-created from 023; only the diocese rows change. The parish's own announcements, the parameters and the two result sets are as in 023.
 -- Depends on: 021, 023, 010; 2.Script 100_Parish_MinistryTables.sql (Parish.vw_Ministry, Parish.vw_MinistryMember). Never re-run 023 or the all-in-one file after it without running it again.

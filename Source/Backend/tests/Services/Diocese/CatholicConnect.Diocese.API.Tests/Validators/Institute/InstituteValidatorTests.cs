@@ -45,6 +45,17 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Institute
             Assert.True(new InstituteDTOValidator().Validate(input).IsValid);
         }
 
+        /// <summary>The name refuses an HTML tag and accepts plain text.</summary>
+        [Fact]
+        public void Add_NameWithHtml_Fails()
+        {
+            var input = Valid();
+            Assert.DoesNotContain(new InstituteDTOValidator().Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"));
+
+            input.Name = "<b>Jesuits</b>";
+            Assert.Contains(new InstituteDTOValidator().Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"));
+        }
+
         [Fact]
         public void Add_NameLongerThanTheColumn_Fails()
         {

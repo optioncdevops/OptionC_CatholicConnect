@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Printer, Trash2 } from '@app/components/icons/fontAwesome'
+import { Pencil, Printer, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteMeeting, useMeetings } from '../../hooks/useMeetings'
 import type { MeetingKind, MeetingRow } from '../../types/Meeting.types'
@@ -86,11 +86,6 @@ export function MeetingsTable({ kind, ministryId, canWrite, pageTitle }: Meeting
         emptyTitle="No Meetings Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first meeting.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddMeeting" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-meeting', { state: { kind, ministryId } }) }}>Add Meeting</Button>
-          </Show>
-        }
       />
       <ConfirmDialog
         id="dlgDeleteMeeting"

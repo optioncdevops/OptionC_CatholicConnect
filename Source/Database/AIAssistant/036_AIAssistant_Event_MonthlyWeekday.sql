@@ -1,6 +1,6 @@
--- AIAssistant script 036: the AI chat says how a monthly event repeats (2026-12-22): "Repeats monthly on the First Friday until ..." for the recurrence 3 of 2.Script/945; before, such an event had no repeat text.
+-- AIAssistant script 036: the AI chat says how a monthly event repeats (2026-12-22): "Repeats monthly on the First Friday until ..." for the recurrence 3 of 2.Script/949; before, such an event had no repeat text.
 -- What it holds: usp_DataTool_DioceseGetUpcomingEvents (from 022) and usp_DataTool_ParishGetUpcomingEvents (from 023) re-created; only the repeat text of a row changes.
--- Depends on: 022, 023; 2.Script 945_dbo_ChurchEvent_MonthlyWeekday.sql (dbo.fn_ChurchEvent_WeekdayOfMonth). Never re-run 022, 023 or the all-in-one file after it without running it again.
+-- Depends on: 022, 023; 2.Script 949_dbo_ChurchEvent_MonthlyWeekday.sql (dbo.fn_ChurchEvent_WeekdayOfMonth). Never re-run 022, 023 or the all-in-one file after it without running it again.
 -- Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_parish (see README.md).
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
