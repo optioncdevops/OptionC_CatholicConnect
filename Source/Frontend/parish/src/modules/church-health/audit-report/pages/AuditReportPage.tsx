@@ -58,7 +58,7 @@ export default function AuditReportPage() {
           <FormTextField control={control} id="txtFromYear" name="fromYear" label="From Year" required autoFocus inputMode="numeric" placeholder="Enter from year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} />
           <FormTextField control={control} id="txtToYear" name="toYear" label="To Year" required inputMode="numeric" placeholder="Enter to year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} hint="At most 50 years in one report." />
           <FormSelect control={control} id="ddlAuditCategory" name="category" label="Category" required placeholder="Select category" options={[...AUDIT_REPORT_CATEGORY_OPTIONS]} />
-          <FilterAction flush>
+          <FilterAction>
             <Button startIcon={<Icon as={ChartColumn} />} id="btnShowAuditReport" type="submit" variant="primary" loading={report.isFetching}>Show Report</Button>
           </FilterAction>
         </FilterBar>
