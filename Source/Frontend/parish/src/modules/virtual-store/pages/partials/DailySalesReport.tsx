@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { FileSpreadsheet, Filter } from '@app/components/icons/fontAwesome'
+import { FileSpreadsheet, Filter, Layers, Wallet, Undo2, TrendingUp } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack } from '@app/components/layout'
+import { FigureBand } from '@app/components/portal'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -71,12 +72,15 @@ export function DailySalesReport({ pageTitle }: DailySalesReportProps) {
           <Button id="btnClearDailySalesFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreSalesReportFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
         </FilterAction>
       </FilterBar>
-      <Grid cols={3} gap={4}>
-        <StatCard label="Sales" value={String(totals?.salesCount ?? 0)} tone="primary" />
-        <StatCard label="Total Sales" value={moneyText(totals?.total ?? 0, null)} tone="info" />
-        <StatCard label="Returns" value={moneyText(totals?.returnsAmount ?? 0, null)} tone="danger" muted={(totals?.returnsAmount ?? 0) === 0} />
-        <StatCard label="Net Sales" value={moneyText(totals?.netSales ?? 0, null)} tone="primary" />
-      </Grid>
+      <FigureBand
+        id="secDailySalesFigures"
+        items={[
+          { id: 'cardDailySalesCount', label: 'Sales', value: String(totals?.salesCount ?? 0), icon: <Icon as={Layers} />, tone: 'primary', zero: (totals?.salesCount ?? 0) === 0 },
+          { id: 'cardDailySalesTotal', label: 'Total Sales', value: moneyText(totals?.total ?? 0, null), icon: <Icon as={Wallet} />, tone: 'info', zero: (totals?.total ?? 0) === 0 },
+          { id: 'cardDailySalesReturns', label: 'Returns', value: moneyText(totals?.returnsAmount ?? 0, null), icon: <Icon as={Undo2} />, tone: 'danger', zero: (totals?.returnsAmount ?? 0) === 0 },
+          { id: 'cardDailySalesNet', label: 'Net Sales', value: moneyText(totals?.netSales ?? 0, null), icon: <Icon as={TrendingUp} />, tone: 'success', zero: (totals?.netSales ?? 0) === 0 },
+        ]}
+      />
       <DataTable
         id="tblDailySales"
         columns={columns}

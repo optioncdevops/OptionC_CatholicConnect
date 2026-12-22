@@ -1,3 +1,4 @@
+import { MetricBar } from '@app/components/layout'
 import { Church, Landmark, Map, Plus, UserRound, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Button, Icon } from '@app/components/ui'
@@ -41,7 +42,8 @@ export function DashboardKpis({ counts, actions }: DashboardKpisProps) {
   //#region Render
   const stats = toHeadlineStats(counts)
   return (
-    <>
+    <CardCell span="12">
+      <MetricBar>
       {KPIS.map((kpi) => {
         const stat = stats.find((item) => item.key === kpi.key)
         const label = stat?.label ?? kpi.singular
@@ -55,20 +57,20 @@ export function DashboardKpis({ counts, actions }: DashboardKpisProps) {
           </Button>
         ) : null
         return (
-          <CardCell key={kpi.key} span="3" stretch>
-            <KpiCard
-              id={`crdDashboard${suffix}`}
-              label={label}
-              value={stat?.value ?? '-'}
-              zero={zero}
-              tone={kpi.tone}
-              icon={<Icon as={kpi.icon} size="lg" />}
-              actions={<>{viewAll}{add}</>}
-            />
-          </CardCell>
+          <KpiCard
+            key={kpi.key}
+            id={`crdDashboard${suffix}`}
+            label={label}
+            value={stat?.value ?? '-'}
+            zero={zero}
+            tone={kpi.tone}
+            icon={<Icon as={kpi.icon} size="lg" />}
+            actions={<>{viewAll}{add}</>}
+          />
         )
       })}
-    </>
+      </MetricBar>
+    </CardCell>
   )
   //#endregion
 }

@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BarChartCard } from '@app/components/charts'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Row, Show, Stack, Text, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, ProgressBar, Skeleton } from '@app/components/ui'
 import { Card, CardCell, CardGrid, CardLink } from '@app/components/workspace'
 import { idToText } from '@app/utilities/valueConvert'
@@ -93,35 +93,36 @@ export function SeekerDashboardView({ pageTitle }: SeekerDashboardViewProps) {
       </Show>
       <CardGrid>
         <Show when={data} fallback={<><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell></>}>
-          <DashboardTile id="cardNewAlertJobs" tone="info" label="New Alert Jobs" value={countText(data?.newAlertJobs)} zero={isZero(data?.newAlertJobs)} to={DASHBOARD_PATHS.jobAlerts} icon={<Icon as={BellRing} size="lg" />} span="3" />
-          <DashboardTile
-            id="cardPendingInvitations" tone="primary"
-            label="Pending Invitations"
-            value={countText(data?.invitationsPending)}
-            zero={isZero(data?.invitationsPending)}
-            to={DASHBOARD_PATHS.invitations}
-            icon={<Icon as={Handshake} size="lg" />}
-            span="3"
-          />
-          <DashboardTile
-            id="cardWaitingForYourAnswer" tone="warning"
-            label="Waiting For Your Answer"
-            value={countText(data?.interviews.awaitingAnswerCount)}
-            zero={isZero(data?.interviews.awaitingAnswerCount)}
-            hint="Interviews"
-            to={DASHBOARD_PATHS.applications}
-            icon={<Icon as={CalendarCheck} size="lg" />}
-            span="3"
-          />
-          <DashboardTile
-            id="cardMyApplications" tone="success"
-            label="My Applications"
-            value={countText(data?.applications.total)}
-            zero={isZero(data?.applications.total)}
-            to={DASHBOARD_PATHS.applications}
-            icon={<Icon as={ClipboardCheck} size="lg" />}
-            span="3"
-          />
+          <CardCell span="12">
+            <MetricBar>
+              <DashboardTile id="cardNewAlertJobs" tone="info" label="New Alert Jobs" value={countText(data?.newAlertJobs)} zero={isZero(data?.newAlertJobs)} to={DASHBOARD_PATHS.jobAlerts} icon={<Icon as={BellRing} size="lg" />} />
+              <DashboardTile
+                id="cardPendingInvitations" tone="primary"
+                label="Pending Invitations"
+                value={countText(data?.invitationsPending)}
+                zero={isZero(data?.invitationsPending)}
+                to={DASHBOARD_PATHS.invitations}
+                icon={<Icon as={Handshake} size="lg" />}
+              />
+              <DashboardTile
+                id="cardWaitingForYourAnswer" tone="warning"
+                label="Waiting For Your Answer"
+                value={countText(data?.interviews.awaitingAnswerCount)}
+                zero={isZero(data?.interviews.awaitingAnswerCount)}
+                hint="Interviews"
+                to={DASHBOARD_PATHS.applications}
+                icon={<Icon as={CalendarCheck} size="lg" />}
+              />
+              <DashboardTile
+                id="cardMyApplications" tone="success"
+                label="My Applications"
+                value={countText(data?.applications.total)}
+                zero={isZero(data?.applications.total)}
+                to={DASHBOARD_PATHS.applications}
+                icon={<Icon as={ClipboardCheck} size="lg" />}
+              />
+            </MetricBar>
+          </CardCell>
         </Show>
         <CardCell span="5" stretch>
           <Card id="cardProfileCompleteness" title="Profile Completeness" icon={<Icon as={IdCard} />} actions={<CardLink id="lnkProfileCompleteness" to={DASHBOARD_PATHS.profile} arrow description="Open My Profile">My Profile</CardLink>}>
