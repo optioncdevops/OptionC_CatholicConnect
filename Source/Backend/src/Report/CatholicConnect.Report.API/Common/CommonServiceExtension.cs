@@ -111,6 +111,7 @@ namespace CatholicConnect.Report.API.Common
                 .AddJwtBearer(options =>
                 {
                     options.SaveToken = true;
+                    options.Events = new JwtBearerEvents { OnMessageReceived = AuthCookieReader.OnMessageReceivedAsync };
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuerSigningKey = true,

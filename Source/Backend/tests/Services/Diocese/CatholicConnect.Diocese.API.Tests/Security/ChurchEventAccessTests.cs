@@ -131,6 +131,13 @@ namespace CatholicConnect.Diocese.API.Tests.Security
             }
 
             /// <summary>Not used by the filter.</summary>
+            /// <returns>Never returns.</returns>
+            public Task<ResultArgs> SignOutAsync()
+            {
+                throw new NotSupportedException();
+            }
+
+            /// <summary>Not used by the filter.</summary>
             /// <param name="input">The sign-in.</param>
             /// <returns>Never returns.</returns>
             public Task<ResultArgs> SignInAsync(SignInDTO input)

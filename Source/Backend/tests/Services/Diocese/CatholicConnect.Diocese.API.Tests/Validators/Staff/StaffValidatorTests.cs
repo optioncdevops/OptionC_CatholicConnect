@@ -403,5 +403,44 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Staff
 
             Assert.Contains(errors, error => error.ErrorMessage == DioceseMessages.StaffIdRequired);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void FirstName_WithMarkup_FailsWithTheNameTextMessage(string value)
+        {
+            var input = Valid();
+            input.FirstName = value;
+
+            string[] messages = [.. new StaffDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.", StringComparison.Ordinal));
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void MiddleName_WithMarkup_FailsWithTheNameTextMessage(string value)
+        {
+            var input = Valid();
+            input.MiddleName = value;
+
+            string[] messages = [.. new StaffDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.", StringComparison.Ordinal));
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void LastName_WithMarkup_FailsWithTheNameTextMessage(string value)
+        {
+            var input = Valid();
+            input.LastName = value;
+
+            string[] messages = [.. new StaffDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.", StringComparison.Ordinal));
+        }
     }
 }

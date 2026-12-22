@@ -45,6 +45,7 @@ export default function EventFormPage() {
  */
 function EventForm({ id }: { id: number | undefined }) {
   //#region Hooks
+  const isEdit = id !== undefined
   const navigate = useNavigate()
   const access = useFeatureAccess(EVENTS_PATH)
   const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
@@ -68,7 +69,7 @@ function EventForm({ id }: { id: number | undefined }) {
   //#region Form
   const values = useMemo(() => (existing.data ? toEventFormValues(existing.data) : undefined), [existing.data])
   // A removed banner, image or flyer refetches the event; `keepDirtyValues` keeps what was typed and not saved yet, so only the untouched fields take the fresh values.
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<EventFormValues>({ resolver: zodResolver(eventSchema), defaultValues: emptyEvent(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<EventFormValues>({ resolver: zodResolver(eventSchema(!isEdit)), defaultValues: emptyEvent(), values, resetOptions: { keepDirtyValues: true } })
   const allParishes = useWatch({ control, name: 'allParishes' })
   const status = useWatch({ control, name: 'status' })
   const isAllDay = useWatch({ control, name: 'isAllDay' })
@@ -157,7 +158,7 @@ function EventForm({ id }: { id: number | undefined }) {
   const detail = existing.data
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Event' : 'Add Event'} />
       <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This event is read only for you.</Alert> : undefined} id="formEvent" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueuedFiles} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionEvent" title="Details">

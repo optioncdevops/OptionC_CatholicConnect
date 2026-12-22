@@ -104,7 +104,7 @@ export default function NotificationFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={NOTIFICATION_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Notification' : 'Add Notification'} />
       <Show when={!isEdit}>
         <FormSection id="sectionRecipientType" title="Recipient Type">
           <RadioGroup name="rdoRecipientType" label="Recipient Type" hideLabel direction="horizontal" options={toDropdownOptions(kindOptions)} value={recipientKind} onValueChange={handleRecipientKind} />
