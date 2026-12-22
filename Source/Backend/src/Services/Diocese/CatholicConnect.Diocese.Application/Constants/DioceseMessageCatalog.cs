@@ -121,6 +121,12 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: motto too long.</summary>
         public const string MottoTooLong = "Motto Is Too Long.";
 
+        /// <summary>Validation: the history has more text than the limit.</summary>
+        public const string HistoryTooLong = "History Must Be 1000 Characters Or Fewer.";
+
+        /// <summary>Validation: the notes have more text than the limit.</summary>
+        public const string NotesTooLong = "Notes Must Be 1000 Characters Or Fewer.";
+
         /// <summary>Validation: the bishop is missing on the diocese form.</summary>
         public const string BishopRequired = "Bishop Is Required.";
 

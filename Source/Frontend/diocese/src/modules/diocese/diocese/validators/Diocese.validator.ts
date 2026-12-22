@@ -19,8 +19,8 @@ export const DIOCESE_FIELD_LIMITS = Object.freeze({
   fax: 15,
   website: 255,
   /** The most text characters of the rich text editors (tags not counted). The columns are nvarchar(max), so this is a limit of the form only. */
-  history: 500,
-  notes: 500,
+  history: 1000,
+  notes: 1000,
 } as const)
 
 /** The texts of the form rules: sentence-case sentences that name the field. */

@@ -37,6 +37,8 @@ namespace CatholicConnect.Diocese.API.Validators.Diocese
             RuleFor(input => input.Phone).Must(phone => phone!.Length <= DioceseLimits.PhoneMaxLength && InternationalLandlineDigits().IsMatch(ConversionHelper.ToNationalPhoneDigits(phone, null) ?? string.Empty) && PhoneCharacters().IsMatch(phone!)).WithMessage(DioceseMessages.PhoneInternationalInvalid).When(input => !string.IsNullOrEmpty(input.Phone) && !string.IsNullOrEmpty(input.LandlineCountryCode) && input.LandlineCountryCode != DioceseLimits.UsCountryCode);
             RuleFor(input => input.Fax).MaximumLength(DioceseLimits.FaxMaxLength).WithMessage(DioceseMessages.FaxInvalid).MustBeUsPhoneNumber(DioceseMessages.PhoneNumberImpossible).When(input => !string.IsNullOrEmpty(input.Fax));
             RuleFor(input => input.Website).MaximumLength(DioceseLimits.WebsiteMaxLength).WithMessage(DioceseMessages.WebsiteInvalid).MustBeWebsiteAddress(DioceseMessages.WebsiteAddressInvalid).When(input => !string.IsNullOrEmpty(input.Website));
+            RuleFor(input => input.History).Must(history => ConversionHelper.RichTextToText(history).Length <= DioceseLimits.RichTextMaxLength).WithMessage(DioceseMessages.HistoryTooLong);
+            RuleFor(input => input.Notes).Must(notes => ConversionHelper.RichTextToText(notes).Length <= DioceseLimits.RichTextMaxLength).WithMessage(DioceseMessages.NotesTooLong);
         }
 
         /// <summary>The characters a typed landline number may hold.</summary>

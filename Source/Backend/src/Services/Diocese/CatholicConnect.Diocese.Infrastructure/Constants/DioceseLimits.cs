@@ -82,6 +82,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
 
         /// <summary>Maximum length of the website address.</summary>
         public const int WebsiteMaxLength = 255;
+
+        /// <summary>Maximum text characters of the history and of the notes (rich text, tags not counted: the columns are nvarchar(max), so this limit is the form's and the API's).</summary>
+        public const int RichTextMaxLength = 1000;
     }
 
     /// <summary>

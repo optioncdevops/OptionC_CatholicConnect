@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select, PrefixedFieldGroup } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor, Select, PrefixedFieldGroup } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, UnsavedChangesDialog } from '@app/components/ui'
 import { DioceseDetailsView } from './partials/DioceseDetailsView'
@@ -153,7 +153,7 @@ export default function DioceseFormPage() {
               <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" explainYearRange required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} />
               <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" explainYearRange required placeholder="Select Establishment Date" hint="Format: MM/DD/YYYY" max={today} />
               <FormSpan>
-                <FormTextarea id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter Motto" rows={3} maxLength={DIOCESE_FIELD_LIMITS.motto} showCount />
+                <FormTextField id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter Motto" maxLength={DIOCESE_FIELD_LIMITS.motto} />
               </FormSpan>
             </FormGrid>
           </FormPanelSection>
