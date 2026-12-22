@@ -40,7 +40,7 @@ const COLS = {
   'cards-3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
   /** A picker and four figures in one row from xl (Donor Giving / Invited Tree, 2026-11-25). */
-  'picker-kpi': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-5',
+  'picker-kpi': 'grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,4fr)]',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
   '1-2': 'grid-cols-1 lg:grid-cols-3 [&>:last-child]:lg:col-span-2',
   /** Two equal columns only from a large (`pair-lg`) or wide (`pair-xl`) screen up, for wide cards side by side (Donor Details dialog, 2026-12-03). */
@@ -117,7 +117,7 @@ export function FilterBar({ actions, children }: { actions?: ReactNode; children
   // title, so the filters belong to the table (as in diocese, parish and parish-acutis); otherwise it stays where it is written.
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
   const bar = (
-    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:[&>[data-date-range]]:col-span-2">
       {children}
       {actions && <div className="flex min-h-10 flex-wrap items-center gap-2 self-end">{actions}</div>}
     </div>

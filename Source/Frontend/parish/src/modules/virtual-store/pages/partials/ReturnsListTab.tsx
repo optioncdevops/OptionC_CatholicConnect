@@ -1,11 +1,12 @@
+import { FigureBand } from '@app/components/portal'
 import { useMemo, useState } from 'react'
-import { Eye, FileSpreadsheet, Filter } from '@app/components/icons/fontAwesome'
+import { Eye, FileSpreadsheet, Filter, Undo2, Wallet } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -66,10 +67,13 @@ export function ReturnsListTab({ pageTitle }: ReturnsListTabProps) {
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <Grid cols={2} gap={4}>
-        <StatCard label="Returns" value={String(data?.totals.totalCount ?? 0)} tone="primary" />
-        <StatCard label="Refunded" value={moneyText(data?.totals.refundTotal ?? 0, null)} tone="danger" muted={(data?.totals.refundTotal ?? 0) === 0} />
-      </Grid>
+      <FigureBand
+        id="secReturnsListTabFigures"
+        items={[
+          { id: 'crdReturnsListReturns', label: 'Returns', value: String(data?.totals.totalCount ?? 0), icon: <Icon as={Undo2} />, tone: 'primary' },
+          { id: 'crdReturnsListRefunded', label: 'Refunded', value: moneyText(data?.totals.refundTotal ?? 0, null), icon: <Icon as={Wallet} />, tone: 'danger', zero: (data?.totals.refundTotal ?? 0) === 0 },
+        ]}
+      />
       <FilterBar>
         <InputField id="dtpReturnFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
         <InputField id="dtpReturnTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />

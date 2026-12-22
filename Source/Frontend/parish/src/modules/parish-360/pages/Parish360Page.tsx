@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { BookMarked, Building2, CalendarDays, Church, Clock, Cross, Droplet, Flame, HandHeart, Home, Landmark, ListChecks, Mail, MapPin, Network, Phone, Ring, School, UserRound, Users, UsersRound, Wheat } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Show, Stack, Text, MetricBar } from '@app/components/layout'
 import { Alert, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { AgendaList, BentoCell, BentoGrid, CountTileGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard, ProfileList } from '@app/components/portal'
 import { CardLink, RegisterList, RowList, SectionPanel } from '@app/components/workspace'
@@ -107,7 +107,7 @@ export default function Parish360Page() {
 
             <BentoCell span={5} half>
               <PortalCard id="crdParish360Glance" title="Parish At A Glance">
-                <Grid cols={2} gap={5}>
+                <MetricBar>
                   {PARISH_360_KPI_IDS.flatMap(countOf).map((count) => {
                     const to = linkTo(count.path)
                     return (
@@ -123,7 +123,7 @@ export default function Parish360Page() {
                       />
                     )
                   })}
-                </Grid>
+                </MetricBar>
               </PortalCard>
             </BentoCell>
 

@@ -229,5 +229,35 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Activity
             Assert.False(new ActivityPersonQueryDTOValidator().Validate(new ActivityPersonQueryDTO { OwnerId = 0, PageSize = 10 }).IsValid);
             Assert.False(new ActivityPersonQueryDTOValidator().Validate(new ActivityPersonQueryDTO { OwnerId = 1, PageSize = 10, Search = new string('x', Constant.Paging.MaxSearchLength + 1) }).IsValid);
         }
+
+        /// <summary>
+        /// Every plain-text field of an activity refuses an HTML tag with its own message.
+        /// </summary>
+        [Fact]
+        public void PlainTextFields_WithHtmlTag_EachFailsWithTheHtmlMessage()
+        {
+            var input = Valid();
+            input.Title = "<b>x</b>";
+            input.Objective = "<b>x</b>";
+            input.ResultsAchieved = "<b>x</b>";
+            input.SponsoredBy = "<b>x</b>";
+
+            Assert.Equal(["Title Must Not Contain HTML Tags.", "Objective Must Not Contain HTML Tags.", "Results Achieved Must Not Contain HTML Tags.", "Sponsored By Must Not Contain HTML Tags."], Messages(input));
+        }
+
+        /// <summary>
+        /// Plain text with an apostrophe, an ampersand and a less-than sign that opens no tag passes.
+        /// </summary>
+        [Fact]
+        public void PlainTextFields_WithPunctuation_Pass()
+        {
+            var input = Valid();
+            input.Title = "Faith & Light, St. Mary's";
+            input.Objective = "Under 5 < 6 people";
+            input.ResultsAchieved = "Done";
+            input.SponsoredBy = "Knights of Columbus";
+
+            Assert.Empty(Messages(input));
+        }
     }
 }

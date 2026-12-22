@@ -106,7 +106,7 @@ const CheckboxInner = <TFieldValues extends FieldValues = FieldValues>({
             // The box is centred on its caption (the Donor / EventGive look, 2026-12-07).
             "inline-flex items-center gap-2",
             hideLabel && "items-center",
-            fieldAligned && "h-10 items-center",
+            fieldAligned && "min-h-10 items-center",
             disabled ? themeChoiceLabelDisabledClass : "cursor-pointer",
           )}
         >

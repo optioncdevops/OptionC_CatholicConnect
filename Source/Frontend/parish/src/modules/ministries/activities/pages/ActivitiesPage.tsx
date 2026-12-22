@@ -1,6 +1,9 @@
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack, Show } from '@app/components/layout'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ActivitiesTable } from './partials/ActivitiesTable'
+import { Plus } from '@app/components/icons/fontAwesome'
+import { Button, Icon } from '@app/components/ui'
+import { useNavigate } from 'react-router-dom'
 
 const PAGE_TITLE = 'Activities'
 
@@ -11,13 +14,22 @@ const PAGE_TITLE = 'Activities'
  */
 export default function ActivitiesPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess('/activities')
   //#endregion
 
   //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={
+          <Show when={access.canWrite}>
+            <Button id="btnAddActivity" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-activity', { state: { kind: 'church' } }) }}>Add Activity</Button>
+          </Show>
+        }
+      />
       <ActivitiesTable kind="church" canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
     </Stack>
   )

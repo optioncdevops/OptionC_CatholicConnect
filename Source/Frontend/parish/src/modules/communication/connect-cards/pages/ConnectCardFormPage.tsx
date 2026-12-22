@@ -135,7 +135,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
             </Show>
           </FormGrid>
         </FormSection>
-        <FormActions variant={hasGallery ? 'inline' : 'bar'}>
+        <FormActions>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveConnectCard" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>

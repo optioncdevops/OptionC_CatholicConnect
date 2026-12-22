@@ -1,5 +1,5 @@
 import { AreaChartCard, BarChartCard } from '@app/components/charts'
-import { Grid, Show, Stack, StatCard } from '@app/components/layout'
+import { Grid, Show, Stack, StatCard, MetricBar } from '@app/components/layout'
 import { ReportTableCard } from '../../components/ReportTableCard'
 import type { ReportResult, ReportRow, ReportTable } from '../../types/SchoolReport.types'
 
@@ -20,9 +20,9 @@ export function ReportResultView({ result, loading, emptyTables, exportFileName,
   return (
     <Stack gap={6}>
       <Show when={(result?.stats.length ?? 0) > 0}>
-        <Grid cols={4}>
+        <MetricBar>
           {(result?.stats ?? []).map((stat) => <StatCard key={stat.id} label={stat.label} value={stat.value} />)}
-        </Grid>
+        </MetricBar>
       </Show>
       <Show when={(result?.charts.length ?? 0) > 0}>
         <Grid cols={2}>

@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Row, Show, Stack, StatCard } from '@app/components/layout'
+import { Row, Show, Stack, StatCard, MetricBar } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, Modal } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteInKindGift, useInKindGiftList } from '../../hooks/useInKindGifts'
@@ -87,10 +87,10 @@ export function InKindGiftsModal({ eventId, item, canChange, pageTitle, onClose 
         <Show when={data && !data.isActive}>
           <Alert tone="warning" title={pageTitle}>This item is inactive: it takes no new gifts.</Alert>
         </Show>
-        <Row gap={4}>
+        <MetricBar>
           <StatCard label="Required Quantity" value={item.requiredQuantity === 0 ? '-' : quantityText(data?.requiredQuantity ?? item.requiredQuantity)} />
           <StatCard label="Received Quantity" value={quantityText(data?.receivedQuantity ?? item.receivedQuantity)} />
-        </Row>
+        </MetricBar>
         <Show when={canAdd}>
           <Row gap={2}>
             <Button id="btnAddInKindGift" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Gift</Button>

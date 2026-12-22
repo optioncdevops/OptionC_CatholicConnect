@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { Briefcase, FileText, School, ShieldCheck, TriangleAlert, UserCheck, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Grid, IdentityCard, PageHeader, Show, Stack, Text, WelcomeBanner } from '@app/components/layout'
+import { Grid, IdentityCard, PageHeader, Show, Stack, Text, WelcomeBanner, MetricBar } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Icon, Skeleton } from '@app/components/ui'
-import { CardCell, CardGrid, CardLink, KpiCard, type KpiTone } from '@app/components/workspace'
+import { CardGrid, CardLink, KpiCard, type KpiTone, CardCell } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDashboardCompliance, useDashboardCounts, useInstitutionSession } from '../hooks/useDashboard'
@@ -18,22 +18,20 @@ interface KpiTileProps { id: string; label: string; /** The count; null while it
 /** One count of the dashboard: a compact soft-coloured card with the label, the figure and an outline View All link to the page behind it. */
 function KpiTile({ id, label, value, icon, tone, hint, to }: KpiTileProps) {
   return (
-    <CardCell span="4" stretch>
-      <KpiCard
-        id={`crd${id}`}
-        label={label}
-        value={value === null ? '-' : intToText(value)}
-        zero={!value}
-        icon={icon}
-        tone={tone}
-        actions={(
-          <>
-            <Text tone="muted" size="sm">{hint ?? ''}</Text>
-            <CardLink id={`lnk${id}`} to={to} arrow outline description={`View all: ${label}`}>View All</CardLink>
-          </>
-        )}
-      />
-    </CardCell>
+    <KpiCard
+      id={`crd${id}`}
+      label={label}
+      value={value === null ? '-' : intToText(value)}
+      zero={!value}
+      icon={icon}
+      tone={tone}
+      actions={(
+        <>
+          <Text tone="muted" size="sm">{hint ?? ''}</Text>
+          <CardLink id={`lnk${id}`} to={to} arrow outline description={`View all: ${label}`}>View All</CardLink>
+        </>
+      )}
+    />
   )
 }
 
@@ -85,21 +83,29 @@ export default function DashboardPage() {
         </Show>
         <Show when={figures}>
           <CardGrid>
-            <KpiTile id="CurrentStaff" label="Current Staff" value={figures?.currentStaff ?? 0} icon={<Icon as={Users} size="lg" />} tone="primary" to={PORTAL_PATHS.staff} />
-            <KpiTile id="SignInStaff" label="Staff Who Can Sign In" value={figures?.signInStaff ?? 0} icon={<Icon as={UserCheck} size="lg" />} tone="info" to={PORTAL_PATHS.staff} />
-            <KpiTile id="JobRoles" label="Job Roles" value={figures?.jobRoles ?? 0} icon={<Icon as={Briefcase} size="lg" />} tone="success" to={PORTAL_PATHS.jobRoles} />
-            <KpiTile id="Documents" label="Documents" value={figures?.documents ?? 0} icon={<Icon as={FileText} size="lg" />} tone="primary" to={PORTAL_PATHS.documents} />
-            <KpiTile id="DocumentsExpiring" label="Documents Expiring In 90 Days" value={figures?.documentsExpiring ?? 0} icon={<Icon as={TriangleAlert} size="lg" />} tone="warning" to={PORTAL_PATHS.documents} />
+            <CardCell span="12">
+              <MetricBar>
+                <KpiTile id="CurrentStaff" label="Current Staff" value={figures?.currentStaff ?? 0} icon={<Icon as={Users} size="lg" />} tone="primary" to={PORTAL_PATHS.staff} />
+                <KpiTile id="SignInStaff" label="Staff Who Can Sign In" value={figures?.signInStaff ?? 0} icon={<Icon as={UserCheck} size="lg" />} tone="info" to={PORTAL_PATHS.staff} />
+                <KpiTile id="JobRoles" label="Job Roles" value={figures?.jobRoles ?? 0} icon={<Icon as={Briefcase} size="lg" />} tone="success" to={PORTAL_PATHS.jobRoles} />
+                <KpiTile id="Documents" label="Documents" value={figures?.documents ?? 0} icon={<Icon as={FileText} size="lg" />} tone="primary" to={PORTAL_PATHS.documents} />
+                <KpiTile id="DocumentsExpiring" label="Documents Expiring In 90 Days" value={figures?.documentsExpiring ?? 0} icon={<Icon as={TriangleAlert} size="lg" />} tone="warning" to={PORTAL_PATHS.documents} />
+              </MetricBar>
+            </CardCell>
             <Show when={complianceAccess.canRead}>
-              <KpiTile
-                id="ComplianceRenewals"
-                label="Compliance Renewals Overdue"
-                value={compliance.data?.overdue ?? null}
-                icon={<Icon as={ShieldCheck} size="lg" />}
-                tone="danger"
-                hint={compliance.data ? `${intToText(compliance.data.dueIn90)} due within 90 days` : undefined}
-                to={PORTAL_PATHS.complianceRenewals}
-              />
+              <CardCell span="12">
+                <MetricBar>
+                  <KpiTile
+                    id="ComplianceRenewals"
+                    label="Compliance Renewals Overdue"
+                    value={compliance.data?.overdue ?? null}
+                    icon={<Icon as={ShieldCheck} size="lg" />}
+                    tone="danger"
+                    hint={compliance.data ? `${intToText(compliance.data.dueIn90)} due within 90 days` : undefined}
+                    to={PORTAL_PATHS.complianceRenewals}
+                  />
+                </MetricBar>
+              </CardCell>
             </Show>
           </CardGrid>
         </Show>

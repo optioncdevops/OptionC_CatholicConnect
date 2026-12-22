@@ -6,7 +6,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, QuickAddButton, QuickAddModal } from '@app/components/formControls'
+import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, QuickAddButton, QuickAddModal } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner, TabPanel, Tabs, type TabItem } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -159,7 +159,7 @@ export default function MemberFormPage() {
       <Form id="formMember" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <FormGrid cols={4}>
+          <FormGrid cols={4} compact>
             <FormSelect control={control} id="ddlFamily" name="familyId" label="Family" required clearable={false} placeholder="Select family" options={familyOptions} />
             <Show when={codeShown || isEdit}>
               <FormTextField control={control} id="txtMemberCode" name="code" label="Id" required={codeShown} disabled={isEdit} placeholder="Enter id" maxLength={MEMBER_FIELD_LIMITS.code} hint={isEdit ? 'The id cannot be changed.' : undefined} />
@@ -177,21 +177,19 @@ export default function MemberFormPage() {
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
-          <Stack gap={4}>
-            <FormGrid cols={4}>
+            <FormGrid cols={4} compact>
               <FormTextField control={control} id="txtMemberEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />
               <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required inputFormat="phone" placeholder="Enter mobile number" />
               <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" placeholder="Select blood group" options={options.data.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
               <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
+              <Show when={isEdit}>
+                <FormSwitch fieldAligned control={control} id="chkMemberActive" name="isActive" label="Active" description="An inactive member loses sign-in access." />
+              </Show>
             </FormGrid>
-            <Show when={isEdit}>
-              <FormSwitch fieldAligned control={control} id="chkMemberActive" name="isActive" label="Active" description="An inactive member loses sign-in access." />
-            </Show>
-          </Stack>
         </FormSection>
 
         <FormSection id="sectionEducationAndWork" title="Education And Work">
-          <FormGrid cols={4}>
+          <FormGrid cols={4} compact>
             <FormSelect control={control} id="ddlStudyLevel" name="studyLevelId" label="Study Level" placeholder="Select study level" options={options.data.studyLevels.map((item) => ({ value: idToText(item.id), label: item.name }))} actionButton={quickAddButton('studyLevelId')} />
             <FormSelect control={control} id="ddlProgram" name="programId" label="Program" placeholder="Select program" options={levelPrograms.map((item) => ({ value: idToText(item.id), label: item.name }))} actionButton={quickAddButton('programId')} />
             <FormSelect control={control} id="ddlOccupation" name="occupationId" label="Occupation" placeholder="Select occupation" options={options.data.occupations.map((item) => ({ value: idToText(item.id), label: item.name }))} actionButton={quickAddButton('occupationId')} />
@@ -201,7 +199,7 @@ export default function MemberFormPage() {
 
         <FormSection id="sectionPhoto" title="Photo">
           <Stack gap={2}>
-            <FormFileDropzone control={control} id="filePhoto" name="photo" label="Upload Photo" extensions={MEMBER_FILE_LIMITS.extensions} maxSizeMb={MEMBER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'Member'} src={shownPhotoUrl} size="lg" />} />
+            <FormFileDropzone control={control} id="filePhoto" name="photo" label="Upload Photo" extensions={MEMBER_FILE_LIMITS.extensions} maxSizeMb={MEMBER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim()} src={shownPhotoUrl} size="lg" />} />
             <Show when={hasSavedPhoto && photo.length === 0}>
               <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={() => { setValue('removePhoto', !removePhoto, { shouldDirty: true }) }}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>
@@ -209,23 +207,23 @@ export default function MemberFormPage() {
         </FormSection>
 
         <FormSection id="sectionPortalAccess" title="Portal Access">
-          <Stack gap={4}>
-            <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below. Only a member aged 18 or above can sign in." />
+          <FormGrid cols={4} compact>
+            <FormSpan>
+              <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below. Only a member aged 18 or above can sign in." />
+            </FormSpan>
             <Show when={hasPortalAccess}>
-              <FormGrid>
                 <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />
                 <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" required={!hasAccount} placeholder="Enter password" maxLength={MEMBER_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={hasAccount ? 'Leave empty to keep the current password.' : undefined} />
                 <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required={!hasAccount} placeholder="Enter confirm password" maxLength={MEMBER_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-              </FormGrid>
             </Show>
-          </Stack>
+          </FormGrid>
         </FormSection>
 
         <FormSection id="sectionSacraments" title="Sacraments">
           <Tabs id={SACRAMENT_TABS_ID} items={sacramentTabs} value={sacramentTab} onChange={setSacramentTab} />
           <TabPanel tabsId={SACRAMENT_TABS_ID} tabKey={sacramentTab} tabId={sacramentTabs.find((item) => item.key === sacramentTab)?.id}>
             {sacramentTab === 'baptism' ? (
-              <FormGrid>
+              <FormGrid cols={4} compact>
                 <FormTextField control={control} id="dtpBaptismDate" name="baptismDate" label="Baptism Date" type="date" placeholder="Select baptism date" max={today} />
                 <FormTextField control={control} id="txtBaptismGodfather" name="baptismGodfather" label="Godfather" placeholder="Enter godfather" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
                 <FormTextField control={control} id="txtBaptismGodmother" name="baptismGodmother" label="Godmother" placeholder="Enter godmother" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
@@ -235,7 +233,7 @@ export default function MemberFormPage() {
               </FormGrid>
             ) : null}
             {sacramentTab === 'eucharist' ? (
-              <FormGrid cols={4}>
+              <FormGrid cols={4} compact>
                 <FormTextField control={control} id="dtpEucharistDate" name="eucharistDate" label="Eucharist Date" type="date" placeholder="Select eucharist date" max={today} />
                 <FormTextField control={control} id="txtEucharistParish" name="eucharistParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
                 <FormTextField control={control} id="txtEucharistPastor" name="eucharistPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
@@ -243,7 +241,7 @@ export default function MemberFormPage() {
               </FormGrid>
             ) : null}
             {sacramentTab === 'confirmation' ? (
-              <FormGrid>
+              <FormGrid cols={4} compact>
                 <FormTextField control={control} id="dtpConfirmationDate" name="confirmationDate" label="Confirmation Date" type="date" placeholder="Select confirmation date" max={today} />
                 <FormTextField control={control} id="txtConfirmationParish" name="confirmationParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
                 <FormTextField control={control} id="txtConfirmationPastor" name="confirmationPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
@@ -252,7 +250,7 @@ export default function MemberFormPage() {
               </FormGrid>
             ) : null}
             {sacramentTab === 'matrimony' ? (
-              <FormGrid cols={4}>
+              <FormGrid cols={4} compact>
                 <FormTextField control={control} id="dtpMatrimonyDate" name="matrimonyDate" label="Matrimony Date" type="date" placeholder="Select matrimony date" max={today} />
                 <FormTextField control={control} id="txtMatrimonyHusband" name="matrimonyHusband" label="Husband" placeholder="Enter husband" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
                 <FormTextField control={control} id="txtMatrimonyWife" name="matrimonyWife" label="Wife" placeholder="Enter wife" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
@@ -264,7 +262,7 @@ export default function MemberFormPage() {
               </FormGrid>
             ) : null}
             {sacramentTab === 'anointing' ? (
-              <FormGrid>
+              <FormGrid cols={4} compact>
                 <FormTextField control={control} id="dtpAnointingDate" name="anointingDate" label="Anointing Date" type="date" placeholder="Select anointing date" max={today} />
                 <FormTextField control={control} id="txtAnointingPlace" name="anointingPlace" label="Place" placeholder="Enter place" maxLength={MEMBER_FIELD_LIMITS.anointingPlace} />
                 <FormTextField control={control} id="txtAnointingParish" name="anointingParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.anointingPlace} />
@@ -276,7 +274,7 @@ export default function MemberFormPage() {
           </TabPanel>
         </FormSection>
 
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveMember" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>

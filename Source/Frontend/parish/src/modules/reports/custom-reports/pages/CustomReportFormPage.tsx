@@ -157,7 +157,7 @@ export default function CustomReportFormPage() {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveCustomReport" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>

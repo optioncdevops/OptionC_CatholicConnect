@@ -125,7 +125,7 @@ export function FilterBar({ children, fit = false, tight = false, wide = false, 
     ? <FilterBarFitContext.Provider value><div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">{children}</div></FilterBarFitContext.Provider>
     : fill
       ? <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">{children}</div>
-    : <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2', wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto]' : 'lg:grid-cols-3')}>{children}</div>
+    : <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2 md:[&>[data-date-range]]:col-span-2', wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto]' : 'lg:grid-cols-3')}>{children}</div>
   // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
   const tightBar = tight ? <FilterBarTightContext.Provider value><div className="pb-3">{bar}</div></FilterBarTightContext.Provider> : bar
   return slot ? createPortal(tightBar, slot) : tightBar
@@ -134,5 +134,5 @@ export function FilterBar({ children, fit = false, tight = false, wide = false, 
 /** A button or a short note in a `FilterBar` cell (or beside the controls of a table filter row, where it keeps its own width), as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
 export function FilterAction({ children, flush = false }: { children?: ReactNode; /** True beside controls that reserve no message line (a date picker in a table filter row): no lift, and as high as a field (40 px) so the button's bottom edge is the field's. */ flush?: boolean }) {
   const tight = useFilterBarTight()
-  return <div data-auto-width className={cn('flex items-center gap-2', flush || tight ? 'h-10' : 'mb-6.5 h-9')}>{children}</div>
+  return <div data-auto-width className={cn('flex items-center gap-2', flush ? 'h-10' : tight ? 'mb-3.5 h-10' : 'mb-6.5 h-9')}>{children}</div>
 }

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { isFutureIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import { toPositiveInt } from '@app/utilities/valueConvert'
+import { containsHtmlTag, isCityName, isPossibleZipCode, isUsPhoneNumber } from '@app/utilities/textRules'
 
 /*
  * Form rules of the Pastors screens: a preview of the API validators (`PriestBaseDTOValidator`, `PriestDTOValidator`, `PriestUpdateDTOValidator`, the row validators of the tabs
@@ -52,7 +53,18 @@ export const PRIEST_MESSAGES = Object.freeze({
   designationRequired: 'Designation is required.',
   consecratorsTooLong: 'Consecrators is too long.',
   mobileRequired: 'Mobile number is required.',
-  mobileInvalid: 'Enter a mobile number as (999) 999-9999.',
+  mobileInvalid: 'Enter a valid mobile number, for example (202) 555-0123.',
+  nameHtml: 'A name must not contain HTML tags.',
+  consecratorsHtml: 'Consecrators must not contain HTML tags.',
+  addressLineHtml: 'An address line must not contain HTML tags.',
+  cityInvalid: 'City must start with a letter and contain only letters, spaces, periods, apostrophes and hyphens.',
+  mailingCityInvalid: 'Mailing city must start with a letter and contain only letters, spaces, periods, apostrophes and hyphens.',
+  sacramentTextHtml: 'A sacrament text must not contain HTML tags.',
+  institutionHtml: 'Institution must not contain HTML tags.',
+  educationNotesHtml: 'Other notes must not contain HTML tags.',
+  notesHtml: 'Tags must not contain HTML tags.',
+  headHtml: 'Head of institution must not contain HTML tags.',
+  placeHtml: 'Place must not contain HTML tags.',
   emailRequired: 'Email is required.',
   emailInvalid: 'Enter a valid email address.',
   addressLine1Required: 'Address line 1 is required.',
@@ -63,6 +75,7 @@ export const PRIEST_MESSAGES = Object.freeze({
   stateRequired: 'State is required.',
   zipRequired: 'Zip code is required.',
   zipInvalid: 'Enter a valid zip code.',
+  zipImpossible: 'Enter a valid zip code, for example 45202.',
   mailingAddressLine1Required: 'Mailing address line 1 is required.',
   mailingCityRequired: 'Mailing city is required.',
   mailingCountryRequired: 'Mailing country is required.',
@@ -100,12 +113,11 @@ export const PRIEST_MESSAGES = Object.freeze({
   imageSize: 'An image must be 1 MB or smaller.',
 } as const)
 
-const MOBILE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 const PASSWORD_STRENGTH_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-/** An optional text of at most `max` characters. */
-const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
+/** A plain text of at most `max` characters that carries no HTML tag (empty is allowed; a required field adds its own `min`). */
+const optionalText = (max: number, message: string, htmlMessage: string) => z.string().trim().max(max, message).refine((value) => !containsHtmlTag(value), htmlMessage)
 
 const educationRowSchemaShape = z.object({
   key: z.string(),
@@ -131,29 +143,29 @@ const formationRowSchemaShape = z.object({
 
 const sacramentSchema = z.object({
   baptismDate: z.string(),
-  baptismGodFather: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong),
-  baptismGodMother: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong),
-  baptismParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
-  baptismPastor: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong),
-  baptismPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
+  baptismGodFather: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  baptismGodMother: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  baptismParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  baptismPastor: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  baptismPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
   eucharistDate: z.string(),
-  eucharistParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
-  eucharistPastor: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong),
-  eucharistPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
+  eucharistParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  eucharistPastor: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  eucharistPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
   confirmationDate: z.string(),
-  confirmationParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
-  confirmationPastor: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong),
-  confirmationPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
+  confirmationParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  confirmationPastor: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  confirmationPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
   ordinationDate: z.string(),
-  ordinationParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
-  ordinationBishop: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong),
-  ordinationPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
+  ordinationParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  ordinationBishop: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  ordinationPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
   anointingDate: z.string(),
-  anointingPlace: optionalText(PRIEST_FIELD_LIMITS.anointingPlace, PRIEST_MESSAGES.sacramentTextTooLong),
-  anointingParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
-  anointingPastor: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong),
-  burialPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
-  burialRites: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong),
+  anointingPlace: optionalText(PRIEST_FIELD_LIMITS.anointingPlace, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  anointingParish: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  anointingPastor: optionalText(PRIEST_FIELD_LIMITS.sacramentPerson, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  burialPlace: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
+  burialRites: optionalText(PRIEST_FIELD_LIMITS.sacramentText, PRIEST_MESSAGES.sacramentTextTooLong, PRIEST_MESSAGES.sacramentTextHtml),
 })
 
 /**
@@ -167,26 +179,26 @@ export const priestSchema = (isNew: boolean) =>
       parishId: z.string(),
       isParishPriest: z.boolean(),
       prefixId: z.string(),
-      firstName: z.string().trim().min(1, PRIEST_MESSAGES.firstNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.firstNameTooLong),
-      middleName: optionalText(PRIEST_FIELD_LIMITS.middleName, PRIEST_MESSAGES.middleNameTooLong),
-      lastName: z.string().trim().min(1, PRIEST_MESSAGES.lastNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.lastNameTooLong),
+      firstName: z.string().trim().min(1, PRIEST_MESSAGES.firstNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.firstNameTooLong).refine((value) => !containsHtmlTag(value), PRIEST_MESSAGES.nameHtml),
+      middleName: optionalText(PRIEST_FIELD_LIMITS.middleName, PRIEST_MESSAGES.middleNameTooLong, PRIEST_MESSAGES.nameHtml),
+      lastName: z.string().trim().min(1, PRIEST_MESSAGES.lastNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.lastNameTooLong).refine((value) => !containsHtmlTag(value), PRIEST_MESSAGES.nameHtml),
       birthDate: z.string().min(1, PRIEST_MESSAGES.birthDateRequired).refine((value) => !isFutureIsoDate(value), PRIEST_MESSAGES.birthDateFuture),
       bloodGroupId: z.string().min(1, PRIEST_MESSAGES.bloodGroupRequired),
       designationId: z.string().min(1, PRIEST_MESSAGES.designationRequired),
-      consecrators: optionalText(PRIEST_FIELD_LIMITS.consecrators, PRIEST_MESSAGES.consecratorsTooLong),
+      consecrators: optionalText(PRIEST_FIELD_LIMITS.consecrators, PRIEST_MESSAGES.consecratorsTooLong, PRIEST_MESSAGES.consecratorsHtml),
       missionParishId: z.string(),
-      mobile: z.string().trim().min(1, PRIEST_MESSAGES.mobileRequired).regex(MOBILE_PATTERN, PRIEST_MESSAGES.mobileInvalid),
+      mobile: z.string().trim().min(1, PRIEST_MESSAGES.mobileRequired).refine(isUsPhoneNumber, PRIEST_MESSAGES.mobileInvalid),
       contactEmail: z.string().trim().min(1, PRIEST_MESSAGES.emailRequired).max(PRIEST_FIELD_LIMITS.email, PRIEST_MESSAGES.emailInvalid).pipe(z.email(PRIEST_MESSAGES.emailInvalid)),
-      addressLine1: z.string().trim().min(1, PRIEST_MESSAGES.addressLine1Required).max(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong),
-      addressLine2: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong),
-      city: z.string().trim().min(1, PRIEST_MESSAGES.cityRequired).max(PRIEST_FIELD_LIMITS.city, PRIEST_MESSAGES.cityTooLong),
+      addressLine1: z.string().trim().min(1, PRIEST_MESSAGES.addressLine1Required).max(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong).refine((value) => !containsHtmlTag(value), PRIEST_MESSAGES.addressLineHtml),
+      addressLine2: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong, PRIEST_MESSAGES.addressLineHtml),
+      city: z.string().trim().min(1, PRIEST_MESSAGES.cityRequired).max(PRIEST_FIELD_LIMITS.city, PRIEST_MESSAGES.cityTooLong).refine(isCityName, PRIEST_MESSAGES.cityInvalid),
       countryId: z.string().min(1, PRIEST_MESSAGES.countryRequired),
       stateId: z.string().min(1, PRIEST_MESSAGES.stateRequired),
-      zipCode: z.string().trim().min(1, PRIEST_MESSAGES.zipRequired).regex(ZIP_PATTERN, PRIEST_MESSAGES.zipInvalid),
+      zipCode: z.string().trim().min(1, PRIEST_MESSAGES.zipRequired).regex(ZIP_PATTERN, PRIEST_MESSAGES.zipInvalid).refine(isPossibleZipCode, PRIEST_MESSAGES.zipImpossible),
       mailingSameAsAddress: z.boolean(),
-      mailingAddressLine1: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong),
-      mailingAddressLine2: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong),
-      mailingCity: optionalText(PRIEST_FIELD_LIMITS.city, PRIEST_MESSAGES.cityTooLong),
+      mailingAddressLine1: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong, PRIEST_MESSAGES.addressLineHtml),
+      mailingAddressLine2: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong, PRIEST_MESSAGES.addressLineHtml),
+      mailingCity: z.string().trim().max(PRIEST_FIELD_LIMITS.city, PRIEST_MESSAGES.cityTooLong).refine(isCityName, PRIEST_MESSAGES.mailingCityInvalid),
       mailingCountryId: z.string(),
       mailingStateId: z.string(),
       mailingZipCode: z.string().trim(),
@@ -196,7 +208,7 @@ export const priestSchema = (isNew: boolean) =>
       confirmPassword: z.string(),
       isLocked: z.boolean(),
       isActive: z.boolean(),
-      notes: optionalText(PRIEST_FIELD_LIMITS.notes, PRIEST_MESSAGES.notesTooLong),
+      notes: optionalText(PRIEST_FIELD_LIMITS.notes, PRIEST_MESSAGES.notesTooLong, PRIEST_MESSAGES.notesHtml),
       sacrament: sacramentSchema,
       education: z.array(educationRowSchemaShape),
       formation: z.array(formationRowSchemaShape),
@@ -210,6 +222,7 @@ export const priestSchema = (isNew: boolean) =>
         if (v.mailingStateId === '') ctx.addIssue({ code: 'custom', path: ['mailingStateId'], message: PRIEST_MESSAGES.mailingStateRequired })
         if (v.mailingZipCode === '') ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: PRIEST_MESSAGES.mailingZipRequired })
         else if (!ZIP_PATTERN.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: PRIEST_MESSAGES.mailingZipInvalid })
+        else if (!isPossibleZipCode(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: PRIEST_MESSAGES.zipImpossible })
       }
       if (v.hasPortalAccess) {
         if (v.loginEmail === '') ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: PRIEST_MESSAGES.loginEmailRequired })
@@ -239,9 +252,9 @@ export const educationRowSchema = (programRequired: boolean) =>
   z.object({
     educationLevelId: z.string().min(1, PRIEST_MESSAGES.educationLevelRequired),
     educationProgramId: z.string(),
-    institution: z.string().trim().min(1, PRIEST_MESSAGES.institutionRequired).max(PRIEST_FIELD_LIMITS.institution, PRIEST_MESSAGES.institutionTooLong),
+    institution: z.string().trim().min(1, PRIEST_MESSAGES.institutionRequired).max(PRIEST_FIELD_LIMITS.institution, PRIEST_MESSAGES.institutionTooLong).refine((value) => !containsHtmlTag(value), PRIEST_MESSAGES.institutionHtml),
     yearOfPassing: z.string().min(1, PRIEST_MESSAGES.yearRequired).refine((value) => isYearInRange(value), PRIEST_MESSAGES.yearInvalid),
-    notes: optionalText(PRIEST_FIELD_LIMITS.educationNotes, PRIEST_MESSAGES.educationNotesTooLong),
+    notes: optionalText(PRIEST_FIELD_LIMITS.educationNotes, PRIEST_MESSAGES.educationNotesTooLong, PRIEST_MESSAGES.educationNotesHtml),
   }).superRefine((v, ctx) => {
     if (programRequired && v.educationProgramId === '') ctx.addIssue({ code: 'custom', path: ['educationProgramId'], message: PRIEST_MESSAGES.educationProgramRequired })
   })
@@ -250,11 +263,11 @@ export const educationRowSchema = (programRequired: boolean) =>
 export const formationRowSchema = z
   .object({
     formationStageId: z.string().min(1, PRIEST_MESSAGES.stageRequired),
-    institution: z.string().trim().min(1, PRIEST_MESSAGES.institutionRequired).max(PRIEST_FIELD_LIMITS.institution, PRIEST_MESSAGES.institutionTooLong),
-    head: z.string().trim().min(1, PRIEST_MESSAGES.headRequired).max(PRIEST_FIELD_LIMITS.head, PRIEST_MESSAGES.headTooLong),
+    institution: z.string().trim().min(1, PRIEST_MESSAGES.institutionRequired).max(PRIEST_FIELD_LIMITS.institution, PRIEST_MESSAGES.institutionTooLong).refine((value) => !containsHtmlTag(value), PRIEST_MESSAGES.institutionHtml),
+    head: z.string().trim().min(1, PRIEST_MESSAGES.headRequired).max(PRIEST_FIELD_LIMITS.head, PRIEST_MESSAGES.headTooLong).refine((value) => !containsHtmlTag(value), PRIEST_MESSAGES.headHtml),
     dateFrom: z.string().min(1, PRIEST_MESSAGES.dateFromRequired).refine((value) => !isFutureIsoDate(value), PRIEST_MESSAGES.dateInFuture),
     dateTo: z.string().min(1, PRIEST_MESSAGES.dateToRequired).refine((value) => !isFutureIsoDate(value), PRIEST_MESSAGES.dateInFuture),
-    place: z.string().trim().max(PRIEST_FIELD_LIMITS.formationPlace, PRIEST_MESSAGES.placeTooLong),
+    place: z.string().trim().max(PRIEST_FIELD_LIMITS.formationPlace, PRIEST_MESSAGES.placeTooLong).refine((value) => !containsHtmlTag(value), PRIEST_MESSAGES.placeHtml),
   })
   .superRefine((v, ctx) => {
     if (v.dateFrom !== '' && v.dateTo !== '' && v.dateTo < v.dateFrom) ctx.addIssue({ code: 'custom', path: ['dateTo'], message: PRIEST_MESSAGES.datesOrder })

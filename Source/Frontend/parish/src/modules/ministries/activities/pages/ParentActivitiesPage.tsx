@@ -1,7 +1,7 @@
-import { ArrowLeft } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, Plus } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, Row } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useActivityOptions } from '../hooks/useActivities'
@@ -40,7 +40,14 @@ function ParentActivities({ kind, parentId }: { kind: ActivityKind; parentId: nu
       <PageHeader
         id="txtPageTitle"
         title={pageTitle}
-        actions={<Button id="btnBackToList" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>}
+        actions={
+          <Row gap={2}>
+            <Button id="btnBackToList" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>
+            <Show when={access.canWrite && options.data.parent.isActive}>
+              <Button id="btnAddActivity" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-activity', { state: { kind, parentId } }) }}>Add Activity</Button>
+            </Show>
+          </Row>
+        }
       />
       <Show when={!options.data.parent.isActive}>
         <Alert tone="info" title={pageTitle}>This group is inactive, so its activities are read only.</Alert>

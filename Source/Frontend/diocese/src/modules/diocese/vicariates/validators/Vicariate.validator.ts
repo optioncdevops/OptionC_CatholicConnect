@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { containsHtmlTag, isCodeText, isUsPhoneNumber } from '@app/utilities/textRules'
 import { LANDLINE_CODE_PATTERN, landlineError } from '../../diocese/validators/Diocese.validator'
 import { landlineText } from '../../diocese/utils/landlineStorage'
 
@@ -20,14 +21,16 @@ export const VICARIATE_MESSAGES = Object.freeze({
   codeRequired: 'Deanery id is required.',
   vicarRequired: 'Vicar forane is required.',
   codeTooLong: 'Deanery id is too long.',
+  codeInvalid: 'Deanery id must start with a letter or digit and contain only letters, digits, periods, underscores and hyphens.',
   nameRequired: 'Deanery name is required.',
   nameTooLong: 'Deanery name is too long.',
+  nameHtml: 'Deanery name must not contain HTML tags.',
   startedOnRequired: 'Start date is required.',
   startedOnFuture: 'Start date cannot be in the future.',
   establishedOnRequired: 'Establishment date is required.',
   establishedOnFuture: 'Establishment date cannot be in the future.',
   mobileRequired: 'Mobile number is required.',
-  mobileInvalid: 'Enter a mobile number as (999) 999-9999.',
+  mobileInvalid: 'Enter a valid mobile number, for example (202) 555-0123.',
   landlineTooLong: 'Phone (landline) is too long.',
   emailRequired: 'Email is required.',
   emailInvalid: 'Enter a valid email address.',
@@ -42,13 +45,13 @@ const MOBILE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
  */
 export const vicariateSchema = (codeRequired: boolean) => z.object({
   code: codeRequired
-    ? z.string().trim().min(1, VICARIATE_MESSAGES.codeRequired).max(VICARIATE_FIELD_LIMITS.code, VICARIATE_MESSAGES.codeTooLong)
-    : z.string().trim().max(VICARIATE_FIELD_LIMITS.code, VICARIATE_MESSAGES.codeTooLong),
-  name: z.string().trim().min(1, VICARIATE_MESSAGES.nameRequired).max(VICARIATE_FIELD_LIMITS.name, VICARIATE_MESSAGES.nameTooLong),
+    ? z.string().trim().min(1, VICARIATE_MESSAGES.codeRequired).max(VICARIATE_FIELD_LIMITS.code, VICARIATE_MESSAGES.codeTooLong).refine(isCodeText, VICARIATE_MESSAGES.codeInvalid)
+    : z.string().trim().max(VICARIATE_FIELD_LIMITS.code, VICARIATE_MESSAGES.codeTooLong).refine(isCodeText, VICARIATE_MESSAGES.codeInvalid),
+  name: z.string().trim().min(1, VICARIATE_MESSAGES.nameRequired).max(VICARIATE_FIELD_LIMITS.name, VICARIATE_MESSAGES.nameTooLong).refine((value) => !containsHtmlTag(value), VICARIATE_MESSAGES.nameHtml),
   vicarId: z.string().min(1, VICARIATE_MESSAGES.vicarRequired),
   startedOn: z.string().min(1, VICARIATE_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), VICARIATE_MESSAGES.startedOnFuture),
   establishedOn: z.string().min(1, VICARIATE_MESSAGES.establishedOnRequired).refine((value) => !isFutureIsoDate(value), VICARIATE_MESSAGES.establishedOnFuture),
-  mobile: z.string().trim().min(1, VICARIATE_MESSAGES.mobileRequired).regex(MOBILE_PATTERN, VICARIATE_MESSAGES.mobileInvalid),
+  mobile: z.string().trim().min(1, VICARIATE_MESSAGES.mobileRequired).regex(MOBILE_PATTERN, VICARIATE_MESSAGES.mobileInvalid).refine(isUsPhoneNumber, VICARIATE_MESSAGES.mobileInvalid),
   landlineCountryCode: z.string(),
   landline: z.string().trim(),
   email: z.string().trim().min(1, VICARIATE_MESSAGES.emailRequired).max(VICARIATE_FIELD_LIMITS.email, VICARIATE_MESSAGES.emailInvalid).pipe(z.email(VICARIATE_MESSAGES.emailInvalid)),
