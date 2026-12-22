@@ -37,6 +37,7 @@ import { myFamilyTransferRoutes } from '@modules/my-family/family-transfer'
 import { familyFormationRoutes } from '@modules/family-formations'
 import { funeralRoutes } from '@modules/sacramental-register/funeral'
 import { generalSettingRoutes } from '@modules/administration/general-settings'
+import { censusFigureRoutes } from '@modules/administration/census-figures'
 import { reportSettingRoutes } from '@modules/administration/report-settings'
 import { institutionRoutes } from '@modules/parish/institutions'
 import { parishCalendarRoutes } from '@modules/worship-and-scheduling/parish-calendar'
@@ -102,6 +103,7 @@ const appRoutes: RouteObject[] = [
           ...userRightRoutes,
           ...dataAcquisitionRoutes,
           ...generalSettingRoutes,
+          ...censusFigureRoutes,
           ...reportSettingRoutes,
           ...profileRoutes,
           ...churchProfileRoutes,
