@@ -1,0 +1,5 @@
+export { clergyAssignmentRoutes } from './routes'
+export * from './types/ClergyAssignment.types'
+export * from './services/clergyAssignmentService'
+export * from './utils/clergyAssignmentUtils'
+export * from './validators/ClergyAssignment.validator'

@@ -1,0 +1,5 @@
+export { censusFigureRoutes } from './routes'
+export * from './types/CensusFigure.types'
+export * from './services/censusFigureService'
+export * from './utils/censusFigureUtils'
+export * from './validators/CensusFigure.validator'
