@@ -102,22 +102,24 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
       <Form note={!options.data.parent.isActive ? <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its activities are read only.</Alert> : undefined} id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionActivity" title={options.data.parent.name}>
-          <FormGrid>
-            <FormTextField control={control} id="txtActivityTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={ACTIVITY_FIELD_LIMITS.title} />
+          <FormGrid cols={4} compact>
+            <FormSpan span={2}>
+              <FormTextField control={control} id="txtActivityTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={ACTIVITY_FIELD_LIMITS.title} />
+            </FormSpan>
             <FormTextField control={control} id="dtpStartsAt" name="startsAt" label="Date And Start Time" type="datetime-local" required placeholder="Select date and start time" min={establishedOn === '' ? undefined : `${establishedOn}T00:00`} />
             <FormSelect control={control} id="ddlActivityStatus" name="status" label="Status" placeholder="Yet To Start" options={[...ACTIVITY_STATUS_OPTIONS]} />
-            <FormMultiSelect control={control} id="ddlHeadedBy" name="organizerIds" label="Headed By" required placeholder="Select headed by" options={headedByOptions} />
+            <FormSpan span={2}>
+              <FormMultiSelect control={control} id="ddlHeadedBy" name="organizerIds" label="Headed By" required placeholder="Select headed by" options={headedByOptions} />
+            </FormSpan>
             <FormTextField control={control} id="txtSponsoredBy" name="sponsoredBy" label="Sponsored By" placeholder="Enter sponsored by" maxLength={ACTIVITY_FIELD_LIMITS.sponsor} />
             <FormTextField control={control} id="txtExpenses" name="expenses" label="Expenses" inputMode="decimal" placeholder="Enter expenses" />
             <FormTextField control={control} id="txtParticipantsMen" name="participantsMen" label="Participants Men" inputMode="numeric" placeholder="Enter participants men" maxLength={ACTIVITY_FIELD_LIMITS.participantsDigits} />
             <FormTextField control={control} id="txtParticipantsWomen" name="participantsWomen" label="Participants Women" inputMode="numeric" placeholder="Enter participants women" maxLength={ACTIVITY_FIELD_LIMITS.participantsDigits} />
             <FormTextField control={control} id="txtParticipantsChildren" name="participantsChildren" label="Participants Children" inputMode="numeric" placeholder="Enter participants children" maxLength={ACTIVITY_FIELD_LIMITS.participantsDigits} />
-            <FormSpan>
-              <FormTextarea control={control} id="txtaScope" name="scope" label="Scope Or Objective" placeholder="Enter scope or objective" rows={3} maxLength={ACTIVITY_FIELD_LIMITS.text} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextarea control={control} id="txtaResults" name="results" label="Results Achieved" placeholder="Enter results achieved" rows={3} maxLength={ACTIVITY_FIELD_LIMITS.text} />
-            </FormSpan>
+          </FormGrid>
+          <FormGrid cols={2} compact>
+            <FormTextarea control={control} id="txtaScope" name="scope" label="Scope Or Objective" placeholder="Enter scope or objective" rows={4} maxLength={ACTIVITY_FIELD_LIMITS.text} />
+            <FormTextarea control={control} id="txtaResults" name="results" label="Results Achieved" placeholder="Enter results achieved" rows={4} maxLength={ACTIVITY_FIELD_LIMITS.text} />
           </FormGrid>
         </FormSection>
 

@@ -133,7 +133,7 @@ export function CoursesTab({ lookups, pageTitle }: { lookups: AcademicsLookups |
             <Select id="filterSemester" label="Semester" placeholder="Select semester" options={termOptions} value={selectedTerm} onChange={setDraftTerm} clearable={false} />
             <FilterButtons onFilter={applyFilter} onClear={clearFilter} />
             <Show when={semester}>
-              <FilterAction flush>
+              <FilterAction>
                 <Text size="sm" tone="muted">{semester ? semesterLabel(semester) : ''}</Text>
                 {semester ? <Badge tone={semesterTone(semester.status)} dot>{semesterStatusLabel(semester.status)}</Badge> : null}
               </FilterAction>

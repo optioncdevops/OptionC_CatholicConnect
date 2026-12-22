@@ -5,7 +5,7 @@ import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-f
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSwitch, FormTextField } from '@app/components/formControls'
-import { Row, Show, Stack } from '@app/components/layout'
+import { FilterAction, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, IconButton, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateSurveyQuestion, useSurveyQuestion, useUpdateSurveyQuestion } from '../../hooks/useSurveys'
@@ -76,7 +76,7 @@ function QuestionForm({ surveyId, question, pageTitle, onClose }: QuestionFormPr
             {fields.map((field, index) => (
               <Row key={field.key} align="end">
                 <FormTextField control={control} id={`txtOption${index + 1}`} name={`options.${index}.text`} label={`Option ${index + 1}`} required placeholder="Enter option" maxLength={SURVEY_FIELD_LIMITS.option} />
-                <IconButton id={`ibtnRemoveOption${index + 1}`} label="Remove Option" tone="danger" icon={<Icon as={Trash2} />} disabled={fields.length <= SURVEY_FIELD_LIMITS.optionsMin} onClick={() => { remove(index) }} />
+                <FilterAction><IconButton id={`ibtnRemoveOption${index + 1}`} label="Remove Option" tone="danger" icon={<Icon as={Trash2} />} disabled={fields.length <= SURVEY_FIELD_LIMITS.optionsMin} onClick={() => { remove(index) }} /></FilterAction>
               </Row>
             ))}
             <Row>

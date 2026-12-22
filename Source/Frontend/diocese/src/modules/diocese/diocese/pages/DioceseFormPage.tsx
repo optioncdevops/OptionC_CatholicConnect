@@ -4,8 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select } from '@app/components/formControls'
-import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select, PrefixedFieldGroup } from '@app/components/formControls'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { DioceseDetailsView } from './partials/DioceseDetailsView'
 import { ProfileCompleteness } from './partials/ProfileCompleteness'
@@ -150,10 +150,10 @@ export default function DioceseFormPage() {
             <FormGrid cols={4}>
               <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter Email" maxLength={DIOCESE_FIELD_LIMITS.email} />
               <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter Mobile Number" inputFormat="phone" />
-              <Stack gap={0}><Grid cols="1-2" align="end">
-                <Select id="ddlLandlineCountryCode" label="Landline Number" placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
+              <PrefixedFieldGroup label="Landline Number" htmlFor="ddlLandlineCountryCode">
+                <Select id="ddlLandlineCountryCode" label="Landline Country Code" hideLabel placeholder="Select Code" clearable={false} options={landlineCodeOptions} value={landlineCode} onChange={(value) => { setValue('landlineCountryCode', value ?? LANDLINE_DEFAULT_COUNTRY_CODE, { shouldDirty: true, shouldValidate: true }) }} />
                 <FormTextField id="txtLandlineNumber" control={control} name="phone" label="Landline Number Digits" hideLabel type="tel" placeholder="Enter Landline Number" inputFormat={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? 'phone' : 'digits'} maxLength={landlineCode === LANDLINE_DEFAULT_COUNTRY_CODE ? undefined : 14} />
-              </Grid></Stack>
+              </PrefixedFieldGroup>
               <FormTextField id="txtFax" control={control} name="fax" label="Fax" type="tel" placeholder="Enter Fax" inputFormat="phone" />
               <FormSpan>
                 <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter Website" maxLength={DIOCESE_FIELD_LIMITS.website} />

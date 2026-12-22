@@ -100,23 +100,21 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
       <Form id={`form${config.idPart}`} onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <FormGrid>
-            <FormTextField control={control} id={`txt${config.idPart}Name`} name="name" label={`${config.singular} Name`} required autoFocus placeholder="Enter name" maxLength={MINISTRY_FIELD_LIMITS.name} />
+          <FormGrid cols={4} compact>
+            <FormSpan span={2}>
+              <FormTextField control={control} id={`txt${config.idPart}Name`} name="name" label={`${config.singular} Name`} required autoFocus placeholder="Enter name" maxLength={MINISTRY_FIELD_LIMITS.name} />
+            </FormSpan>
             <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
             <FormSwitch fieldAligned control={control} id={`chk${config.idPart}Active`} name="isActive" label="Active" description="The members of an inactive one cannot be changed." />
-            <FormSpan>
-              <FormTextarea control={control} id="txtaVision" name="vision" label="Vision" placeholder="Enter vision" rows={3} maxLength={MINISTRY_FIELD_LIMITS.text} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextarea control={control} id="txtaMission" name="mission" label="Mission" placeholder="Enter mission" rows={3} maxLength={MINISTRY_FIELD_LIMITS.text} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextarea control={control} id="txtaDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={MINISTRY_FIELD_LIMITS.text} />
-            </FormSpan>
+          </FormGrid>
+          <FormGrid cols={3} compact>
+            <FormTextarea control={control} id="txtaVision" name="vision" label="Vision" placeholder="Enter vision" rows={4} maxLength={MINISTRY_FIELD_LIMITS.text} />
+            <FormTextarea control={control} id="txtaMission" name="mission" label="Mission" placeholder="Enter mission" rows={4} maxLength={MINISTRY_FIELD_LIMITS.text} />
+            <FormTextarea control={control} id="txtaDescription" name="description" label="Description" placeholder="Enter description" rows={4} maxLength={MINISTRY_FIELD_LIMITS.text} />
           </FormGrid>
         </FormSection>
 
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id={`btnSave${config.idPart}`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>

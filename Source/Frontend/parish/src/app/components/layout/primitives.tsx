@@ -134,9 +134,10 @@ export function FilterBar({ children, fit = false, tight = false, wide = false, 
       ? <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[repeat(auto-fill,16rem)]">{children}</div>
     : fill
       ? <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">{children}</div>
-    : <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2', wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto]' : 'lg:grid-cols-3')}>{children}</div>
+    : <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2 md:[&>[data-date-range]]:col-span-2', wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto]' : 'lg:grid-cols-3 xl:grid-cols-4')}>{children}</div>
   // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
-  const tightBar = tight ? <FilterBarTightContext.Provider value><div className="pb-3">{bar}</div></FilterBarTightContext.Provider> : bar
+  // A bar drawn inside a table card (the slot) always has the compact spacing, so the space above and below it is equal.
+  const tightBar = tight || slot ? <FilterBarTightContext.Provider value><div className={slot ? undefined : 'pb-3'}>{bar}</div></FilterBarTightContext.Provider> : bar
   return slot ? createPortal(tightBar, slot) : tightBar
 }
 
