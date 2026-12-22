@@ -132,5 +132,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
 
             Assert.Contains(result.Errors, error => error.ErrorMessage == ValidationMessages.PageSizeInvalid);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new VicariateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.NameHasMarkup, messages);
+        }
     }
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
@@ -28,6 +29,9 @@ export const STAFF_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png
 
 /** The texts of the form rules: Title Case sentences that name the field. */
 export const STAFF_MESSAGES = Object.freeze({
+  firstNameHasMarkup: 'First Name Cannot Contain HTML Tags.',
+  middleNameHasMarkup: 'Middle Name Cannot Contain HTML Tags.',
+  lastNameHasMarkup: 'Last Name Cannot Contain HTML Tags.',
   codeRequired: 'Staff Id Is Required.',
   codeTooLong: 'Staff Id Is Too Long.',
   firstNameRequired: 'First Name Is Required.',
@@ -86,9 +90,9 @@ export const staffSchema = (isNew: boolean, codeRequired: boolean) =>
     .object({
       code: z.string().trim().max(STAFF_FIELD_LIMITS.code, STAFF_MESSAGES.codeTooLong),
       prefixId: z.string(),
-      firstName: z.string().trim().min(1, STAFF_MESSAGES.firstNameRequired).max(STAFF_FIELD_LIMITS.name, STAFF_MESSAGES.firstNameTooLong),
-      middleName: optionalText(STAFF_FIELD_LIMITS.middleName, STAFF_MESSAGES.middleNameTooLong),
-      lastName: z.string().trim().min(1, STAFF_MESSAGES.lastNameRequired).max(STAFF_FIELD_LIMITS.name, STAFF_MESSAGES.lastNameTooLong),
+      firstName: z.string().trim().min(1, STAFF_MESSAGES.firstNameRequired).max(STAFF_FIELD_LIMITS.name, STAFF_MESSAGES.firstNameTooLong).refine((value) => !hasMarkup(value), STAFF_MESSAGES.firstNameHasMarkup),
+      middleName: optionalText(STAFF_FIELD_LIMITS.middleName, STAFF_MESSAGES.middleNameTooLong).refine((value) => !hasMarkup(value), STAFF_MESSAGES.middleNameHasMarkup),
+      lastName: z.string().trim().min(1, STAFF_MESSAGES.lastNameRequired).max(STAFF_FIELD_LIMITS.name, STAFF_MESSAGES.lastNameTooLong).refine((value) => !hasMarkup(value), STAFF_MESSAGES.lastNameHasMarkup),
       gender: z.string().min(1, STAFF_MESSAGES.genderRequired),
       birthDate: z.string().refine((value) => value === '' || !isFutureIsoDate(value), STAFF_MESSAGES.birthDateFuture),
       bloodGroupId: z.string().min(1, STAFF_MESSAGES.bloodGroupRequired),

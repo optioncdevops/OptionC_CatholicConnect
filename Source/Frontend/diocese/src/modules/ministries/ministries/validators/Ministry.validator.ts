@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
 /*
@@ -23,6 +24,8 @@ export const MINISTRY_MEMBER_STATUS = Object.freeze({ active: '1', inactive: '2'
 
 /** The texts of the form rules: Title Case sentences that name the field, the same as the server's where it has one. */
 export const MINISTRY_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Name Cannot Contain HTML Tags.',
+  titleHasMarkup: 'Title Cannot Contain HTML Tags.',
   establishedRequired: 'Establishment Date Is Required.',
   establishedInFuture: 'Establishment Date Cannot Be In The Future.',
   statusRequired: 'Status Is Required.',
@@ -74,7 +77,7 @@ export const ministrySchema = (label: string) => {
   const names = ministryNameMessages(label)
   return z
     .object({
-      name: z.string().trim().min(1, names.required).max(MINISTRY_FIELD_LIMITS.name, names.tooLong),
+      name: z.string().trim().min(1, names.required).max(MINISTRY_FIELD_LIMITS.name, names.tooLong).refine((value) => !hasMarkup(value), MINISTRY_MESSAGES.nameHasMarkup),
       establishedOn: z.string().min(1, MINISTRY_MESSAGES.establishedRequired).refine((value) => !isFutureIsoDate(value), MINISTRY_MESSAGES.establishedInFuture),
       isActive: z.string().refine((value) => value === '1' || value === '0', MINISTRY_MESSAGES.statusRequired),
       vision: optionalText(MINISTRY_FIELD_LIMITS.text, MINISTRY_MESSAGES.visionTooLong),
@@ -122,6 +125,6 @@ export const memberRowSchema = (establishedOn: string) =>
 
 /** The schema of the association process dialog: the title (150) and the description (4,000) are required. */
 export const processSchema = z.object({
-  title: z.string().trim().min(1, MINISTRY_MESSAGES.processTitleRequired).max(MINISTRY_FIELD_LIMITS.processTitle, MINISTRY_MESSAGES.processTitleTooLong),
+  title: z.string().trim().min(1, MINISTRY_MESSAGES.processTitleRequired).max(MINISTRY_FIELD_LIMITS.processTitle, MINISTRY_MESSAGES.processTitleTooLong).refine((value) => !hasMarkup(value), MINISTRY_MESSAGES.titleHasMarkup),
   description: z.string().trim().min(1, MINISTRY_MESSAGES.processDescriptionRequired).max(MINISTRY_FIELD_LIMITS.processDescription, MINISTRY_MESSAGES.processDescriptionTooLong),
 })

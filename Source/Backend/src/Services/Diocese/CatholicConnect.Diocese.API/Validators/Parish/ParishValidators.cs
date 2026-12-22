@@ -14,7 +14,7 @@ namespace CatholicConnect.Diocese.API.Validators.Parish
         public ParishPlaceBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.NameRequired).MaximumLength(ParishLimits.NameMaxLength).WithMessage(DioceseMessages.NameTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.NameRequired).MaximumLength(ParishLimits.NameMaxLength).WithMessage(DioceseMessages.NameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.NameHasMarkup);
             RuleFor(input => input.Patron).NotEmpty().WithMessage(DioceseMessages.PatronRequired).MaximumLength(ParishLimits.NameMaxLength).WithMessage(DioceseMessages.PatronTooLong);
             RuleFor(input => input.StartedOn).NotNull().WithMessage(DioceseMessages.StartDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.StartDateInFuture);
             RuleFor(input => input.EstablishedOn).NotNull().WithMessage(DioceseMessages.EstablishmentDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.EstablishmentDateInFuture);

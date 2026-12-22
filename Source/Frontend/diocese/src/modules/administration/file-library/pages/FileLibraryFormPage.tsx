@@ -77,7 +77,7 @@ export default function FileLibraryFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={FILE_LIBRARY_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit File' : 'Add File'} />
       <Form id="formLibraryFile" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={FILE_LIBRARY_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">

@@ -43,7 +43,7 @@ export function RecordHero({ id, date, badges, title, subtitle, facts, children 
         <div className="flex min-w-0 flex-col gap-1">
           {badges && <div className="flex flex-wrap items-center gap-2">{badges}</div>}
           <h2 className="font-sans text-xl font-bold break-words text-fg">{title}</h2>
-          {subtitle && <p className="text-sm text-fg-muted">{subtitle}</p>}
+          {subtitle && <p className="text-sm break-words text-fg-muted">{subtitle}</p>}
         </div>
       </div>
       {facts && <div className="grid grid-cols-1 gap-4 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">{facts}</div>}

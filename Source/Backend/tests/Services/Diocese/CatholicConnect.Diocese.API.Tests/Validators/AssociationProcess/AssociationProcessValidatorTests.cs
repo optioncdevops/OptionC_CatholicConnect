@@ -98,5 +98,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.AssociationProcess
         {
             Assert.True(new AssociationProcessSwitchDTOValidator().Validate(new AssociationProcessSwitchDTO { AssociationId = 4, Id = 2 }).IsValid);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Title_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.Title = value;
+
+            string[] messages = [.. new AssociationProcessDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.TitleHasMarkup, messages);
+        }
     }
 }

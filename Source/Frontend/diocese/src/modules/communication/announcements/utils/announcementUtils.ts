@@ -1,5 +1,5 @@
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { isoDatePart, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
+import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 import { plainTextToRichText, richTextToPlain } from '@app/utilities/richText'
 import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Announcement, AnnouncementAudience, AnnouncementDateRange, AnnouncementFormValues, AnnouncementInput, AnnouncementQuery } from '../types/Announcement.types'
@@ -13,11 +13,11 @@ export const ANNOUNCEMENT_PATHS = Object.freeze({ list: '/announcements', add: '
 /** The title as shown on the list, the view and the delete dialog: any tags removed and the common entities decoded, as the legacy page shows it (the stored title is unchanged). */
 export const displayAnnouncementTitle = (title: string | null | undefined): string => richTextToPlain(title)
 
-/** The date range the list opens with: from one month before today to one month after it. */
-export const defaultAnnouncementRange = (): AnnouncementDateRange => {
-  const today = todayIsoDate()
-  return { from: shiftIsoDate(today, -1), to: shiftIsoDate(today, 1) }
-}
+/** The range the list asks for when the filter is All: the widest dates a form takes (1900 to 2100), so every announcement is listed (the API reads no range as "current only"). */
+export const ANNOUNCEMENT_ALL_RANGE: AnnouncementDateRange = Object.freeze({ from: '1900-01-01', to: '2100-12-31' })
+
+/** The range the list query sends for a filter's dates: All (no dates) becomes the widest range. */
+export const toAnnouncementRange = (range: AnnouncementDateRange): AnnouncementDateRange => (range.from === '' && range.to === '' ? ANNOUNCEMENT_ALL_RANGE : range)
 
 /** The table state the list opens with: the first page, latest start date first. */
 export const INITIAL_ANNOUNCEMENT_TABLE_STATE: TableState = { ...INITIAL_TABLE_STATE, sorting: [{ id: 'dateFrom', desc: true }] }
@@ -38,6 +38,15 @@ export const toAnnouncementQuery = (state: TableState, range: AnnouncementDateRa
   fromDate: range?.from,
   toDate: range?.to,
 })
+
+/** The Post To value of the special audience "All" (every user of the diocese): posting to it asks first. */
+export const ANNOUNCEMENT_AUDIENCE_ALL = '-1'
+
+/** True when the chosen audiences include "All". */
+export const postsToEveryone = (audienceIds: string[]): boolean => audienceIds.includes(ANNOUNCEMENT_AUDIENCE_ALL)
+
+/** The names of the chosen audiences for the preview ("All, Parish"), in the order of the options. */
+export const audienceNames = (audiences: AnnouncementAudience[], audienceIds: string[]): string => audiences.filter((audience) => audienceIds.includes(String(audience.id))).map((audience) => audience.name).join(', ')
 
 /** The options of the Post To select: the value is the audience id as text (a role is positive, a special audience negative). */
 export const toAudienceOptions = (audiences: AnnouncementAudience[]) => audiences.map((audience) => ({ value: String(audience.id), label: audience.name }))

@@ -157,5 +157,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Program
             Assert.False(new ProgramQueryDTOValidator().Validate(new ProgramQueryDTO { PageNumber = 0, PageSize = 10 }).IsValid);
             Assert.False(new ProgramQueryDTOValidator().Validate(new ProgramQueryDTO { PageNumber = 1, PageSize = Constant.Paging.MaxPageSize + 1 }).IsValid);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new ProgramDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.ProgramNameHasMarkup, messages);
+        }
     }
 }

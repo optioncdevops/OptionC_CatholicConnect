@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 
 /*
  * Form rules of the cluster screens: a preview of the API validators (`ClusterDTOValidator`, `ClusterUpdateDTOValidator`, authoritative). Whether the Id is
@@ -17,6 +18,7 @@ export const CLUSTER_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: sentence-case sentences that name the field. */
 export const CLUSTER_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Name Cannot Contain HTML Tags.',
   codeRequired: 'Cluster id is required.',
   codeTooLong: 'Cluster id is too long.',
   nameRequired: 'Cluster name is required.',
@@ -34,7 +36,7 @@ export const clusterSchema = (codeRequired: boolean) => z
     code: codeRequired
       ? z.string().trim().min(1, CLUSTER_MESSAGES.codeRequired).max(CLUSTER_FIELD_LIMITS.code, CLUSTER_MESSAGES.codeTooLong)
       : z.string().trim().max(CLUSTER_FIELD_LIMITS.code, CLUSTER_MESSAGES.codeTooLong),
-    name: z.string().trim().min(1, CLUSTER_MESSAGES.nameRequired).max(CLUSTER_FIELD_LIMITS.name, CLUSTER_MESSAGES.nameTooLong),
+    name: z.string().trim().min(1, CLUSTER_MESSAGES.nameRequired).max(CLUSTER_FIELD_LIMITS.name, CLUSTER_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), CLUSTER_MESSAGES.nameHasMarkup),
     parishIds: z.array(z.string()).min(CLUSTER_FIELD_LIMITS.minParishes, CLUSTER_MESSAGES.parishesTooFew).max(CLUSTER_FIELD_LIMITS.maxParishes, CLUSTER_MESSAGES.parishesTooMany),
     mainParishId: z.string().min(1, CLUSTER_MESSAGES.mainParishRequired),
     pastorId: z.string().min(1, CLUSTER_MESSAGES.pastorRequired),

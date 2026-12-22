@@ -345,5 +345,44 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Staff
 
             Assert.Contains(errors, error => error.ErrorMessage == DioceseMessages.StaffIdRequired);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void FirstName_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.FirstName = value;
+
+            string[] messages = [.. new StaffDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.FirstNameHasMarkup, messages);
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void MiddleName_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.MiddleName = value;
+
+            string[] messages = [.. new StaffDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.MiddleNameHasMarkup, messages);
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void LastName_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.LastName = value;
+
+            string[] messages = [.. new StaffDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.LastNameHasMarkup, messages);
+        }
     }
 }

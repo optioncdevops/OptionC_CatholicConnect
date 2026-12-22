@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
 /*
@@ -24,6 +25,7 @@ export const DIOCESE_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: sentence-case sentences that name the field. */
 export const DIOCESE_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Diocese Name Cannot Contain HTML Tags.',
   nameRequired: 'Diocese name is required.',
   nameTooLong: 'Diocese name is too long.',
   mottoTooLong: 'Motto is too long.',
@@ -109,7 +111,7 @@ const optionalText = (max: number, tooLong: string) => z.string().trim().max(max
 export const dioceseSchema = z
   .object({
     code: z.string(),
-    name: z.string().trim().min(1, DIOCESE_MESSAGES.nameRequired).max(DIOCESE_FIELD_LIMITS.name, DIOCESE_MESSAGES.nameTooLong),
+    name: z.string().trim().min(1, DIOCESE_MESSAGES.nameRequired).max(DIOCESE_FIELD_LIMITS.name, DIOCESE_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), DIOCESE_MESSAGES.nameHasMarkup),
     motto: optionalText(DIOCESE_FIELD_LIMITS.motto, DIOCESE_MESSAGES.mottoTooLong),
     bishopId: z.string().min(1, DIOCESE_MESSAGES.bishopRequired),
     bishopSecretaryId: z.string().min(1, DIOCESE_MESSAGES.bishopSecretaryRequired),

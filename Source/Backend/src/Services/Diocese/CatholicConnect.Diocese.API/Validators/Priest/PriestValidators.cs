@@ -100,9 +100,9 @@ namespace CatholicConnect.Diocese.API.Validators.Priest
         public PriestBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.FirstName).NotEmpty().WithMessage(DioceseMessages.PriestFirstNameRequired).MaximumLength(PriestLimits.NameMaxLength).WithMessage(DioceseMessages.PriestFirstNameTooLong);
-            RuleFor(input => input.LastName).NotEmpty().WithMessage(DioceseMessages.PriestLastNameRequired).MaximumLength(PriestLimits.NameMaxLength).WithMessage(DioceseMessages.PriestLastNameTooLong);
-            RuleFor(input => input.MiddleName).MaximumLength(PriestLimits.MiddleNameMaxLength).WithMessage(DioceseMessages.PriestMiddleNameTooLong);
+            RuleFor(input => input.FirstName).NotEmpty().WithMessage(DioceseMessages.PriestFirstNameRequired).MaximumLength(PriestLimits.NameMaxLength).WithMessage(DioceseMessages.PriestFirstNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.FirstNameHasMarkup);
+            RuleFor(input => input.LastName).NotEmpty().WithMessage(DioceseMessages.PriestLastNameRequired).MaximumLength(PriestLimits.NameMaxLength).WithMessage(DioceseMessages.PriestLastNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.LastNameHasMarkup);
+            RuleFor(input => input.MiddleName).MaximumLength(PriestLimits.MiddleNameMaxLength).WithMessage(DioceseMessages.PriestMiddleNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.MiddleNameHasMarkup);
             RuleFor(input => input.BirthDate).NotNull().WithMessage(DioceseMessages.PriestBirthDateRequired).Must(date => date!.Value.Date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.PriestBirthDateInFuture);
             RuleFor(input => input.BloodGroupId).Must(id => id is > 0).WithMessage(DioceseMessages.PriestBloodGroupRequired);
             RuleFor(input => input.DesignationId).Must(id => id is > 0).WithMessage(DioceseMessages.PriestDesignationRequired);

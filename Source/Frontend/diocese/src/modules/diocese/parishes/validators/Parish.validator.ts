@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import { landlineText } from '../../diocese/utils/landlineStorage'
@@ -33,6 +34,7 @@ export const PARISH_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: sentence-case sentences that name the field. The landline texts are the diocese profile's (the same rule). */
 export const PARISH_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Name Cannot Contain HTML Tags.',
   codeRequired: 'Parish id is required.',
   codeTooLong: 'Parish id is too long.',
   nameRequired: 'Parish name is required.',
@@ -93,7 +95,7 @@ export const parishSchema = (isNew: boolean, codeRequired = false) =>
       code: codeRequired
         ? z.string().trim().min(1, PARISH_MESSAGES.codeRequired).max(PARISH_FIELD_LIMITS.code, PARISH_MESSAGES.codeTooLong)
         : z.string().trim().max(PARISH_FIELD_LIMITS.code, PARISH_MESSAGES.codeTooLong),
-      name: z.string().trim().min(1, PARISH_MESSAGES.nameRequired).max(PARISH_FIELD_LIMITS.name, PARISH_MESSAGES.nameTooLong),
+      name: z.string().trim().min(1, PARISH_MESSAGES.nameRequired).max(PARISH_FIELD_LIMITS.name, PARISH_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), PARISH_MESSAGES.nameHasMarkup),
       patron: z.string().trim().min(1, PARISH_MESSAGES.patronRequired).max(PARISH_FIELD_LIMITS.patron, PARISH_MESSAGES.patronTooLong),
       startedOn: z.string().min(1, PARISH_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), PARISH_MESSAGES.startedOnFuture),
       establishedOn: z.string().min(1, PARISH_MESSAGES.establishedOnRequired).refine((value) => !isFutureIsoDate(value), PARISH_MESSAGES.establishedOnFuture),

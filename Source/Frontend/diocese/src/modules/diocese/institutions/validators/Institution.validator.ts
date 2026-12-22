@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
@@ -20,6 +21,7 @@ const OWNED_BY_VALUES: readonly string[] = [OWNER_DIOCESE, OWNER_INDEPENDENT]
 
 /** The texts of the form rules: Title Case sentences that name the field, the same as the server's. */
 export const INSTITUTION_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Name Cannot Contain HTML Tags.',
   nameRequired: 'Name Is Required.',
   nameTooLong: 'Name Must Be 200 Characters Or Fewer.',
   codeTooLong: 'Code Must Be 20 Characters Or Fewer.',
@@ -52,7 +54,7 @@ const inOrder = (earlier: string, later: string) => earlier === '' || later === 
 export const institutionSchema = (isNew: boolean) => z
   .object({
     sponsorKind: z.string().refine((value) => OWNED_BY_VALUES.includes(value), INSTITUTION_MESSAGES.ownerInvalid),
-    name: z.string().trim().min(1, INSTITUTION_MESSAGES.nameRequired).max(INSTITUTION_FIELD_LIMITS.name, INSTITUTION_MESSAGES.nameTooLong),
+    name: z.string().trim().min(1, INSTITUTION_MESSAGES.nameRequired).max(INSTITUTION_FIELD_LIMITS.name, INSTITUTION_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), INSTITUTION_MESSAGES.nameHasMarkup),
     code: z.string().trim().max(INSTITUTION_FIELD_LIMITS.code, INSTITUTION_MESSAGES.codeTooLong),
     institutionTypeId: z.string().min(1, INSTITUTION_MESSAGES.typeRequired),
     locatedInParishId: z.string(),

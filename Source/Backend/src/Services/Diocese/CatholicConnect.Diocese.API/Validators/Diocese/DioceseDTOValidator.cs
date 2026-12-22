@@ -14,7 +14,7 @@ namespace CatholicConnect.Diocese.API.Validators.Diocese
         public DioceseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.DioceseNameRequired).MaximumLength(DioceseLimits.NameMaxLength).WithMessage(DioceseMessages.DioceseNameTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.DioceseNameRequired).MaximumLength(DioceseLimits.NameMaxLength).WithMessage(DioceseMessages.DioceseNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.DioceseNameHasMarkup);
             RuleFor(input => input.Motto).MaximumLength(DioceseLimits.MottoMaxLength).WithMessage(DioceseMessages.MottoTooLong);
             RuleFor(input => input.BishopId).NotNull().WithMessage(DioceseMessages.BishopRequired).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid);
             RuleFor(input => input.BishopSecretaryId).NotNull().WithMessage(DioceseMessages.BishopSecretaryRequired).GreaterThan(0).WithMessage(DioceseMessages.PersonInvalid);

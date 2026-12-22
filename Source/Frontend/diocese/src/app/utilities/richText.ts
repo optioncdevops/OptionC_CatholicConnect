@@ -28,6 +28,9 @@ export const normalizeRichText = (html: string | null | undefined): string => (r
  */
 export const isRichText = (text: string | null | undefined): boolean => /<\/?[a-z][a-z0-9]*(\s[^>]*)?>|&(?:[a-z][a-z0-9]*|#\d+|#x[0-9a-f]+);/i.test(text ?? '')
 
+/** True when a plain-text value (a title, a name) carries an HTML tag or comment (`<b>`, `</p>`, `<img src=x>`, `<!--`); a lone `<` or `>` as in `a < b` is not markup. The preview of the server's `ConversionHelper.HasMarkup`. */
+export const hasMarkup = (text: string | null | undefined): boolean => /<\s*\/?\s*[a-z][^<>]*>|<!--/i.test(text ?? '')
+
 /**
  * The number of characters of text in rich-text HTML, counted like the editor's counter: the tags are not counted and a character reference counts as one
  * character. Used by the length rule of a rich-text field; `null`, `undefined` and blank input give 0.

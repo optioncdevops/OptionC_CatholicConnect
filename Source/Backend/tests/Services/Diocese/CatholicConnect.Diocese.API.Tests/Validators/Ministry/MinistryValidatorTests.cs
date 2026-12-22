@@ -280,5 +280,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Ministry
 
             Assert.False(new MinistryPersonQueryDTOValidator().Validate(query).IsValid);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new MinistryDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.NameHasMarkup, messages);
+        }
     }
 }

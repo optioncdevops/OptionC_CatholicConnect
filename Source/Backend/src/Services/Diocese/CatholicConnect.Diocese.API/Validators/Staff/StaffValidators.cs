@@ -12,10 +12,10 @@ namespace CatholicConnect.Diocese.API.Validators.Staff
         public StaffBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.FirstName).NotEmpty().WithMessage(DioceseMessages.StaffFirstNameRequired).MaximumLength(StaffLimits.NameMaxLength).WithMessage(DioceseMessages.StaffFirstNameTooLong);
-            RuleFor(input => input.LastName).NotEmpty().WithMessage(DioceseMessages.StaffLastNameRequired).MaximumLength(StaffLimits.NameMaxLength).WithMessage(DioceseMessages.StaffLastNameTooLong);
+            RuleFor(input => input.FirstName).NotEmpty().WithMessage(DioceseMessages.StaffFirstNameRequired).MaximumLength(StaffLimits.NameMaxLength).WithMessage(DioceseMessages.StaffFirstNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.FirstNameHasMarkup);
+            RuleFor(input => input.LastName).NotEmpty().WithMessage(DioceseMessages.StaffLastNameRequired).MaximumLength(StaffLimits.NameMaxLength).WithMessage(DioceseMessages.StaffLastNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.LastNameHasMarkup);
             RuleFor(input => input.Gender).NotNull().WithMessage(DioceseMessages.StaffGenderRequired).IsInEnum().WithMessage(DioceseMessages.StaffGenderRequired);
-            RuleFor(input => input.MiddleName).MaximumLength(StaffLimits.MiddleNameMaxLength).WithMessage(DioceseMessages.StaffMiddleNameTooLong);
+            RuleFor(input => input.MiddleName).MaximumLength(StaffLimits.MiddleNameMaxLength).WithMessage(DioceseMessages.StaffMiddleNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.MiddleNameHasMarkup);
             RuleFor(input => input.BirthDate).Must(date => date is null || date.Value.Date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.StaffBirthDateInFuture);
             RuleFor(input => input.BloodGroupId).Must(id => id is > 0).WithMessage(DioceseMessages.StaffBloodGroupRequired);
             RuleFor(input => input.ParishId).Must(id => id is > 0).WithMessage(DioceseMessages.StaffParishInvalid).When(input => input.ParishId.HasValue);

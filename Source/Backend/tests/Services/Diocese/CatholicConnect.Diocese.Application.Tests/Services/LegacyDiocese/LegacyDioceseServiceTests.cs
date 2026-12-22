@@ -364,5 +364,12 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.LegacyDiocese
         {
             throw new NotSupportedException();
         }
+
+        /// <summary>Not used.</summary>
+        /// <returns>Never returns.</returns>
+        public Task<ResultArgs> SignOutAsync()
+        {
+            throw new NotSupportedException();
+        }
     }
 }

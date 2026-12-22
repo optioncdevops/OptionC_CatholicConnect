@@ -107,7 +107,7 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={CUSTOM_REPORT_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Custom Report' : 'Add Custom Report'} />
       <Form id="formCustomReport" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={CUSTOM_REPORT_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionCustomReportDetails" title="Report Details">

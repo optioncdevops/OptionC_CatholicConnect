@@ -90,7 +90,7 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={kind.title} />
+      <PageHeader id="txtPageTitle" title={`${isEdit ? 'Edit' : 'Add'} ${kind.label}`} />
       <Form id={`form${kind.label}`} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={kind.title} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id={`section${kind.label}Information`} title="Basic Information">

@@ -14,7 +14,7 @@ namespace CatholicConnect.Diocese.API.Validators.Activity
         public ActivityBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.ActivityTitleRequired).MaximumLength(ActivityLimits.TitleMaxLength).WithMessage(DioceseMessages.ActivityTitleTooLong);
+            RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.ActivityTitleRequired).MaximumLength(ActivityLimits.TitleMaxLength).WithMessage(DioceseMessages.ActivityTitleTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.TitleHasMarkup);
             RuleFor(input => input.StartsAt).Must(start => start != default).WithMessage(DioceseMessages.ActivityStartRequired);
             RuleFor(input => input.Status).InclusiveBetween(ActivityLimits.StatusMin, ActivityLimits.StatusMax).WithMessage(DioceseMessages.ActivityStatusInvalid);
             RuleFor(input => input.Objective).MaximumLength(ActivityLimits.TextMaxLength).WithMessage(DioceseMessages.ActivityObjectiveTooLong);

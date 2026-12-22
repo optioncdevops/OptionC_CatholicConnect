@@ -31,7 +31,7 @@ namespace CatholicConnect.Diocese.API.Validators.Meeting
         public MeetingBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.MeetingNameRequired).MaximumLength(MeetingLimits.NameMaxLength).WithMessage(DioceseMessages.MeetingNameTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.MeetingNameRequired).MaximumLength(MeetingLimits.NameMaxLength).WithMessage(DioceseMessages.MeetingNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.MeetingNameHasMarkup);
             RuleFor(input => input.Venue).MaximumLength(MeetingLimits.VenueMaxLength).WithMessage(DioceseMessages.MeetingVenueTooLong);
             RuleFor(input => input.Attendees).InclusiveBetween(0, MeetingLimits.AttendeesMax).WithMessage(DioceseMessages.MeetingAttendeesInvalid);
             RuleFor(input => input.StartsAt).Must(start => start != default).WithMessage(DioceseMessages.MeetingStartRequired).Must(start => start <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours)).WithMessage(DioceseMessages.MeetingStartInFuture);

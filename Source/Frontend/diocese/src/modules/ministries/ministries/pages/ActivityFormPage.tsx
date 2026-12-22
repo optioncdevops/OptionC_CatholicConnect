@@ -78,7 +78,7 @@ function ActivityForm({ target }: { target: ActivityLocationState }) {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={ACTIVITY_TITLE} />
+      <PageHeader id="txtPageTitle" title={target.id !== undefined ? 'Edit Activity' : 'Add Activity'} />
       <Form id="formActivity" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={ACTIVITY_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionActivityInformation" title="Basic Information">

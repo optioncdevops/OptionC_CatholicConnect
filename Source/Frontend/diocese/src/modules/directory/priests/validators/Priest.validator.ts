@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -40,6 +41,9 @@ export const PRIEST_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['pn
 
 /** The texts of the form rules: Title Case sentences that name the field. */
 export const PRIEST_MESSAGES = Object.freeze({
+  firstNameHasMarkup: 'First Name Cannot Contain HTML Tags.',
+  middleNameHasMarkup: 'Middle Name Cannot Contain HTML Tags.',
+  lastNameHasMarkup: 'Last Name Cannot Contain HTML Tags.',
   roleRequired: 'Role is required.',
   firstNameRequired: 'First name is required.',
   firstNameTooLong: 'First name is too long.',
@@ -167,9 +171,9 @@ export const priestSchema = (isNew: boolean) =>
       parishId: z.string(),
       isParishPriest: z.boolean(),
       prefixId: z.string(),
-      firstName: z.string().trim().min(1, PRIEST_MESSAGES.firstNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.firstNameTooLong),
-      middleName: optionalText(PRIEST_FIELD_LIMITS.middleName, PRIEST_MESSAGES.middleNameTooLong),
-      lastName: z.string().trim().min(1, PRIEST_MESSAGES.lastNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.lastNameTooLong),
+      firstName: z.string().trim().min(1, PRIEST_MESSAGES.firstNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.firstNameTooLong).refine((value) => !hasMarkup(value), PRIEST_MESSAGES.firstNameHasMarkup),
+      middleName: optionalText(PRIEST_FIELD_LIMITS.middleName, PRIEST_MESSAGES.middleNameTooLong).refine((value) => !hasMarkup(value), PRIEST_MESSAGES.middleNameHasMarkup),
+      lastName: z.string().trim().min(1, PRIEST_MESSAGES.lastNameRequired).max(PRIEST_FIELD_LIMITS.name, PRIEST_MESSAGES.lastNameTooLong).refine((value) => !hasMarkup(value), PRIEST_MESSAGES.lastNameHasMarkup),
       birthDate: z.string().min(1, PRIEST_MESSAGES.birthDateRequired).refine((value) => !isFutureIsoDate(value), PRIEST_MESSAGES.birthDateFuture),
       bloodGroupId: z.string().min(1, PRIEST_MESSAGES.bloodGroupRequired),
       designationId: z.string().min(1, PRIEST_MESSAGES.designationRequired),

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 
 /*
  * Form rules of the activity screens (the Activities tab of a council, commission, association or community, and of a program): a preview of the API validators
@@ -29,6 +30,7 @@ export const ACTIVITY_STATUS_OPTIONS = Object.freeze([
 
 /** The texts of the form rules: Title Case sentences that name the field, the same as the server's where it has one. */
 export const ACTIVITY_MESSAGES = Object.freeze({
+  titleHasMarkup: 'Title Cannot Contain HTML Tags.',
   titleRequired: 'Title Is Required.',
   titleTooLong: 'Title Is Too Long.',
   startRequired: 'Date And Start Time Are Required.',
@@ -60,7 +62,7 @@ const participants = () =>
 export const activitySchema = (establishedOn: string) =>
   z
     .object({
-      title: z.string().trim().min(1, ACTIVITY_MESSAGES.titleRequired).max(ACTIVITY_FIELD_LIMITS.title, ACTIVITY_MESSAGES.titleTooLong),
+      title: z.string().trim().min(1, ACTIVITY_MESSAGES.titleRequired).max(ACTIVITY_FIELD_LIMITS.title, ACTIVITY_MESSAGES.titleTooLong).refine((value) => !hasMarkup(value), ACTIVITY_MESSAGES.titleHasMarkup),
       startDate: z.string().min(1, ACTIVITY_MESSAGES.startRequired),
       startTime: z.string().min(1, ACTIVITY_MESSAGES.startRequired),
       status: z.string().refine((value) => ACTIVITY_STATUS_OPTIONS.some((option) => option.value === value), ACTIVITY_MESSAGES.statusRequired),

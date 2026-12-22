@@ -287,5 +287,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Meeting
         {
             Assert.Equal([DioceseMessages.MeetingIdRequired], FileMessages(Pdf(1024, "minutes.pdf"), meetingId: 0));
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new MeetingDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.MeetingNameHasMarkup, messages);
+        }
     }
 }

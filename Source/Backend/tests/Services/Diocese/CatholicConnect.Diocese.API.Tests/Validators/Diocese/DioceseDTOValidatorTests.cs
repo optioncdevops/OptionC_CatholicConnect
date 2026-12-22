@@ -234,5 +234,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             Assert.True(_validator.Validate(WithLandline(null, "+1 555 555 0102")).IsValid);
             Assert.Contains(_validator.Validate(WithLandline(null, "12345")).Errors, error => error.ErrorMessage == DioceseMessages.PhoneInvalid);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new DioceseDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.DioceseNameHasMarkup, messages);
+        }
     }
 }

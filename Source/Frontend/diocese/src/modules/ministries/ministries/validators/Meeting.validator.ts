@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
 /*
@@ -24,6 +25,7 @@ export const MEETING_FILE_LIMITS = Object.freeze({ maxSizeMb: 3, maxBytes: 30000
 
 /** The texts of the form rules: Title Case sentences that name the field, the same as the server's where it has one. */
 export const MEETING_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Meeting Name Cannot Contain HTML Tags.',
   nameRequired: 'Meeting Name Is Required.',
   nameTooLong: 'Meeting Name Is Too Long.',
   venueTooLong: 'Venue Is Too Long.',
@@ -57,7 +59,7 @@ const itemRowShape = z.object({ key: z.string(), item: z.string(), responsibleUs
 export const meetingSchema = (establishedOn: string) =>
   z
     .object({
-      name: z.string().trim().min(1, MEETING_MESSAGES.nameRequired).max(MEETING_FIELD_LIMITS.name, MEETING_MESSAGES.nameTooLong),
+      name: z.string().trim().min(1, MEETING_MESSAGES.nameRequired).max(MEETING_FIELD_LIMITS.name, MEETING_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), MEETING_MESSAGES.nameHasMarkup),
       venue: optionalText(MEETING_FIELD_LIMITS.venue, MEETING_MESSAGES.venueTooLong),
       attendees: z.number().optional().superRefine((value, ctx) => {
         if (value === undefined) ctx.addIssue({ code: 'custom', message: MEETING_MESSAGES.attendeesRequired })

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import { LANDLINE_CODE_PATTERN, landlineError } from '../../diocese/validators/Diocese.validator'
@@ -17,6 +18,7 @@ export const VICARIATE_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, mobil
 
 /** The texts of the form rules: sentence-case sentences that name the field. The landline texts are the diocese profile's (the same rule). */
 export const VICARIATE_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Name Cannot Contain HTML Tags.',
   codeRequired: 'Deanery id is required.',
   vicarRequired: 'Vicar forane is required.',
   codeTooLong: 'Deanery id is too long.',
@@ -44,7 +46,7 @@ export const vicariateSchema = (codeRequired: boolean) => z.object({
   code: codeRequired
     ? z.string().trim().min(1, VICARIATE_MESSAGES.codeRequired).max(VICARIATE_FIELD_LIMITS.code, VICARIATE_MESSAGES.codeTooLong)
     : z.string().trim().max(VICARIATE_FIELD_LIMITS.code, VICARIATE_MESSAGES.codeTooLong),
-  name: z.string().trim().min(1, VICARIATE_MESSAGES.nameRequired).max(VICARIATE_FIELD_LIMITS.name, VICARIATE_MESSAGES.nameTooLong),
+  name: z.string().trim().min(1, VICARIATE_MESSAGES.nameRequired).max(VICARIATE_FIELD_LIMITS.name, VICARIATE_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), VICARIATE_MESSAGES.nameHasMarkup),
   vicarId: z.string().min(1, VICARIATE_MESSAGES.vicarRequired),
   startedOn: z.string().min(1, VICARIATE_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), VICARIATE_MESSAGES.startedOnFuture),
   establishedOn: z.string().min(1, VICARIATE_MESSAGES.establishedOnRequired).refine((value) => !isFutureIsoDate(value), VICARIATE_MESSAGES.establishedOnFuture),

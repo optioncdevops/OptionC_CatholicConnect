@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
 /*
@@ -18,6 +19,7 @@ export const PROGRAM_STATUS_OPTIONS = Object.freeze([
 
 /** The texts of the form rules: Title Case sentences that name the field, the same as the server's where it has one. */
 export const PROGRAM_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Program Name Cannot Contain HTML Tags.',
   nameRequired: 'Program Name Is Required.',
   nameTooLong: 'Program Name Is Too Long.',
   establishedRequired: 'Establishment Date Is Required.',
@@ -32,7 +34,7 @@ const optionalText = (max: number, message: string) => z.string().trim().max(max
 
 /** The schema of the program form: the name (100), the establishment date (not in the future) and the status are required; vision, mission and description are up to 500 characters. */
 export const programSchema = z.object({
-  name: z.string().trim().min(1, PROGRAM_MESSAGES.nameRequired).max(PROGRAM_FIELD_LIMITS.name, PROGRAM_MESSAGES.nameTooLong),
+  name: z.string().trim().min(1, PROGRAM_MESSAGES.nameRequired).max(PROGRAM_FIELD_LIMITS.name, PROGRAM_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), PROGRAM_MESSAGES.nameHasMarkup),
   establishedOn: z.string().min(1, PROGRAM_MESSAGES.establishedRequired).refine((value) => !isFutureIsoDate(value), PROGRAM_MESSAGES.establishedInFuture),
   status: z.string().refine((value) => PROGRAM_STATUS_OPTIONS.some((option) => option.value === value), PROGRAM_MESSAGES.statusRequired),
   vision: optionalText(PROGRAM_FIELD_LIMITS.text, PROGRAM_MESSAGES.visionTooLong),
