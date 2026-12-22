@@ -712,3 +712,9 @@ Parish gift sharing (2026-12-14): script 882, optional Gift on PlaceOrder, Gift 
 - Parish sacrament register forms on the 4-column grid (2026-12-22); details in `Parish/frontend.md`. Donor's filter bar also gives a date range two columns.
 - Parish form pages all use the sticky Save/Cancel footer bar (2026-12-22); details in `Parish/frontend.md`.
 - Parish `FormPanel` footer wrapper made sticky (2026-12-22); details in `Parish/frontend.md`.
+- `CommonSwitch` field-aligned helper text wraps instead of truncating (2026-12-22, every app).
+- Parish ministry forms share the side-by-side text box layout (2026-12-22); details in `Parish/frontend.md`.
+- Parish activity and meeting lists put Add in the page header (2026-12-22); details in `Parish/frontend.md`.
+- `DateTimePicker` placeholder uses `text-fg-subtle` (the old class had no colour defined), 2026-12-22, every app that has it.
+- Parish (2026-12-22): one-section form panels are flat; Parish Store keeps the page name as title. Details in `Parish/frontend.md`.
+- Parish Store dashboard redesigned (2026-12-22); details in `Parish/frontend.md`.
