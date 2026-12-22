@@ -103,6 +103,20 @@ namespace CatholicConnect.Diocese.Application.Contracts.Authentication
         /// <returns>ResultArgs with the session and the access token.</returns>
         Task<ResultArgs> ConsumeLoginTransferAsync(ConsumeLoginTransferDTO input);
 
+        /// <summary>
+        /// Ends a cookie session of the Diocese app (the controller removes the sign-in cookies on the answer).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Sign Out of the Diocese app.
+        /// Request Flow: AuthenticationController.EndSession() -> AuthenticationService.SignOutAsync().
+        /// Validation Details: None (no input).
+        /// Business Logic: Nothing is stored; the token ends with its expiry.
+        /// Repository Interaction: None.
+        /// Response Details: Success with the signed-out message.
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SignOutAsync();
+
         #endregion POST Methods
     }
 }

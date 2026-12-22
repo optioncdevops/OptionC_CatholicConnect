@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { richTextLength } from '@app/utilities/richText'
+import { richTextLength, hasMarkup } from '@app/utilities/richText'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { CircularFile } from '../types/Circular.types'
 
@@ -41,6 +41,8 @@ export const CIRCULAR_ACKNOWLEDGMENT_STATUS_OPTIONS = Object.freeze([
 export const CIRCULAR_NUMBER_PATTERN = /^[A-Za-z0-9 ./-]*$/
 
 export const CIRCULAR_MESSAGES = Object.freeze({
+  expiresAtInPast: 'Expires At Cannot Be In The Past.',
+  titleHasMarkup: 'Title Cannot Contain HTML Tags.',
   titleRequired: 'Title Is Required.',
   titleTooLong: 'Title Must Be 200 Characters Or Fewer.',
   issueDateInvalid: 'Issue Date Is Required And Must Be A Valid Date.',
@@ -97,10 +99,10 @@ export const circularCategorySchema = z.object({
  * date) when acknowledgment is required, and the parishes are required when All Parishes is off (the Diocese controller's rule). "Upload The Circular File Before
  * Publishing." is previewed on Save by `circularPublishFileError` (the file is not a form value); "This Circular Number Is Already Used." is checked by the server only. The dates are `yyyy-MM-dd`, so they compare as text.
  */
-export const circularSchema = z
+export const circularSchema = (isNew: boolean) => z
   .object({
     circularNumber: z.string().trim().max(CIRCULAR_FIELD_LIMITS.circularNumber, CIRCULAR_MESSAGES.circularNumberTooLong).regex(CIRCULAR_NUMBER_PATTERN, CIRCULAR_MESSAGES.circularNumberInvalid),
-    title: z.string().trim().min(1, CIRCULAR_MESSAGES.titleRequired).max(CIRCULAR_FIELD_LIMITS.title, CIRCULAR_MESSAGES.titleTooLong),
+    title: z.string().trim().min(1, CIRCULAR_MESSAGES.titleRequired).max(CIRCULAR_FIELD_LIMITS.title, CIRCULAR_MESSAGES.titleTooLong).refine((value) => !hasMarkup(value), CIRCULAR_MESSAGES.titleHasMarkup),
     issueDate: z.string().min(1, CIRCULAR_MESSAGES.issueDateInvalid),
     issuedById: z.string().min(1, CIRCULAR_MESSAGES.issuedByRequired),
     categoryId: z.string().min(1, CIRCULAR_MESSAGES.categoryRequired),
@@ -121,6 +123,8 @@ export const circularSchema = z
     roleIds: z.array(z.string()),
   })
   .superRefine((v, ctx) => {
+    // On add only, a set Expires At must lie ahead (the server skips it when Expires At is not after Publish At, which the rule below reports).
+    if (isNew && v.expiresAt !== '' && !(v.publishAt !== '' && v.expiresAt <= v.publishAt) && new Date(v.expiresAt).getTime() <= Date.now()) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: CIRCULAR_MESSAGES.expiresAtInPast })
     if (v.issueDate !== '' && v.effectiveDate !== '' && v.effectiveDate < v.issueDate) ctx.addIssue({ code: 'custom', path: ['effectiveDate'], message: CIRCULAR_MESSAGES.effectiveDateBeforeIssueDate })
     if (v.isAcknowledgmentRequired) {
       if (v.acknowledgmentDueDate === '') ctx.addIssue({ code: 'custom', path: ['acknowledgmentDueDate'], message: CIRCULAR_MESSAGES.acknowledgmentDueDateRequired })

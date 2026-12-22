@@ -12,8 +12,8 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.ParishNotification
             {
                 Title = "Lenten Retreat",
                 Content = "Plain text.",
-                StartDate = new DateTime(2026, 12, 1),
-                EndDate = new DateTime(2026, 12, 31),
+                StartDate = DateTime.Today,
+                EndDate = DateTime.Today.AddDays(30),
                 ToAdministrators = true,
                 ToStaff = false,
                 Scope = ParishNotificationScope.EveryParish
@@ -117,8 +117,39 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.ParishNotification
         public void EndDate_SameDayAsStart_Passes()
         {
             var input = Valid();
-            input.StartDate = new DateTime(2026, 12, 1);
-            input.EndDate = new DateTime(2026, 12, 1, 18, 30, 0);
+            input.StartDate = DateTime.Today.AddDays(1);
+            input.EndDate = DateTime.Today.AddDays(1).AddHours(18.5);
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Theory]
+        [InlineData("Retreat <b>now</b>")]
+        [InlineData("Retreat<img src=x onerror=alert(1)>")]
+        public void Title_WithMarkup_FailsWithTitleHasMarkup(string title)
+        {
+            var input = Valid();
+            input.Title = title;
+
+            Assert.Equal([DioceseMessages.TitleHasMarkup], Messages(input));
+        }
+
+        [Fact]
+        public void Dates_AlreadyOver_FailWithAlreadyExpired()
+        {
+            var input = Valid();
+            input.StartDate = new DateTime(2020, 1, 1);
+            input.EndDate = new DateTime(2020, 1, 2);
+
+            Assert.Equal([DioceseMessages.ParishNotificationAlreadyExpired], Messages(input));
+        }
+
+        [Fact]
+        public void Dates_StartedInThePastButEndingToday_Pass()
+        {
+            var input = Valid();
+            input.StartDate = DateTime.Today.AddDays(-5);
+            input.EndDate = DateTime.Today;
 
             Assert.Empty(Messages(input));
         }
@@ -127,8 +158,8 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.ParishNotification
         public void EndDate_BeforeStart_FailsWithEndBeforeStart()
         {
             var input = Valid();
-            input.StartDate = new DateTime(2026, 12, 2);
-            input.EndDate = new DateTime(2026, 12, 1);
+            input.StartDate = DateTime.Today.AddDays(2);
+            input.EndDate = DateTime.Today.AddDays(1);
 
             Assert.Equal([DioceseMessages.ParishNotificationEndBeforeStart], Messages(input));
         }

@@ -28,7 +28,6 @@ import {
   type CalendarViewMode,
   DEFAULT_DATE_FORMAT,
   DATE_PICKER_CONSTRAINT_MESSAGE,
-  DATE_PICKER_INVALID_MESSAGE,
   DATE_PICKER_YEAR_MAX,
   DATE_PICKER_YEAR_MIN,
   baseFieldClasses,
@@ -164,7 +163,8 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
   );
 
   useEffect(() => {
-    if (isTypingRef.current) {return;}
+    // A refused entry (02/30/2020) empties the value but keeps the typed text on screen with its message, so the person can see and correct it.
+    if (isTypingRef.current || (localError && !internalValue)) {return;}
     setDraftText(
       formatStoredDateForDisplay(
         internalValue,
@@ -172,7 +172,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
         effectiveSeparator,
       ),
     );
-  }, [internalValue, effectiveOrder, effectiveSeparator]);
+  }, [internalValue, localError, effectiveOrder, effectiveSeparator]);
 
   const updatePlacement = () => {
     if (!triggerRef.current || typeof window === "undefined" || !document.body)
@@ -345,7 +345,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
     // A date that cannot be read (02/30/2026) or lies outside the years a form takes (09/09/9999) keeps the typed text and its message, and the field holds no
     // date: the form refuses to save while the field is marked (`data-entry-invalid`), instead of dropping the entry and saving without it.
     if (!parsed.ok || parsed.date.getFullYear() < DATE_PICKER_YEAR_MIN || parsed.date.getFullYear() > DATE_PICKER_YEAR_MAX) {
-      setLocalError(usesDmyMask ? DATE_PICKER_INVALID_MESSAGE : `Enter a valid date in ${effectiveDisplayFormat} format.`);
+      setLocalError(`${label} Is Invalid. Use ${effectiveDisplayFormat}.`);
       clearCommittedValue();
       return;
     }
@@ -357,7 +357,10 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
         isDateDisabled,
       })
     ) {
-      setLocalError(DATE_PICKER_CONSTRAINT_MESSAGE);
+      // Name the field and the limit it broke ("Date To Must Be On Or After 12/01/2026."), so the person knows what to change.
+      if (minDateValue && parsed.date < minDateValue) {setLocalError(`${label} Must Be On Or After ${formatStoredDateForDisplay(minDate, effectiveOrder, effectiveSeparator)}.`);}
+      else if (maxDateValue && parsed.date > maxDateValue) {setLocalError(`${label} Must Be On Or Before ${formatStoredDateForDisplay(maxDate, effectiveOrder, effectiveSeparator)}.`);}
+      else {setLocalError(DATE_PICKER_CONSTRAINT_MESSAGE);}
       clearCommittedValue();
       return;
     }
@@ -372,7 +375,8 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
   };
 
   const effectivePlaceholder = placeholder ?? effectiveDisplayFormat;
-  const mergedError = error ?? localError;
+  // The picker's own message (an unreadable or out-of-range entry) wins over the form's "Required": the field is empty because the entry was refused.
+  const mergedError = localError ?? error;
   const isExplicitReadOnly = readOnly === true;
   const isDisabled = Boolean(disabled);
   const isReadOnly = isExplicitReadOnly && !isDisabled;

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { richTextLength } from '@app/utilities/richText'
+import { richTextLength, hasMarkup } from '@app/utilities/richText'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { NewsFile } from '../types/News.types'
 
@@ -32,6 +32,8 @@ export const NEWS_STATUS_OPTIONS = Object.freeze([{ value: NEWS_STATUS.draft, la
 
 /** The texts of the form and file rules, copied exactly from the server (`DPCommonMessageCatalog`, the News messages). */
 export const NEWS_MESSAGES = Object.freeze({
+  expiresAtInPast: 'Expires At Cannot Be In The Past.',
+  titleHasMarkup: 'Title Cannot Contain HTML Tags.',
   categoryRequired: 'Category Is Required.',
   typeInvalid: 'Type Is Not Valid.',
   titleRequired: 'Title Is Required.',
@@ -90,11 +92,11 @@ export const newsCategorySchema = z.object({
  * The schema of the form: a preview of the API validators with the same texts; the parishes are required when All Parishes is off (the Diocese controller's rule).
  * The server also checks the category, the type, the roles and the parishes it offers.
  */
-export const newsSchema = z
+export const newsSchema = (isNew: boolean) => z
   .object({
     categoryId: z.string().min(1, NEWS_MESSAGES.categoryRequired),
     newsType: z.string().min(1, NEWS_MESSAGES.typeInvalid),
-    title: z.string().trim().min(1, NEWS_MESSAGES.titleRequired).max(NEWS_FIELD_LIMITS.title, NEWS_MESSAGES.titleTooLong),
+    title: z.string().trim().min(1, NEWS_MESSAGES.titleRequired).max(NEWS_FIELD_LIMITS.title, NEWS_MESSAGES.titleTooLong).refine((value) => !hasMarkup(value), NEWS_MESSAGES.titleHasMarkup),
     newsDate: z.string().min(1, NEWS_MESSAGES.newsDateInvalid),
     newsTime: z.string().refine((value) => value === '' || TIME.test(value), NEWS_MESSAGES.newsTimeInvalid),
     author: z.string().trim().max(NEWS_FIELD_LIMITS.author, NEWS_MESSAGES.authorTooLong),
@@ -116,6 +118,8 @@ export const newsSchema = z
     roleIds: z.array(z.string()),
   })
   .superRefine((v, ctx) => {
+    // On add only, a set Expires At must lie ahead (the server skips it when Expires At is not after Publish At, which the rule below reports).
+    if (isNew && v.expiresAt !== '' && !(v.publishAt !== '' && v.expiresAt <= v.publishAt) && new Date(v.expiresAt).getTime() <= Date.now()) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: NEWS_MESSAGES.expiresAtInPast })
     // A draft needs no Publish At; a published or archived item does.
     if (v.status !== NEWS_STATUS.draft && v.publishAt === '') ctx.addIssue({ code: 'custom', path: ['publishAt'], message: NEWS_MESSAGES.publishAtRequired })
     if (v.publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= v.publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: NEWS_MESSAGES.expiresAtBeforePublishAt })

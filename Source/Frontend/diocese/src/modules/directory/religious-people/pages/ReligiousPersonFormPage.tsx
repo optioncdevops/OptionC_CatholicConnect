@@ -133,7 +133,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={config.formTitle} />
+      <PageHeader id="txtPageTitle" title={`${isEdit ? 'Edit' : 'Add'} ${config.singular}`} />
       <Form id="formReligiousPerson" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">

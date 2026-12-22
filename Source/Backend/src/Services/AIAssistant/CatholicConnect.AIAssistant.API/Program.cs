@@ -8,6 +8,7 @@ builder.Services.AddFluentValidationSetup();
 builder.Services.AddDIServicesSetup(builder.Configuration);
 builder.Services.AddSwaggerGenSetup(SwaggerModuleDoc.AIAssistant, typeof(Program).Assembly);
 builder.Services.AddAuthenticationSetup(builder.Configuration);
+builder.Services.AddAuthCookieReading();
 builder.Services.AddAIAssistantAudiences(builder.Configuration);
 builder.Services.AddAIChatRateLimit();
 builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);

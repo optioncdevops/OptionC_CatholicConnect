@@ -121,5 +121,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.CertificateTemplate
 
             Assert.Equal(valid, result.IsValid);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = new CertificateTemplateCreateDTO { SacramentType = 4, Name = "Ours", Description = "Text" };
+            input.Name = value;
+
+            string[] messages = [.. new CertificateTemplateCreateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.CertificateTemplateNameHasMarkup, messages);
+        }
     }
 }
