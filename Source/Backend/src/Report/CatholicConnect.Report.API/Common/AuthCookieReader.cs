@@ -25,7 +25,7 @@ namespace CatholicConnect.Report.API.Common
         public static Task OnMessageReceivedAsync(MessageReceivedContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
-            HttpRequest request = context.Request;
+            var request = context.Request;
             if (context.Token is not null || request.Headers.Authorization.Count > 0 || !request.Cookies.TryGetValue(TokenCookieName, out string? token) || string.IsNullOrEmpty(token))
             {
                 return Task.CompletedTask;
