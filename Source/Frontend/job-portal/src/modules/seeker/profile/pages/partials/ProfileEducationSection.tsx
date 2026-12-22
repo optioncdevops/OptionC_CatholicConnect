@@ -71,7 +71,7 @@ function EducationForm({ profile, pageTitle, onClose, levelOptions }: Pick<Profi
               <FormTextField control={control} id={`txt${stem}School`} name={`items.${i}.school`} label="School" required autoFocus={i === 0} placeholder="Enter school" maxLength={PROFILE_FIELD_LIMITS.school} />
               <FormTextField control={control} id={`txt${stem}Qualification`} name={`items.${i}.qualification`} label="Qualification" placeholder="Enter qualification" maxLength={PROFILE_FIELD_LIMITS.qualification} />
               <FormTextField control={control} id={`txt${stem}Field`} name={`items.${i}.field`} label="Field Of Study" placeholder="Enter field of study" maxLength={PROFILE_FIELD_LIMITS.field} />
-              <FormSelect control={control} id={`ddl${stem}Level`} name={`items.${i}.educationLevelId`} label="Education Level" placeholder="Select education level" options={levelOptions} searchable={false} />
+              <FormSelect control={control} id={`ddl${stem}Level`} name={`items.${i}.educationLevelId`} label="Education Level" placeholder="Select education level" options={levelOptions} />
               <FormSelect control={control} id={`ddl${stem}StartYear`} name={`items.${i}.startYear`} label="Start Year" placeholder="Select start year" options={years} />
               <FormSelect control={control} id={`ddl${stem}EndYear`} name={`items.${i}.endYear`} label="End Year" placeholder="Select end year" options={years} />
             </FormGrid>

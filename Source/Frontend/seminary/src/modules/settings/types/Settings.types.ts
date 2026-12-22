@@ -5,6 +5,8 @@ export interface YearLevel {
   stageId: number
   sortOrder: number
   isActive: boolean
+  /** True when a seminarian or a stage record refers to it: Delete is disabled. */
+  isInUse: boolean
 }
 
 /** A grade of the seminary's scale (`GradeScaleResult`). */

@@ -22,8 +22,8 @@ namespace CatholicConnect.JobPortal.Infrastructure
     public static class StoredProcedure
     {
         /// <summary>
-        /// Job Portal accounts (script 674), selected by @ActionId: 1 sign-in sync of every account of an e-mail (which also starts the session), 2 get one
-        /// current account, 3 the current accounts sharing the e-mail of an account (script 675).
+        /// Job Portal accounts (CFRSaaSApps scripts 006 and 013), selected by @ActionId: 1 sign-in sync of every account of a CFR user, one per CFR place
+        /// (which also starts the session), 2 get one current account, 3 the current accounts of the same CFR user as an account.
         /// </summary>
         public const string AccountManage = "JobPortal.usp_Account_Manage";
 
@@ -56,24 +56,6 @@ namespace CatholicConnect.JobPortal.Infrastructure
         /// audience from the @Places JSON and OpenToMovers, 3 the place picker (page of the places the poster may choose, then the total count).
         /// </summary>
         public const string JobAudienceManage = "JobPortal.usp_JobAudience_Manage";
-
-        /// <summary>
-        /// The password check of the password sign-in (script 699, one purpose, no @ActionId): one row Outcome 1 matched, 0 refused (counted), -1 the e-mail is
-        /// locked (PasswordSignInOutcome).
-        /// </summary>
-        public const string AuthenticationSignIn = "JobPortal.usp_Authentication_SignIn";
-
-        /// <summary>
-        /// The account sync of a password sign-in (script 702, one purpose, no @ActionId): refreshes only the source-kind-1 account of one dbo.UserDetails user,
-        /// starts its session and returns it; no row when the user may not sign in.
-        /// </summary>
-        public const string AccountPasswordSignIn = "JobPortal.usp_Account_PasswordSignIn";
-
-        /// <summary>
-        /// Forgot / reset password (scripts 699, 700), selected by @ActionId: 1 create a reset token for an e-mail (the user, or no row), 2 reset the password with a
-        /// token (RowsAffected 1 or 0).
-        /// </summary>
-        public const string PasswordResetManage = "JobPortal.usp_PasswordReset_Manage";
 
         /// <summary>
         /// My Profile (script 704), selected by @ActionId: 1 get (nine result sets: the account, the summary, experiences, education, certifications, skills,

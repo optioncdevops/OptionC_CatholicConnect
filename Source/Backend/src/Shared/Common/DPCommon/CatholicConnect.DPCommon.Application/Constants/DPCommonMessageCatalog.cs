@@ -703,6 +703,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>News: the description is too long after sanitizing.</summary>
         public const string NewsDescriptionTooLong = "Description Must Be 100,000 Characters Or Fewer.";
 
+        /// <summary>News and Events: the description has more than 1,000 characters of text (the tags not counted).</summary>
+        public const string NewsDescriptionTextTooLong = "Description Must Be 1,000 Characters Or Fewer.";
+
         /// <summary>News: no category was chosen.</summary>
         public const string NewsCategoryRequired = "Category Is Required.";
 
@@ -949,11 +952,17 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Circulars: the circular number is too long.</summary>
         public const string CircularNumberTooLong = "Circular Number Must Be 50 Characters Or Fewer.";
 
+        /// <summary>Circulars: the circular number holds a character other than a letter, a digit, a space or . - /.</summary>
+        public const string CircularNumberInvalid = "Circular Number Can Hold Only Letters, Digits, Spaces And . - /";
+
         /// <summary>Circulars: no issuer was chosen.</summary>
         public const string CircularIssuedByRequired = "Issued By Is Required.";
 
         /// <summary>Circulars: the content is too long after sanitizing.</summary>
         public const string CircularContentTooLong = "Content Must Be 100,000 Characters Or Fewer.";
+
+        /// <summary>Circulars: the content has more than 1,000 characters of text (the tags not counted).</summary>
+        public const string CircularContentTextTooLong = "Content Must Be 1,000 Characters Or Fewer.";
 
         /// <summary>Circulars: the read-out instruction is too long.</summary>
         public const string CircularReadOutInstructionTooLong = "Read-Out Instruction Must Be 300 Characters Or Fewer.";

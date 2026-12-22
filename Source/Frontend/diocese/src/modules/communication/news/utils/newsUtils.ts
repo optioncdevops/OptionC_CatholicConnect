@@ -1,5 +1,5 @@
 import type { TableState } from '@app/components/dataTable'
-import { isoDatePart, isoTimePart, localToUtcInstant, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
+import { isoDatePart, localToUtcInstant, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { NewsDetail, NewsFile, NewsFilters, NewsFormValues, NewsInput, NewsLookup, NewsQuery, NewsUpdateInput } from '../types/News.types'
 import { NEWS_STATUS, NEWS_STATUS_OPTIONS, NEWS_TYPE, NEWS_TYPE_OPTIONS } from '../validators/News.validator'
@@ -30,6 +30,13 @@ export const toNewsQuery = (filters: NewsFilters, state: TableState): NewsQuery 
 /** The options of a lookup select. */
 export const lookupOptions = (items: NewsLookup[]) => items.map((item) => ({ value: idToText(item.id), label: item.name }))
 
+/** The reach of a diocese item: the viewed and audience counts and the whole percentage viewed (0 when nobody is in the audience); null when the API sent none. */
+export const newsReach = (item: { audienceCount: number | null; viewedCount: number | null }): { viewed: number; audience: number; percent: number; text: string } | null => {
+  if (item.audienceCount === null || item.viewedCount === null) return null
+  const percent = item.audienceCount === 0 ? 0 : Math.round((item.viewedCount / item.audienceCount) * 100)
+  return { viewed: item.viewedCount, audience: item.audienceCount, percent, text: `${String(item.viewedCount)} / ${String(item.audienceCount)} (${String(percent)}%)` }
+}
+
 /** The word of a news type (`Vatican`, `Diocese`), or `-`. */
 export const newsTypeName = (newsType: number): string => NEWS_TYPE_OPTIONS.find((option) => option.value === idToText(newsType))?.label ?? '-'
 
@@ -50,7 +57,7 @@ export const filesOfKind = (files: NewsFile[], kind: number): NewsFile[] => file
 /** A new form: a Diocese item, a draft, not featured, for all parishes and every role. */
 export const emptyNews = (): NewsFormValues => ({
   categoryId: '', newsType: NEWS_TYPE.diocese, title: '', newsDate: '', newsTime: '', author: '', shortDescription: '', description: '', videoUrl: '', sourceUrl: '',
-  tags: [], status: NEWS_STATUS.draft, newsId: '', publishDate: '', publishTime: '', expiresAt: '', isFeatured: false, allParishes: true, parishIds: [], roleIds: [],
+  tags: [], status: NEWS_STATUS.draft, newsId: '', publishAt: '', expiresAt: '', isFeatured: false, allParishes: true, parishIds: [], roleIds: [],
 })
 
 /** Fills the edit form from the API answer. */
@@ -68,8 +75,7 @@ export const toNewsFormValues = (detail: NewsDetail): NewsFormValues => ({
   tags: detail.tags,
   status: idToText(detail.item.status),
   newsId: idToText(detail.item.id),
-  publishDate: isoDatePart(utcInstantToLocal(detail.item.publishAt)),
-  publishTime: isoTimePart(utcInstantToLocal(detail.item.publishAt)),
+  publishAt: utcInstantToLocal(detail.item.publishAt),
   expiresAt: utcInstantToLocal(detail.item.expiresAt),
   isFeatured: detail.item.isFeatured,
   allParishes: detail.item.allParishes,
@@ -80,11 +86,8 @@ export const toNewsFormValues = (detail: NewsDetail): NewsFormValues => ({
 /** The ids of a multi-select as numbers. */
 const toIds = (values: string[]): number[] => values.map((value) => toPositiveInt(value)).filter((id): id is number => id !== undefined)
 
-/** The local `yyyy-MM-ddTHH:mm` of the publish date and time of the form (the time defaults to 00:00); `''` without a date. */
-export const publishLocal = (v: Pick<NewsFormValues, 'publishDate' | 'publishTime'>): string => (v.publishDate === '' ? '' : `${v.publishDate}T${v.publishTime || '00:00'}`)
-
-/** Now as a UTC instant: the API needs a publish moment, so a draft saved without a Publish Date takes the moment it was saved. */
-const nowInstant = (): string => new Date().toISOString().replace(/.d{3}Z$/, 'Z')
+/** Now as a UTC instant without milliseconds: the API needs a publish moment, so a draft saved without a Publish At takes the moment it was saved. */
+const nowInstant = (): string => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 
 /** The JSON body of an add; the parishes are sent only when All Parishes is off. */
 export const toNewsInput = (v: NewsFormValues): NewsInput => ({
@@ -99,7 +102,7 @@ export const toNewsInput = (v: NewsFormValues): NewsInput => ({
   videoUrl: emptyToUndefined(v.videoUrl) ?? null,
   sourceUrl: emptyToUndefined(v.sourceUrl) ?? null,
   status: toPositiveInt(v.status) ?? 0,
-  publishAt: localToUtcInstant(publishLocal(v)) ?? nowInstant(),
+  publishAt: localToUtcInstant(v.publishAt) ?? nowInstant(),
   expiresAt: localToUtcInstant(v.expiresAt) ?? null,
   isFeatured: v.isFeatured,
   allParishes: v.allParishes,

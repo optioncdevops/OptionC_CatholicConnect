@@ -14,7 +14,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useAdmissionLookups, useApplication, useCreateApplication, useFindDuplicates, useUpdateApplication } from '../hooks/useAdmissions'
 import type { ApplicationFormValues, ApplicationInput, DuplicateMatch } from '../types/Admissions.types'
 import {
-  ADMISSIONS_PATHS, EMPTY_APPLICATION_VALUES, OTHER_STAGE_OPTIONS, PATH_OPTIONS, US_CITIZEN_OPTIONS, countryOptions, ownerSponsorValue, sponsorContactOf, sponsorOptions, startYearOptions,
+  ADMISSIONS_PATHS, EMPTY_APPLICATION_VALUES, OTHER_STAGE_OPTIONS, PATH_OPTIONS, US_CITIZEN_OPTIONS, countryOptions, ethnicityOptions, sponsorContactOf, sponsorOptions, startYearOptions,
   statesOfCountry, toApplicationFormValues, toApplicationInput,
 } from '../utils/admissionsUtils'
 import { ADMISSIONS_FIELD_LIMITS, APPLICATION_STATUS, PATH_MINOR, US_CITIZEN_NO, applicationSchema, isUnder18 } from '../validators/Admissions.validator'
@@ -43,7 +43,6 @@ export default function ApplicationFormPage() {
   //#region States
   const [saveError, setSaveError] = useState<string>()
   const [pending, setPending] = useState<{ input: ApplicationInput; matches: DuplicateMatch[] } | null>(null)
-  const sponsorDefaulted = useRef(false)
   const editLoaded = useRef(false)
   const lastSponsorContact = useRef('')
   //#endregion
@@ -52,7 +51,7 @@ export default function ApplicationFormPage() {
   const pageTitle = editId ? EDIT_TITLE : ADD_TITLE
   const today = todayIsoDate()
   const schema = useMemo(() => applicationSchema(today), [today])
-  const { control, handleSubmit, setValue, getValues, reset, resetField, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
+  const { control, handleSubmit, setValue, getValues, reset, formState: { isDirty } } = useForm<ApplicationFormValues>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: EMPTY_APPLICATION_VALUES })
   const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] })
   const countries = useMemo(() => countryOptions(lookups), [lookups])
   const states = useMemo(() => statesOfCountry(lookups, countryId), [lookups, countryId])
@@ -64,9 +63,10 @@ export default function ApplicationFormPage() {
   const priorFormation = useWatch({ control, name: 'priorFormation' })
   const startingStageOther = useWatch({ control, name: 'startingStageOther' })
   const usCitizen = useWatch({ control, name: 'usCitizen' })
+  const ethnicity = useWatch({ control, name: 'ethnicity' })
+  const ethnicities = useMemo(() => ethnicityOptions(lookups, ethnicity), [lookups, ethnicity])
   const minor = isUnder18(dateOfBirth, today)
   const sponsors = useMemo(() => sponsorOptions(lookups), [lookups])
-  const ownerSponsor = useMemo(() => ownerSponsorValue(lookups), [lookups])
   const sponsorId = useWatch({ control, name: 'sponsorId' })
   const startYears = useMemo(() => startYearOptions(lookups?.currentAcademicYear), [lookups])
   const canAskOtherStage = priorFormation.trim() !== '' && path !== String(PATH_MINOR)
@@ -87,14 +87,6 @@ export default function ApplicationFormPage() {
     lastSponsorContact.current = values.sponsorContact
     reset(values)
   }, [editId, application, reset])
-
-  // Add: the sponsor starts as the diocese or congregation that owns this seminary, with its contact; both stay editable and the form is not dirty.
-  useEffect(() => {
-    if (editId || sponsorDefaulted.current || ownerSponsor === undefined) return
-    sponsorDefaulted.current = true
-    resetField('sponsorId', { defaultValue: ownerSponsor })
-    if (getValues('sponsorContact') === '') resetField('sponsorContact', { defaultValue: sponsorContactOf(lookups, ownerSponsor) })
-  }, [editId, ownerSponsor, lookups, getValues, resetField])
 
   // The contact follows the sponsor: choosing another one fills in its contact, unless a contact of one's own was typed.
   useEffect(() => {
@@ -171,11 +163,11 @@ export default function ApplicationFormPage() {
         </FormSection>
         <FormSection id="sectionCitizenship" title="Citizenship And Ethnicity" icon={<Icon as={Flag} />}>
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlUsCitizen" name="usCitizen" label="Are You A United States Citizen?" placeholder="Select an answer" options={US_CITIZEN_OPTIONS} searchable={false} />
+            <FormSelect control={control} id="ddlUsCitizen" name="usCitizen" label="Are You A United States Citizen?" placeholder="Select an answer" options={US_CITIZEN_OPTIONS} />
             <Show when={usCitizen === US_CITIZEN_NO}>
               <FormSelect control={control} id="ddlOriginCountry" name="originCountryId" label="Country Of Origin" placeholder="Select country of origin" options={countries} required />
             </Show>
-            <FormTextField control={control} id="txtEthnicity" name="ethnicity" label="Ethnicity" placeholder="Enter ethnicity" maxLength={ADMISSIONS_FIELD_LIMITS.ethnicity} />
+            <FormSelect control={control} id="ddlEthnicity" name="ethnicity" label="Ethnicity" placeholder="Select ethnicity" options={ethnicities} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionParish" title="Parish Details" icon={<Icon as={Church} />} description="The applicant's home parish.">
@@ -218,8 +210,8 @@ export default function ApplicationFormPage() {
         </FormSection>
         <FormSection id="sectionPath" title="Path And Start Year" icon={<Icon as={BookOpen} />}>
           <FormGrid cols={3}>
-            <FormSelect control={control} id="ddlPath" name="path" label="Path" placeholder="Select path" options={PATH_OPTIONS} searchable={false} required />
-            <FormSelect control={control} id="ddlStartYear" name="startYear" label="Start Year" placeholder="Select start year" options={startYears} searchable={false} required />
+            <FormSelect control={control} id="ddlPath" name="path" label="Path" placeholder="Select path" options={PATH_OPTIONS} required />
+            <FormSelect control={control} id="ddlStartYear" name="startYear" label="Start Year" placeholder="Select start year" options={startYears} required />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionEducation" title="Education History" icon={<Icon as={GraduationCap} />}>
@@ -229,7 +221,7 @@ export default function ApplicationFormPage() {
                 <FormTextField control={control} id={`txtSchool${String(index)}`} name={`education.${index}.school`} label="School / Institution" placeholder="Enter school" maxLength={ADMISSIONS_FIELD_LIMITS.school} required />
                 <FormTextField control={control} id={`txtProgram${String(index)}`} name={`education.${index}.program`} label="Program Or Degree" placeholder="Enter program or degree" maxLength={ADMISSIONS_FIELD_LIMITS.program} required />
                 <FormTextField control={control} id={`txtYears${String(index)}`} name={`education.${index}.years`} label="Years Attended " placeholder="Enter years" maxLength={ADMISSIONS_FIELD_LIMITS.years} required />
-                <FilterAction flush>
+                <FilterAction>
                   <Show when={index === education.fields.length - 1}>
                     <IconButton id="ibtnAddSchool" label="Add School" tone="primary" size="lg" outlined icon={<Icon as={Plus} />} disabled={education.fields.length >= ADMISSIONS_FIELD_LIMITS.educationRows} onClick={() => { education.append({ school: '', program: '', years: '' }) }} />
                   </Show>
@@ -250,7 +242,7 @@ export default function ApplicationFormPage() {
               </FormSpan>
             </Show>
             <Show when={canAskOtherStage && startingStageOther}>
-              <FormSelect control={control} id="ddlStartingStage" name="startingStage" label="Starting Stage" placeholder="Select starting stage" options={OTHER_STAGE_OPTIONS} searchable={false} required />
+              <FormSelect control={control} id="ddlStartingStage" name="startingStage" label="Starting Stage" placeholder="Select starting stage" options={OTHER_STAGE_OPTIONS} required />
               <FormSpan>
                 <FormTextarea control={control} id="txtaStartingStageReason" name="startingStageReason" label="Reason" placeholder="Enter reason" rows={2} maxLength={ADMISSIONS_FIELD_LIMITS.reason} required />
               </FormSpan>

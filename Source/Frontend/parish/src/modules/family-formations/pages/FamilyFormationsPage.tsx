@@ -117,7 +117,7 @@ export default function FamilyFormationsPage() {
       <Tabs id="tabsFamilyFormations" items={TABS} value={tab} onChange={openTab} />
       <Show when={!history}>
         <FilterBar>
-          <Select id="filterFamilyFormationBox" label="Requests" value={boxFilter} options={FAMILY_FORMATION_BOXES} onChange={selectBox} clearable={false} searchable={false} />
+          <Select id="filterFamilyFormationBox" label="Requests" value={boxFilter} options={FAMILY_FORMATION_BOXES} onChange={selectBox} clearable={false} />
           <Select id="filterFamilyFormationStatus" label="Filter By Status" placeholder="All statuses" value={statusFilter} options={FAMILY_FORMATION_STATUS_FILTERS} onChange={selectStatus} />
         </FilterBar>
       </Show>

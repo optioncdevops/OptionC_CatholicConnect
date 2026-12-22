@@ -12,22 +12,23 @@ export const CONGREGATION_FIELD_LIMITS = Object.freeze({
   abbreviation: 20,
   provinceName: 150,
   website: 255,
-  notes: 1000,
+  /** Every notes field of the Diocese menu allows 500 text characters (a limit of the form; the server's columns hold more). */
+  notes: 500,
 } as const)
 
-/** The texts of the form rules: Title Case sentences that name the field, the same as the server's. */
+/** The texts of the form rules: sentence-case sentences that name the field. */
 export const CONGREGATION_MESSAGES = Object.freeze({
-  congregationRequired: 'Congregation Is Required.',
-  arrivedOnInFuture: 'Arrived On Cannot Be In The Future.',
-  nameRequired: 'Congregation Name Is Required.',
-  nameTooLong: 'Congregation Name Must Be 250 Characters Or Fewer.',
-  abbreviationTooLong: 'Abbreviation Must Be 20 Characters Or Fewer.',
-  provinceNameTooLong: 'Province Name Must Be 150 Characters Or Fewer.',
-  websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
-  notesTooLong: 'Notes Must Be 1000 Characters Or Fewer.',
-  rightRequired: 'Canonical Right Is Required.',
-  formRequired: 'Form Is Required.',
-  clericalRequired: "Clerical Or Lay Is Required For A Men's Congregation.",
+  congregationRequired: 'Congregation is required.',
+  arrivedOnInFuture: 'Arrived on cannot be in the future.',
+  nameRequired: 'Congregation name is required.',
+  nameTooLong: 'Congregation name must be 250 characters or fewer.',
+  abbreviationTooLong: 'Abbreviation must be 20 characters or fewer.',
+  provinceNameTooLong: 'Province name must be 150 characters or fewer.',
+  websiteInvalid: 'Enter a valid website address starting with http or https.',
+  notesTooLong: 'Notes must be 500 characters or fewer.',
+  rightRequired: 'Canonical right is required.',
+  formRequired: 'Form is required.',
+  clericalRequired: "Clerical or lay is required for a men's congregation.",
 } as const)
 
 const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
@@ -47,7 +48,7 @@ export const congregationPresenceSchema = z.object({
 
 /**
  * The Request New Congregation dialog: the name is required, the other fields fit their columns and the website is an http or https address; the canonical right and the
- * form are required; Clerical Or Lay is required on the Men menu (`isMen`) and not asked on the Women menu (the server checks it against the menu's type).
+ * form are required; Clerical or Lay is required on the Men menu (`isMen`) and not asked on the Women menu (the server checks it against the menu's type).
  */
 export const congregationRequestSchema = (isMen: boolean) => z.object({
   name: z.string().trim().min(1, CONGREGATION_MESSAGES.nameRequired).max(CONGREGATION_FIELD_LIMITS.name, CONGREGATION_MESSAGES.nameTooLong),
@@ -71,12 +72,12 @@ export const CONGREGATION_DETAIL_LIMITS = Object.freeze({
   contactName: 150,
   email: 255,
   phone: 20,
-  presenceNotes: 4000,
+  presenceNotes: 500,
   houseName: 200,
   address: 255,
   city: 100,
   zip: 10,
-  notes: 1000,
+  notes: 500,
   documentTitle: 200,
 } as const)
 
@@ -94,7 +95,7 @@ export const CONGREGATION_DETAIL_MESSAGES = Object.freeze({
   phoneTooLong: 'Phone Must Be 20 Characters Or Fewer.',
   phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   zipInvalid: 'Enter A Valid Zip Code.',
-  presenceNotesTooLong: 'Notes Must Be 4000 Characters Or Fewer.',
+  presenceNotesTooLong: 'Notes must be 500 characters or fewer.',
   houseNameRequired: 'House Name Is Required.',
   houseNameTooLong: 'House Name Must Be 200 Characters Or Fewer.',
   houseTypeRequired: 'House Type Is Required.',
@@ -104,7 +105,7 @@ export const CONGREGATION_DETAIL_MESSAGES = Object.freeze({
   addressTooLong: 'An Address Line Must Be 255 Characters Or Fewer.',
   cityTooLong: 'City Must Be 100 Characters Or Fewer.',
   zipTooLong: 'Zip Code Must Be 10 Characters Or Fewer.',
-  notesTooLong: 'Notes Must Be 1000 Characters Or Fewer.',
+  notesTooLong: 'Notes must be 500 characters or fewer.',
   parishRequired: 'Parish Is Required.',
   linkKindInvalid: 'Select A Valid Link.',
   startedOnRequired: 'Started On Is Required.',
@@ -241,7 +242,7 @@ export const validateCongregationDocument = (file: File | undefined): string | u
  */
 
 /** Column size of dbo.CongregationMember.Notes (script 153). */
-export const CONGREGATION_MEMBER_LIMITS = Object.freeze({ notes: 2000 } as const)
+export const CONGREGATION_MEMBER_LIMITS = Object.freeze({ notes: 500 } as const)
 
 /** The texts of the member rules, the same as the server's. */
 export const CONGREGATION_MEMBER_MESSAGES = Object.freeze({
@@ -254,7 +255,7 @@ export const CONGREGATION_MEMBER_MESSAGES = Object.freeze({
   firstProfessionBeforeEntry: 'First Profession Date Cannot Be Before Entry Date.',
   perpetualProfessionBeforeFirst: 'Perpetual Profession Date Cannot Be Before First Profession Date.',
   perpetualProfessionBeforeEntry: 'Perpetual Profession Date Cannot Be Before Entry Date.',
-  notesTooLong: 'Notes Must Be 2000 Characters Or Fewer.',
+  notesTooLong: 'Notes must be 500 characters or fewer.',
 } as const)
 
 const memberFieldsShape = {
@@ -288,11 +289,12 @@ export const congregationMemberAddSchema = z
  */
 
 /** Column sizes of dbo.CongregationAssignment and dbo.CongregationAbsence (script 302). */
-export const CONGREGATION_ASSIGNMENT_LIMITS = Object.freeze({ placeName: 200, city: 100, roleNote: 100, hostInstitution: 200, address: 255, phone: 20, email: 255, notes: 1000 } as const)
+export const CONGREGATION_ASSIGNMENT_LIMITS = Object.freeze({ placeName: 200, city: 100, roleNote: 100, hostInstitution: 200, address: 255, phone: 20, email: 255, notes: 500 } as const)
 
 /** The texts of the RC4 rules, the same as the server's. */
 export const CONGREGATION_ASSIGNMENT_MESSAGES = Object.freeze({
   memberRequired: 'Member Is Required.',
+  kindRequired: 'Kind is required.',
   kindInvalid: 'Select A Valid Assignment Kind.',
   placeRequired: 'Place Is Required.',
   placeNameTooLong: 'Place Name Must Be 200 Characters Or Fewer.',
@@ -304,7 +306,7 @@ export const CONGREGATION_ASSIGNMENT_MESSAGES = Object.freeze({
   startDateRequired: 'Start Date Is Required.',
   expectedEndDateRequired: 'Expected End Date Is Required For A Temporary Assignment.',
   expectedEndDateBeforeStart: 'Expected End Date Cannot Be Before Start Date.',
-  notesTooLong: 'Notes Must Be 1000 Characters Or Fewer.',
+  notesTooLong: 'Notes must be 500 characters or fewer.',
   endDateRequired: 'End Date Is Required.',
   endDateInFuture: 'End Date Cannot Be In The Future.',
   endDateBeforeStart: 'End Date Cannot Be Before Start Date.',
@@ -330,7 +332,7 @@ export const congregationAssignmentSchema = (needsMember: boolean) =>
   z
     .object({
       memberId: z.string(),
-      assignmentKind: z.string().refine((value) => [...LIST_KINDS, ...PLACE_KINDS].includes(value), CONGREGATION_ASSIGNMENT_MESSAGES.kindInvalid),
+      assignmentKind: z.string().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.kindRequired).refine((value) => [...LIST_KINDS, ...PLACE_KINDS].includes(value), CONGREGATION_ASSIGNMENT_MESSAGES.kindInvalid),
       targetId: z.string(),
       placeName: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.placeName, CONGREGATION_ASSIGNMENT_MESSAGES.placeNameTooLong),
       placeCity: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.city, CONGREGATION_ASSIGNMENT_MESSAGES.cityTooLong),

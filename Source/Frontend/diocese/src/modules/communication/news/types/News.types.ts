@@ -26,6 +26,9 @@ export interface NewsRow {
   isDiocese: boolean
   isEditable: boolean
   hasBanner: boolean
+  /** Diocese items only: the users the item is meant for (target parishes and roles) and how many of them opened it; null otherwise. */
+  audienceCount: number | null
+  viewedCount: number | null
 }
 
 /** The news item itself (the first result set of `GetNewsById`). */
@@ -52,6 +55,9 @@ export interface NewsItem {
   isEditable: boolean
   isDiocese: boolean
   hasBanner: boolean
+  /** Diocese items only: the users the item is meant for (target parishes and roles) and how many of them opened it; null otherwise. */
+  audienceCount: number | null
+  viewedCount: number | null
 }
 
 /** A gallery image (kind 1) or an attachment (kind 2) of a news item. */
@@ -111,8 +117,7 @@ export interface NewsFormValues {
   /** The id of a saved item, shown read only on an edit; empty on an add. */
   newsId: string
   /** The publish moment as a date and a time of two inputs; the date is optional for a draft. */
-  publishDate: string
-  publishTime: string
+  publishAt: string
   expiresAt: string
   isFeatured: boolean
   allParishes: boolean

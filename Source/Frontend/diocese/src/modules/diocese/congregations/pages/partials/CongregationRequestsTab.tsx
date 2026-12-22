@@ -55,7 +55,7 @@ export function CongregationRequestsTab({ kind, canWrite }: CongregationRequests
     { id: 'provinceName', header: 'Province', accessorFn: (row) => row.provinceName ?? '-', enableSorting: false },
     { id: 'canonicalRight', header: 'Canonical Right', accessorFn: (row) => statedText(CANONICAL_RIGHT_OPTIONS, row.canonicalRight), enableSorting: false },
     { id: 'instituteForm', header: 'Form', accessorFn: (row) => statedText(INSTITUTE_FORM_OPTIONS, row.instituteForm), enableSorting: false },
-    ...(kind.key === 'men' ? [{ id: 'isClerical', header: 'Clerical Or Lay', accessorFn: (row: CongregationRequestSummary) => clericalText(row.isClerical) || '-', enableSorting: false }] : []),
+    ...(kind.key === 'men' ? [{ id: 'isClerical', header: 'Clerical or Lay', accessorFn: (row: CongregationRequestSummary) => clericalText(row.isClerical) || '-', enableSorting: false }] : []),
     {
       id: 'status',
       header: 'Status',
@@ -78,7 +78,7 @@ export function CongregationRequestsTab({ kind, canWrite }: CongregationRequests
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}RequestStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...REQUEST_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id={`filter${kind.label}RequestStatus`} label="Status" placeholder="All" clearable options={[...REQUEST_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={kind.title}>{errorMessage(error)}</Alert>

@@ -152,16 +152,16 @@ export default function MassRequestFormPage() {
           </FormSection>
         </Show>
 
-        <FormSection id="sectionMass" title="Mass Details">
-          <FormGrid>
+        <FormSection id="sectionMass" title={isMemberView ? undefined : 'Mass Details'}>
+          <FormGrid cols={4}>
             <FormSelect control={control} id="ddlChurch" name="churchId" label="Parish" required placeholder="Select parish" options={churchOptions} />
             <FormTextField control={control} id="txtDedicatedTo" name="dedicatedTo" label="Dedicated To" placeholder="Enter dedicated to" maxLength={MASS_REQUEST_FIELD_LIMITS.dedicatedTo} />
-            <FormTextarea control={control} id="txtaIntention" name="intention" label="Intention" required placeholder="Enter intention" rows={2} maxLength={MASS_REQUEST_FIELD_LIMITS.intention} showCount />
             <FormTextField control={control} id="dtpFirstChoiceDate" name="firstChoiceDate" label="First Choice Date" type="date" required placeholder="Select first choice date" min={today} />
             <FormTextField control={control} id="dtpSecondChoiceDate" name="secondChoiceDate" label="Second Choice Date" type="date" placeholder="Select second choice date" min={today} />
-            <FormSpan>
-              <FormTextarea control={control} id="txtaAdditionalInformation" name="additionalInformation" label="Additional Information" placeholder="Enter additional information" rows={3} maxLength={MASS_REQUEST_FIELD_LIMITS.additionalInformation} showCount />
-            </FormSpan>
+          </FormGrid>
+          <FormGrid cols={2}>
+            <FormTextarea control={control} id="txtaIntention" name="intention" label="Intention" required placeholder="Enter intention" rows={3} maxLength={MASS_REQUEST_FIELD_LIMITS.intention} showCount />
+            <FormTextarea control={control} id="txtaAdditionalInformation" name="additionalInformation" label="Additional Information" placeholder="Enter additional information" rows={3} maxLength={MASS_REQUEST_FIELD_LIMITS.additionalInformation} showCount />
           </FormGrid>
         </FormSection>
 

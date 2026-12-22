@@ -90,8 +90,8 @@ export default function AIKnowledgeFreshnessPage() {
       </Show>
       <Text id="txtKnowledgeFreshnessHint" tone="muted">{AI_KNOWLEDGE_FRESHNESS_HINT}</Text>
       <FilterBar>
-        <Select id="filterFreshnessPortal" label="Portal" placeholder="All Portals" searchable={false} value={portal} options={[...AI_KNOWLEDGE_PORTAL_OPTIONS]} onChange={handlePortalChange} />
-        <Select id="filterFreshnessKind" label="Kind" placeholder="All Kinds" searchable={false} value={kind} options={[...AI_KNOWLEDGE_FRESHNESS_KIND_OPTIONS]} onChange={handleKindChange} />
+        <Select id="filterFreshnessPortal" label="Portal" placeholder="All Portals" value={portal} options={[...AI_KNOWLEDGE_PORTAL_OPTIONS]} onChange={handlePortalChange} />
+        <Select id="filterFreshnessKind" label="Kind" placeholder="All Kinds" value={kind} options={[...AI_KNOWLEDGE_FRESHNESS_KIND_OPTIONS]} onChange={handleKindChange} />
       </FilterBar>
       <DataTable
         id="tblAIKnowledgeFreshness"

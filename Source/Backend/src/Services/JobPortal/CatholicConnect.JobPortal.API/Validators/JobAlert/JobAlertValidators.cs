@@ -24,7 +24,7 @@ namespace CatholicConnect.JobPortal.API.Validators.JobAlert
             RuleFor(input => input.WorkplaceTypeIds).Must(ids => ids!.Count <= JobAlertLimits.WorkplaceTypeIdsMax).WithMessage(JobPortalMessages.JobAlertWorkplaceTypesTooMany)
                 .Must(ids => ids!.TrueForAll(id => id is >= (int)DefaultNumber.One and <= byte.MaxValue) && ids.Distinct().Count() == ids.Count).WithMessage(JobPortalMessages.JobAlertWorkplaceTypeInvalid)
                 .When(input => input.WorkplaceTypeIds is not null);
-            RuleFor(input => input.HiringKind).InclusiveBetween((int)HiringKind.Diocese, (int)HiringKind.Institution).WithMessage(JobPortalMessages.JobAlertHiringKindInvalid).When(input => input.HiringKind.HasValue);
+            RuleFor(input => input.HiringKind).InclusiveBetween((int)HiringKind.Diocese, (int)HiringKind.Organization).WithMessage(JobPortalMessages.JobAlertHiringKindInvalid).When(input => input.HiringKind.HasValue);
             RuleFor(input => input.DioceseId).GreaterThan(0).WithMessage(JobPortalMessages.JobAlertDioceseInvalid).When(input => input.DioceseId.HasValue);
         }
     }

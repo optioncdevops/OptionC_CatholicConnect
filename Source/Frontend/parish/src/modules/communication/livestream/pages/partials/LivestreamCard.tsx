@@ -1,10 +1,10 @@
+import { PortalCard } from '@app/components/portal'
 import { Play, Video } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { CommonSwitch } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { StreamPlayer } from '@app/components/prayer'
 import { Button, EmptyState, Icon } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import type { LivestreamFeatured } from '../../types/Livestream.types'
 import { useLivestreamReminder, useSaveLivestreamReminder } from '../../hooks/useLivestream'
@@ -37,10 +37,10 @@ export function LivestreamCard({ pageTitle, canWrite, featured }: LivestreamCard
   const isLive = featured?.status === LIVESTREAM_STATUS.live
   const watchUrl = featured?.streamUrl !== '' ? featured?.streamUrl : featured?.replayUrl
   return (
-    <Card id="cardParishLivestream" title="Parish Livestream" icon={<Icon as={Video} />} header="band">
+    <PortalCard id="cardParishLivestream" icon={<Icon as={Video} size="md" />} title="Parish Livestream">
       <Stack gap={3}>
         <Show when={featured === null}>
-          <EmptyState title="No Broadcast" description={LIVESTREAM_TEXT.noFeatured} icon={<Icon as={Video} />} />
+          <EmptyState title="No Broadcast" description={LIVESTREAM_TEXT.noFeatured} />
         </Show>
         <Show when={featured}>
           {featured ? (
@@ -67,7 +67,7 @@ export function LivestreamCard({ pageTitle, canWrite, featured }: LivestreamCard
           onCheckedChange={changeReminder}
         />
       </Stack>
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

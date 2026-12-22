@@ -19,6 +19,9 @@ namespace CatholicConnect.Seminary.Infrastructure.Models.Output.Settings
 
         /// <summary>Gets or sets a value indicating whether the year level is active.</summary>
         public bool IsActive { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether a seminarian or a stage record refers to the year level (it cannot be deleted then).</summary>
+        public bool IsInUse { get; set; }
     }
 
     /// <summary>

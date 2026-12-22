@@ -97,7 +97,7 @@ export default function SeminaryProfilePage() {
         <FormSection id="sectionSeminary" title="Seminary" icon={<Icon as={Building2} />}>
           <FormGrid cols={3}>
             <FormTextField control={control} id="txtSeminaryName" name="name" label="Seminary Name" placeholder="Enter seminary name" maxLength={SEMINARY_PROFILE_FIELD_LIMITS.name} autoFocus={editing} required />
-            <FormSelect control={control} id="ddlSeminaryType" name="type" label="Seminary Type" placeholder="Select seminary type" options={seminaryTypeOptionsFor(ownerType)} searchable={false} clearable={false} required />
+            <FormSelect control={control} id="ddlSeminaryType" name="type" label="Seminary Type" placeholder="Select seminary type" options={seminaryTypeOptionsFor(ownerType)} clearable={false} required />
             <FormTextField control={control} id="txtAcademicYear" name="academicYear" label="Current Academic Year" placeholder="Enter current academic year" maxLength={SEMINARY_PROFILE_FIELD_LIMITS.academicYear} hint="Written as 2026-2027." required />
             <Fact id="txtCreatedOn" label="Created On" value={formatDate(data?.createdOn)} />
             <FormSpan>

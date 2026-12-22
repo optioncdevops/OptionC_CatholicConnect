@@ -13,6 +13,18 @@ export const formatUsPhone = (text: string | null | undefined): string => {
   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
 }
 
+/**
+ * A stored phone number as it is shown (a view, a list or a form field that is filled from the record): ten digits, or eleven with a leading 1, as `(999) 999-9999`
+ * whatever the stored shape (plain digits, dashes, dots, `+1`); any other text (another country, an extension, a short number) as stored, trimmed. Blank gives an empty text.
+ */
+export const formatPhoneDisplay = (text: string | null | undefined): string => {
+  const stored = (text ?? '').trim()
+  const digits = digitsOnly(stored)
+  if (digits.length === 10) return formatUsPhone(digits)
+  if (digits.length === 11 && digits.startsWith('1')) return formatUsPhone(digits.slice(1))
+  return stored
+}
+
 /** Shapes a typed or pasted text as a US zip code while it is typed: only the first nine digits count, a hyphen after the fifth. */
 export const formatUsZip = (text: string | null | undefined): string => {
   const digits = digitsOnly(text).slice(0, 9)

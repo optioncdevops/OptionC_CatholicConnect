@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
+import { Link, Outlet, useLocation, useMatches, useNavigate, useNavigation } from 'react-router-dom'
 import { ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
@@ -100,7 +100,10 @@ const linkPaths = (nodes: NavNode[]) => nodes.flatMap((node) => (node.type === '
 /** The one menu link that is highlighted for the current page (its own page, a registered `NAV_ACTIVE_FOR` page or an add / edit page of the same feature). */
 export function useActivePath(nodes: NavNode[]) {
   const { pathname } = useLocation()
-  return useMemo(() => findActiveNavPath(pathname, linkPaths(nodes), NAV_ACTIVE_FOR), [pathname, nodes])
+  const matches = useMatches()
+  // The catch-all route (`*`, the Not Found page) belongs to no menu link: without this check `/newsletter` lit Newsletters by its name.
+  const notFound = matches.at(-1)?.params['*'] !== undefined
+  return useMemo(() => (notFound ? undefined : findActiveNavPath(pathname, linkPaths(nodes), NAV_ACTIVE_FOR)), [notFound, pathname, nodes])
 }
 
 /** The menu as a bar under the top bar (large screens, `appConfig.navLayout` 'top'): each section header opens a dropdown of its pages; links before the first header stand alone. */

@@ -88,7 +88,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese
         public string Mobile { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the landline number.
+        /// Gets or sets the country calling code of the landline number ("+1", "+91"); null for a number without one.
+        /// </summary>
+        public string? LandlineCountryCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the landline number, typed with or without formatting characters; the service stores its national digits.
         /// </summary>
         public string? Phone { get; set; }
 

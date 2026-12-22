@@ -70,7 +70,7 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
         { key: 'edit', id: 'menuItemEditYearLevel', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(level); setOpen(true) } },
         { key: 'up', id: 'menuItemMoveUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: level.id === firstId, disabledReason: 'Already First.', onSelect: () => { move({ id: level.id, step: -1 }, report) } },
         { key: 'down', id: 'menuItemMoveDown', label: 'Move Down', icon: <Icon as={ArrowDown} />, disabled: level.id === lastId, disabledReason: 'Already Last.', onSelect: () => { move({ id: level.id, step: 1 }, report) } },
-        { key: 'delete', id: 'menuItemDeleteYearLevel', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(level) } },
+        { key: 'delete', id: 'menuItemDeleteYearLevel', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: level.isInUse, disabledReason: 'In Use, Cannot Be Deleted.', onSelect: () => { setToDelete(level) } },
       ]
     }, (level) => level.name),
   ], [firstId, lastId, move])
@@ -94,7 +94,7 @@ export function YearLevelsTab({ rows }: { rows: YearLevel[] }) {
           <FormRequiredNote placement="inline" />
           <FormGrid cols={1}>
             <FormTextField control={control} id="txtYearLevelName" name="name" label="Year Level" placeholder="Enter year level" maxLength={SETTINGS_FIELD_LIMITS.yearLevelName} autoFocus required />
-            <FormSelect control={control} id="ddlYearLevelStage" name="stage" label="Stage" placeholder="Select stage" options={STAGE_OPTIONS} searchable={false} required />
+            <FormSelect control={control} id="ddlYearLevelStage" name="stage" label="Stage" placeholder="Select stage" options={STAGE_OPTIONS} required />
           </FormGrid>
         </Form>
       </SettingsFormModal>

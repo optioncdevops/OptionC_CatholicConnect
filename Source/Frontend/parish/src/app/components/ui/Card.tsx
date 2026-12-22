@@ -52,8 +52,9 @@ function CardShell({ level, id, title, description, actions, footer, flush, high
       {hasHeader && (
         <header className={cn('flex items-start justify-between gap-3 border-b border-line', space.header)}>
           <div className="min-w-0">
-            {title && <Heading className={space.title}>{title}</Heading>}
-            {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
+            {/* A long word without a space (a title typed as one string) breaks inside the card instead of running past its edge. */}
+            {title && <Heading className={cn(space.title, '[overflow-wrap:anywhere]')}>{title}</Heading>}
+            {description && <p className="mt-0.5 text-sm text-fg-muted [overflow-wrap:anywhere]">{description}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>

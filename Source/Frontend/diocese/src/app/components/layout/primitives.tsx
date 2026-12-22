@@ -83,12 +83,14 @@ export interface TextProps {
   mono?: boolean
   /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
   breakWords?: boolean
+  /** Keep the text on one line and cut it with "..." when the box is too narrow. */
+  truncate?: boolean
   as?: 'p' | 'span' | 'strong' | 'code'
   children?: ReactNode
 }
 
-export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
+export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, truncate, as: Tag = 'p', children }: TextProps) {
+  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]', truncate && 'block min-w-0 truncate')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }
@@ -109,7 +111,7 @@ Show.displayName = 'Show'
  * The filter row of a list or a form (Unified Directory look; on a page with a table panel it is drawn inside the panel under the page title): the controls side by side, three to a row on a large screen (two on a
  * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children, fit = false, tight = false, wide = false, fill = false }: {
+export function FilterBar({ children, fit = false, tight = false, wide = false, fill = false, even = false }: {
   children?: ReactNode
   /** The fields reserve a short message line (8 px, not 20 px) under the control, so the row has only a small space beneath it (a filter row has no field messages). */
   tight?: boolean
@@ -119,10 +121,14 @@ export function FilterBar({ children, fit = false, tight = false, wide = false, 
   wide?: boolean
   /** The controls share the row evenly and grow to its end (as many as fit at a readable width, the rest on the next line); full width on a phone. */
   fill?: boolean
+  /** The controls take one equal, moderate width each (16 rem) from the left, the rest of the row left empty; full width on a phone. */
+  even?: boolean
 }) {
   const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
   const bar = fit
     ? <FilterBarFitContext.Provider value><div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">{children}</div></FilterBarFitContext.Provider>
+    : even
+      ? <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[repeat(auto-fill,16rem)]">{children}</div>
     : fill
       ? <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">{children}</div>
     : <div className={cn('grid grid-cols-1 items-end gap-4 md:grid-cols-2', wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto]' : 'lg:grid-cols-3')}>{children}</div>

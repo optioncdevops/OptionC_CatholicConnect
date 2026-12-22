@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Bell, HandHeart, Mail, MessageSquarePlus, MessageSquareText, Pencil, Settings, BookOpenText } from '@app/components/icons/fontAwesome'
-import { Grid, PageHeader, PageTitleBar, Row, Stack, StatCard } from '@app/components/layout'
-import { Button, Tabs, Icon } from '@app/components/ui'
+import { PageHeader, Row, Stack } from '@app/components/layout'
+import { PanelBody, StatStrip, TabbedPanel } from '@app/components/portal'
+import { Button, Icon } from '@app/components/ui'
+import { SectionPanel } from '@app/components/workspace'
+import { intToText } from '@app/utilities/valueConvert'
 import { useConversations, useNewsletterSubscriptions, useNotificationSummary, usePastorPostSummary, usePrayers } from '../hooks/useCommunicationCenter'
 import type { CommunicationCenterRouteState, CommunicationTab, MessageRecipientPreset } from '../types/CommunicationCenter.types'
 import { COMMUNICATION_PAGE_SIZE, COMMUNICATION_TABS, tabFromPath, tabLabel, tabPath } from '../utils/communicationCenterUtils'
@@ -22,6 +25,15 @@ const TAB_ICONS: Record<CommunicationTab, typeof Bell> = {
 }
 
 /** The first page of a list, for the counts of the stat tiles. */
+/** The figures of the glance card, each opening the tab its count belongs to. */
+const GLANCE: readonly { id: string; label: string; tab: CommunicationTab; icon: typeof Bell }[] = [
+  { id: 'cardUnreadMessages', label: 'Unread Messages', tab: 'messages', icon: MessageSquarePlus },
+  { id: 'cardNewNotifications', label: 'New Notifications', tab: 'notifications', icon: Bell },
+  { id: 'cardPastorPosts', label: 'New From The Pastor', tab: 'pastor', icon: Mail },
+  { id: 'cardNewsletterSubscriptions', label: 'Newsletter Subscriptions', tab: 'newsletters', icon: BookOpenText },
+  { id: 'cardPrayerWall', label: 'On The Prayer Wall', tab: 'prayer', icon: HandHeart },
+]
+
 const FIRST_PAGE = { pageNumber: 1, pageSize: COMMUNICATION_PAGE_SIZE }
 
 /**
@@ -63,11 +75,10 @@ export default function CommunicationCenterPage() {
 
   //#region Render
   const tabCount: Partial<Record<CommunicationTab, number>> = { messages: unreadMessages, notifications: unreadNotifications }
+  const counts: Record<CommunicationTab, number> = { messages: unreadMessages, notifications: unreadNotifications, alerts: 0, pastor: pastorPosts.data?.newCount ?? 0, prayer: wall.data?.totalCount ?? 0, newsletters: subscribed }
 
   return (
     <Stack gap={6}>
-      {/* Holds the title and its buttons at the top on every tab (the Prayer Requests form would otherwise take them). */}
-      <PageTitleBar />
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
@@ -78,27 +89,26 @@ export default function CommunicationCenterPage() {
           </Row>
         )}
       />
-      <Grid cols="kpi-5">
-        {/* Each tile opens the tab its count belongs to. */}
-        <StatCard id="cardUnreadMessages" label="Unread Messages" value={String(unreadMessages)} icon={<Icon as={MessageSquarePlus} />} to={tabPath('messages')} chevron={false} />
-        <StatCard id="cardNewNotifications" label="New Notifications" value={String(unreadNotifications)} icon={<Icon as={Bell} />} tone="info" to={tabPath('notifications')} chevron={false} />
-        <StatCard id="cardPastorPosts" label="New From The Pastor" value={String(pastorPosts.data?.newCount ?? 0)} icon={<Icon as={Mail} />} to={tabPath('pastor')} chevron={false} />
-        <StatCard id="cardNewsletterSubscriptions" label="Newsletter Subscriptions" value={String(subscribed)} icon={<Icon as={BookOpenText} />} tone="warning" to={tabPath('newsletters')} chevron={false} />
-        <StatCard id="cardPrayerWall" label="On The Prayer Wall" value={String(wall.data?.totalCount ?? 0)} icon={<Icon as={HandHeart} />} tone="danger" to={tabPath('prayer')} chevron={false} />
-      </Grid>
-      <Tabs
-        id="navCommunicationCenter"
-       
-        value={tab}
-        onChange={setTab}
-        items={COMMUNICATION_TABS.map((item) => ({ key: item.key, id: `tab${item.key.charAt(0).toUpperCase()}${item.key.slice(1)}`, label: tabLabel(item.label, tabCount[item.key]), icon: <Icon as={TAB_ICONS[item.key]} /> }))}
-      />
-      {tab === 'messages' && <MessagesTab pageTitle={PAGE_TITLE} composeOpen={composeOpen} preset={preset} onComposeChange={changeCompose} />}
-      {tab === 'notifications' && <NotificationsTab pageTitle={PAGE_TITLE} />}
-      {tab === 'alerts' && <AlertsTab pageTitle={PAGE_TITLE} />}
-      {tab === 'pastor' && <PastorBulletinTab pageTitle={PAGE_TITLE} onReply={openCompose} />}
-      {tab === 'prayer' && <PrayerRequestsTab pageTitle={PAGE_TITLE} />}
-      {tab === 'newsletters' && <NewslettersTab pageTitle={PAGE_TITLE} />}
+      <SectionPanel>
+        <PanelBody>
+          <Stack gap={4}>
+            <StatStrip id="stripCommunication" activeId={GLANCE.find((item) => item.tab === tab)?.id} items={GLANCE.map((item) => ({ id: item.id, label: item.label, value: intToText(counts[item.tab]), zero: counts[item.tab] === 0, icon: <Icon as={item.icon} />, onSelect: () => { setTab(item.tab) } }))} />
+            <TabbedPanel
+              id="navCommunicationCenter"
+              value={tab}
+              onChange={setTab}
+              items={COMMUNICATION_TABS.map((item) => ({ key: item.key, id: `tab${item.key.charAt(0).toUpperCase()}${item.key.slice(1)}`, label: tabLabel(item.label, tabCount[item.key]), icon: <Icon as={TAB_ICONS[item.key]} /> }))}
+            >
+              {tab === 'messages' && <MessagesTab pageTitle={PAGE_TITLE} composeOpen={composeOpen} preset={preset} onComposeChange={changeCompose} />}
+              {tab === 'notifications' && <NotificationsTab pageTitle={PAGE_TITLE} />}
+              {tab === 'alerts' && <AlertsTab pageTitle={PAGE_TITLE} />}
+              {tab === 'pastor' && <PastorBulletinTab pageTitle={PAGE_TITLE} onReply={openCompose} />}
+              {tab === 'prayer' && <PrayerRequestsTab pageTitle={PAGE_TITLE} />}
+              {tab === 'newsletters' && <NewslettersTab pageTitle={PAGE_TITLE} />}
+            </TabbedPanel>
+          </Stack>
+        </PanelBody>
+      </SectionPanel>
       <PrayerRequestModal open={prayerOpen} pageTitle={PAGE_TITLE} onClose={() => { setPrayerOpen(false) }} />
     </Stack>
   )

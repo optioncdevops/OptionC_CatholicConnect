@@ -30,8 +30,7 @@ export function DashboardInstitutionsCard({ institutions }: DashboardInstitution
   return (
     <PortalCard
       id="crdDashboardInstitutions"
-      title="Institutions Report"
-      description="Owned, supported and located-in institutions, and the leading types"
+      title="Institutions Report"
       icon={<Icon as={School} size="md" />}
       actions={<CardLink id="lnkDashboardInstitutionsReport" to={INSTITUTION_REPORT_PATH} arrow description="View the institution report">View Report</CardLink>}
     >

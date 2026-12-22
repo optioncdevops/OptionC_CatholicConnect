@@ -11,7 +11,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Job
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets where the item belongs: the diocese of a vicariate, "vicariate, diocese" of a parish, "{kind}, {diocese}" of a ministry body, the
+        /// Gets or sets where the item belongs: the diocese of a parish, "parish, diocese" of a school, "{kind}, {diocese}" of a ministry body, the
         /// abbreviation of a congregation, or null.
         /// </summary>
         public string? ParentName { get; set; }
@@ -24,7 +24,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Job
     public class AudiencePlaceResult: AudienceItemResult
     {
         /// <summary>
-        /// Gets or sets the kind of place (AudienceKind: 0 Everyone, 1 diocese, 2 vicariate, 3 parish).
+        /// Gets or sets the kind of place (AudienceKind: 0 Everyone, 1 diocese, 3 parish, 4 school).
         /// </summary>
         public int PlaceKind { get; set; }
 
@@ -108,7 +108,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Job
 
         /// <summary>
         /// Gets or sets a value indicating whether the poster may choose any place (a Diocese or Organization Poster); false for a Parish Poster, who chooses only
-        /// its own parish, deanery and diocese.
+        /// its own parish and diocese (a School Poster: also its school).
         /// </summary>
         public bool AnyPlace { get; set; }
 

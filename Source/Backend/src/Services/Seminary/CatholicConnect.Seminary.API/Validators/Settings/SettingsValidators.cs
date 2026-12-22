@@ -11,7 +11,7 @@ namespace CatholicConnect.Seminary.API.Validators.Settings
         public YearLevelDTOValidator()
         {
             RuleFor(input => input.Id).GreaterThanOrEqualTo(0).WithMessage(SeminaryMessages.RecordRequired);
-            RuleFor(input => input.Name).Must(name => !string.IsNullOrWhiteSpace(name)).WithMessage(SeminaryMessages.NameRequired).MaximumLength(SetupLimits.YearLevelNameMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
+            RuleFor(input => input.Name).Must(name => !string.IsNullOrWhiteSpace(name)).WithMessage(SeminaryMessages.YearLevelRequired).MaximumLength(SetupLimits.YearLevelNameMaxLength).WithMessage(SeminaryMessages.FieldTooLong);
             RuleFor(input => input.StageId).InclusiveBetween(SetupLimits.StageFirstPpf, SetupLimits.StageMinorPathway).WithMessage(SeminaryMessages.StageInvalid);
         }
     }

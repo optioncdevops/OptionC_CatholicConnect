@@ -175,7 +175,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
       <FormSection id="sectionSponsor" title="Sponsor">
         <FormGrid>
           <FormTextField control={control} id="txtSponsorName" name="name" label="Sponsor Name" required autoFocus placeholder="Enter sponsor name" maxLength={SPONSOR_FIELD_LIMITS.name} disabled={!canChange} autoComplete="off" />
-          <FormSelect control={control} id="ddlSponsorshipType" name="sponsorshipType" label="Type Of Sponsorship" required clearable={false} searchable={false} placeholder="Select type of sponsorship" options={typeOptions} loading={types.isFetching} disabled={!canChange} />
+          <FormSelect control={control} id="ddlSponsorshipType" name="sponsorshipType" label="Type Of Sponsorship" required clearable={false} placeholder="Select type of sponsorship" options={typeOptions} loading={types.isFetching} disabled={!canChange} />
         </FormGrid>
       </FormSection>
 

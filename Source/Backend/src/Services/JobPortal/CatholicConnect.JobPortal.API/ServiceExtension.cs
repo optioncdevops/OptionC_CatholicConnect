@@ -16,11 +16,8 @@ namespace CatholicConnect.JobPortal.API
             ArgumentNullException.ThrowIfNull(services);
             ArgumentNullException.ThrowIfNull(configuration);
 
-            // SQL Server through Dapper: QueryText.cs (SQL text), StoredProcedure.cs (procedure names) and Params.cs (parameter names) of the Infrastructure project
+            // SQL Server through Dapper on CFRSaaSApps (ConnectionStrings:ConnString, the JobPortal schema; JP11): QueryText.cs (SQL text), StoredProcedure.cs (procedure names) and Params.cs (parameter names) of the Infrastructure project
             services.AddScoped<IDapperHandler, DapperHandler>();
-
-            // The Donor and Event database (ConnectionStrings:EdConnString, optionccom_ed), read only: the organization users of an e-mail at sign-in
-            services.AddScoped<IEdDapperHandler, EdDapperHandler>();
 
             // Infrastructure
             services.AddScoped<IJobPortalRepository, JobPortalRepository>();
@@ -87,9 +84,6 @@ namespace CatholicConnect.JobPortal.API
 
             // Mail (SMTPMailConfig)
             services.AddMailServiceSetup(configuration);
-
-            // Forgot / reset password: the address of the reset page (PasswordReset:ResetUrl)
-            services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
             // Uploaded files ({ApplicationFilePath:Doc_BasePath}\JobPortal)
             services.AddFileHandlerSetup(configuration, JobPortalFilePaths.PortalFolder);

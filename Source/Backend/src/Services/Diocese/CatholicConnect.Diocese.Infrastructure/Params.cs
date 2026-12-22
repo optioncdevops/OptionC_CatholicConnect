@@ -370,6 +370,9 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Diocese
         {
+            /// <summary>The country calling code of the landline number (+1, +91).</summary>
+            public const string LandlineCountryCode = "@LandlineCountryCode";
+
             /// <summary>The motto.</summary>
             public const string Motto = "@Motto";
 

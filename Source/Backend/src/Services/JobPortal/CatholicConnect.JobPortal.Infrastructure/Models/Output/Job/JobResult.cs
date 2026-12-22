@@ -345,12 +345,12 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Job
     }
 
     /// <summary>
-    /// One unit the poster may hire for (JobPortal.fn_PosterHiringUnit): the poster's unit first, then the institutions it sponsors.
+    /// One unit the poster may hire for (JobPortal.fn_PosterHiringUnit): the poster's own unit.
     /// </summary>
     public class HiringUnitResult
     {
         /// <summary>
-        /// Gets or sets the kind (HiringKind: 1 diocese, 2 parish, 3 organization, 4 institution).
+        /// Gets or sets the kind (HiringKind: 1 diocese, 2 parish, 3 school).
         /// </summary>
         public int HiringKind { get; set; }
 

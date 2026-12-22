@@ -70,7 +70,7 @@ function CredentialForm({ row, staffId, kind, pageTitle, onClose }: CredentialFo
   return (
     <Form id="formStaffCredential" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormGrid cols={3}>
-        <FormSelect id="ddlCredentialType" control={control} name="credentialTypeId" label="Credential Type" required placeholder="Select credential type" searchable={false} options={typeOptions} />
+        <FormSelect id="ddlCredentialType" control={control} name="credentialTypeId" label="Credential Type" required placeholder="Select credential type" options={typeOptions} />
         <FormTextField id="txtCredentialNumber" control={control} name="number" label="Number" autoFocus placeholder="Enter number" maxLength={STAFF_TRACKING_FIELD_LIMITS.number} />
         <FormTextField id="txtCredentialIssuedBy" control={control} name="issuedBy" label="Issued By" placeholder="Enter issued by" maxLength={STAFF_TRACKING_FIELD_LIMITS.issuedBy} />
         <Show when={isCatechist}>

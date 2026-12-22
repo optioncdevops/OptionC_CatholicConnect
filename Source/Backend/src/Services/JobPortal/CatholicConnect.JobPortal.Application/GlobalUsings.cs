@@ -4,7 +4,6 @@ global using System.Net;
 global using System.Text;
 
 global using Microsoft.AspNetCore.Http;
-global using Microsoft.Extensions.Hosting;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
 
@@ -86,5 +85,4 @@ global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
-global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;

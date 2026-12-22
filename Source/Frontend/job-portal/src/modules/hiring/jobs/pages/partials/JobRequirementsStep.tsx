@@ -23,9 +23,9 @@ export function JobRequirementsStep({ footer, control, experienceLevels, educati
   return (
     <FormSection footer={footer} id="sectionJobRequirements" title="Requirements">
       <FormGrid cols={3}>
-        <FormSelect control={control} id="ddlJobExperienceLevel" name="experienceLevelId" label="Experience Level" placeholder="Select experience level" options={experienceLevels} searchable={false} />
-        <FormSelect control={control} id="ddlJobEducationLevel" name="educationLevelId" label="Education Level" placeholder="Select education level" options={educationLevels} searchable={false} />
-        <FormMultiSelect control={control} id="ddlJobSkills" name="skillIds" label="Skills" hint={JOB_HINTS.skills} placeholder="Select skills" options={skills} scrollable />
+        <FormSelect control={control} id="ddlJobExperienceLevel" name="experienceLevelId" label="Experience Level" placeholder="Select experience level" options={experienceLevels} />
+        <FormSelect control={control} id="ddlJobEducationLevel" name="educationLevelId" label="Education Level" placeholder="Select education level" options={educationLevels} />
+        <FormMultiSelect control={control} id="ddlJobSkills" name="skillIds" label="Skills" hint={JOB_HINTS.skills} placeholder="Select skills" options={skills} />
         <FormTagInput control={control} id="txtJobLanguages" name="languages" label="Languages" hint={JOB_HINTS.languages} placeholder="Enter a language" maxTags={JOB_FIELD_LIMITS.languagesMax} />
         <FormSpan>
           <FormTagInput control={control} id="txtJobRequirements" name="requirements" label="Other Requirements" hint={JOB_HINTS.requirements} placeholder="Enter a requirement" maxTags={JOB_FIELD_LIMITS.requirementsMax} />

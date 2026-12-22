@@ -9,11 +9,11 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.Job
         private readonly JobAudienceDTOValidator _validator = new();
 
         /// <summary>Validates an audience changed by the test and returns the error messages.</summary>
-        /// <param name="change">The change to a valid audience of a diocese, a deanery and a parish.</param>
+        /// <param name="change">The change to a valid audience of a diocese, a school and a parish.</param>
         /// <returns>The error messages, without duplicates.</returns>
         private List<string> ErrorsOf(Action<JobAudienceDTO> change)
         {
-            var audience = new JobAudienceDTO { JobId = 5, Places = [Place(AudienceKind.Diocese, 21), Place(AudienceKind.Vicariate, 7), Place(AudienceKind.Parish, 1001)], Groups = [], Version = 1_765_000_000_000 };
+            var audience = new JobAudienceDTO { JobId = 5, Places = [Place(AudienceKind.Diocese, 21), Place(AudienceKind.School, 7), Place(AudienceKind.Parish, 1001)], Groups = [], Version = 1_765_000_000_000 };
             change(audience);
             return [.. _validator.Validate(audience).Errors.Select(error => error.ErrorMessage).Distinct()];
         }
@@ -95,10 +95,11 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.Job
 
         [Theory]
         [InlineData(-1, 1)]
-        [InlineData(4, 1)]
+        [InlineData(2, 1)]
+        [InlineData(5, 1)]
         [InlineData(0, 5)]
         [InlineData(1, 0)]
-        [InlineData(2, -3)]
+        [InlineData(4, -3)]
         [InlineData(3, 0)]
         public void Validate_BadKindOrId_IsRefused(int kind, int id)
         {
@@ -200,8 +201,8 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.Job
 
         [Theory]
         [InlineData((int)AudienceKind.Diocese)]
-        [InlineData((int)AudienceKind.Vicariate)]
         [InlineData((int)AudienceKind.Parish)]
+        [InlineData((int)AudienceKind.School)]
         public void Validate_EachKind_IsValid(int kind)
         {
             Assert.Empty(ErrorsOf(query => query.PlaceKind = kind));
@@ -221,7 +222,8 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.Job
 
         [Theory]
         [InlineData((int)AudienceKind.Everyone)]
-        [InlineData(4)]
+        [InlineData(2)]
+        [InlineData(5)]
         public void Validate_BadKind_IsRefused(int kind)
         {
             Assert.Equal([JobPortalMessages.PlaceKindInvalid], ErrorsOf(query => query.PlaceKind = kind));

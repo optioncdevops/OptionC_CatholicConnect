@@ -13,6 +13,7 @@ import {
   themeRichTextDisabledShellClass,
 } from "@designSystem/theme/styles/componentStyle";
 import { FormFieldLabel } from "../FormFieldLabel";
+import { CharacterCount } from "../TextareaField";
 import type {
   RichTextEditorProps,
   RichTextToolbarState,
@@ -110,15 +111,20 @@ function RichTextEditorField({
 
   return (
     <div className={cn(themeFieldWrapperClass, className)}>
-      <FormFieldLabel
-        label={label}
-        htmlFor={fieldId}
-        required={required}
-        optional={optional}
-        error={!!error}
-        infoTooltip={infoTooltip}
-        hideLabel={hideLabel}
-      />
+      <div className={cn(maxLength !== undefined && "flex items-start justify-between gap-3")}>
+        <FormFieldLabel
+          label={label}
+          htmlFor={fieldId}
+          required={required}
+          optional={optional}
+          error={!!error}
+          infoTooltip={infoTooltip}
+          hideLabel={hideLabel}
+        />
+        {maxLength !== undefined ? (
+          <CharacterCount length={plainLength} maxLength={maxLength} />
+        ) : null}
+      </div>
 
       <div
         className={cn(
@@ -148,22 +154,42 @@ function RichTextEditorField({
           contentEditable={!isEditingDisabled}
           suppressContentEditableWarning
           data-placeholder={placeholder}
-          onInput={() => {
-            if (maxLength !== undefined) {
-              const len = editorRef.current?.textContent?.length ?? 0;
-              if (len > maxLength) {
-                document.execCommand("undo");
-                return;
-              }
+          onBeforeInput={(event) => {
+            // At the limit, typed characters are refused before they reach the text (nothing typed so far is touched); a selection being replaced frees its own length.
+            if (maxLength === undefined) {return;}
+            const typed = event.data;
+            const room = maxLength - (editorRef.current?.textContent?.length ?? 0) + (window.getSelection()?.toString().length ?? 0);
+            if (typed.length > room) {
+              event.preventDefault();
+              if (room > 0) {document.execCommand("insertText", false, typed.slice(0, room));}
             }
-            emitChange();
           }}
+          onPaste={(event) => {
+            // A paste longer than the room left is cut to fit (as plain text); a paste that fits keeps its formatting.
+            if (maxLength === undefined) {return;}
+            const text = event.clipboardData.getData("text/plain");
+            const room = maxLength - (editorRef.current?.textContent?.length ?? 0) + (window.getSelection()?.toString().length ?? 0);
+            if (text.length > room) {
+              event.preventDefault();
+              if (room > 0) {document.execCommand("insertText", false, text.slice(0, room));}
+            }
+          }}
+          onDrop={(event) => {
+            // A drop that would pass the limit is refused.
+            if (maxLength === undefined) {return;}
+            const text = event.dataTransfer.getData("text/plain");
+            if ((editorRef.current?.textContent?.length ?? 0) + text.length > maxLength) {event.preventDefault();}
+          }}
+          onInput={emitChange}
           onBlur={emitChange}
           onKeyUp={refreshToolbar}
           onMouseUp={refreshToolbar}
           style={{ minHeight }}
           className={cn(
             "rich-text-editor__content px-3 py-2 text-foreground outline-none",
+            // The same content styles as RichTextView: the base reset hides list markers, link colour and quote indent, so lists, links and indent showed no change.
+            "[&_a]:text-primary-600 dark:[&_a]:text-primary-300 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-line-strong [&_blockquote]:pl-3 [&_h1]:text-xl",
+            "[&_h1]:font-semibold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc",
             themeFormControlTextClass,
             "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/25",
             "empty:before:pointer-events-none empty:before:text-[13px] empty:before:text-slate-400 empty:before:content-[attr(data-placeholder)] dark:empty:before:text-slate-500",
@@ -177,18 +203,7 @@ function RichTextEditorField({
         />
       </div>
 
-      <div className="flex items-start justify-between gap-2">
-        {helperText ? (
-          <p className={themeHelperClass}>{helperText}</p>
-        ) : (
-          <span />
-        )}
-        {maxLength !== undefined ? (
-          <span className={cn(themeHelperClass, "shrink-0 tabular-nums")}>
-            {plainLength}/{maxLength}
-          </span>
-        ) : null}
-      </div>
+      {helperText ? <p className={themeHelperClass}>{helperText}</p> : null}
 
       {error ? (
         <p className="text-xs text-danger-600 dark:text-danger-400">{error}</p>

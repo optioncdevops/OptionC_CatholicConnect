@@ -27,7 +27,7 @@ export function AddSupportingParishModal({ institutionId, pageTitle, onClose }: 
   //#endregion
 
   //#region Form
-  const { control, handleSubmit } = useForm<InstitutionParishFormValues>({ resolver: zodResolver(institutionParishSchema), defaultValues: { parishId: '', startedOn: todayIsoDate(), notes: '' } })
+  const { control, handleSubmit } = useForm<InstitutionParishFormValues>({ mode: 'onChange', resolver: zodResolver(institutionParishSchema), defaultValues: { parishId: '', startedOn: todayIsoDate(), notes: '' } })
   //#endregion
 
   //#region Handlers

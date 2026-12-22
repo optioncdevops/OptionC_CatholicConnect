@@ -399,7 +399,7 @@ namespace CatholicConnect.JobPortal.API.Controllers.Job
         /// <response code="403">The account is not a current Poster.</response>
         /// <response code="404">No such job in the poster's unit.</response>
         /// <response code="409">The job is Closed.</response>
-        /// <response code="422">The hiring unit is not allowed, or a chosen option no longer exists.</response>
+        /// <response code="422">The hiring unit is not allowed, a chosen option no longer exists, or the closing date of a scheduled job is before its publish date.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.JobPortal.UpdateJob)]

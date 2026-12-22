@@ -33,6 +33,7 @@ export function HouseQuickAddModal({ kind, presenceId, pageTitle, onSaved, onClo
 
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<CongregationHouseQuickAddValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationHouseQuickAddSchema),
     defaultValues: EMPTY_HOUSE_QUICK_ADD,
   })
@@ -66,7 +67,6 @@ export function HouseQuickAddModal({ kind, presenceId, pageTitle, onSaved, onClo
           label="House Type"
           required
           placeholder="Select house type"
-          searchable={false}
           options={toLookupOptions(options.data?.houseTypes ?? [])}
           loading={options.isFetching}
         />

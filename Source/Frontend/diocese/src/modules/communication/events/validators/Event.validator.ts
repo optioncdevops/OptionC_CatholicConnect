@@ -1,18 +1,19 @@
 import { z } from 'zod'
-import { shiftIsoDate } from '@app/utilities/dateFormat'
+import { richTextLength } from '@app/utilities/richText'
+import { shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { EventFile } from '../types/Event.types'
 
 /** The column sizes of dbo.ChurchEvent and the rules of the ChurchEvent validators (DPCommon, Events contract section 1); the API is authoritative. */
 export const EVENT_FIELD_LIMITS = Object.freeze({
-  title: 200, scheduleNote: 200, venueName: 200, address: 500, url: 500, shortDescription: 500, description: 100000, costInfo: 500, contactName: 150,
+  title: 200, scheduleNote: 200, venueName: 200, address: 500, url: 500, shortDescription: 500, description: 100000, descriptionText: 1000, costInfo: 500, contactName: 150,
   contactEmail: 256, contactPhone: 30, maxLengthDays: 31, recurrenceMaxMonths: 12,
 } as const)
 
-/** The file rules of the API: the banner and the gallery JPEG or PNG of at most 5 MB (at most 20 gallery images), one flyer JPEG, PNG or PDF of at most 10 MB. */
+/** The file rules of the API: the banner and the gallery JPEG or PNG (at most 20 gallery images) and one flyer JPEG, PNG or PDF, each at most 1 MB on this form (the API allows 5 MB and 10 MB). */
 export const EVENT_FILE_LIMITS = Object.freeze({
-  image: { maxSizeMb: 5, extensions: ['jpg', 'jpeg', 'png'], maxCount: 20 },
-  flyer: { maxSizeMb: 10, extensions: ['jpg', 'jpeg', 'png', 'pdf'], maxCount: 1 },
+  image: { maxSizeMb: 1, extensions: ['jpg', 'jpeg', 'png'], maxCount: 20 },
+  flyer: { maxSizeMb: 1, extensions: ['jpg', 'jpeg', 'png', 'pdf'], maxCount: 1 },
 } as const)
 
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Archived. */
@@ -53,9 +54,12 @@ export const EVENT_MESSAGES = Object.freeze({
   recurrenceInvalid: 'Recurrence Is Not Valid.',
   recurrenceUntilRequired: 'Repeat Until Is Required For A Repeating Event.',
   recurrenceUntilRange: 'Repeat Until Must Be After Start Date And At Most One Year After It.',
+  recurrenceUntilTooSoonWeekly: 'Repeat Until Must Be At Least One Week After End Date.',
+  recurrenceUntilTooSoonMonthly: 'Repeat Until Must Be At Least One Month After End Date.',
   shortDescriptionRequired: 'Short Description Is Required.',
   shortDescriptionTooLong: 'Short Description Must Be 500 Characters Or Fewer.',
   descriptionTooLong: 'Description Must Be 100,000 Characters Or Fewer.',
+  descriptionTextTooLong: 'Description Must Be 1,000 Characters Or Fewer.',
   registrationUrlInvalid: 'Registration URL Must Be A Valid Http Or Https Link Of At Most 500 Characters.',
   registrationDeadlineAfterStart: 'Registration Deadline Must Not Be After Start Date.',
   costInfoTooLong: 'Cost Must Be 500 Characters Or Fewer.',
@@ -68,9 +72,9 @@ export const EVENT_MESSAGES = Object.freeze({
   expiresAtBeforePublish: 'Expires At Must Be After Publish At.',
   parishesRequired: 'Select All Parishes Or At Least One Parish.',
   tooManyFiles: 'An Event Holds At Most 20 Gallery Images.',
-  imageTooLarge: 'Image Must Be 5 MB Or Smaller.',
+  imageTooLarge: 'Image Must Be 1 MB Or Smaller.',
   imageInvalidType: 'Image Must Be A PNG Or JPEG Image.',
-  flyerTooLarge: 'Flyer Must Be 10 MB Or Smaller.',
+  flyerTooLarge: 'Flyer Must Be 1 MB Or Smaller.',
   flyerInvalidType: 'Flyer Must Be A PNG Or JPEG Image Or A PDF File.',
 } as const)
 
@@ -112,7 +116,7 @@ export const eventSchema = z
     recurrence: z.string().min(1, EVENT_MESSAGES.recurrenceInvalid),
     recurrenceUntil: z.string(),
     shortDescription: z.string().trim().min(1, EVENT_MESSAGES.shortDescriptionRequired).max(EVENT_FIELD_LIMITS.shortDescription, EVENT_MESSAGES.shortDescriptionTooLong),
-    description: z.string().max(EVENT_FIELD_LIMITS.description, EVENT_MESSAGES.descriptionTooLong),
+    description: z.string().max(EVENT_FIELD_LIMITS.description, EVENT_MESSAGES.descriptionTooLong).refine((html) => richTextLength(html) <= EVENT_FIELD_LIMITS.descriptionText, EVENT_MESSAGES.descriptionTextTooLong),
     isRegistrationRequired: z.boolean(),
     registrationUrl: z.string().trim(),
     registrationDeadline: z.string(),
@@ -141,6 +145,8 @@ export const eventSchema = z
       if (v.recurrenceUntil === '') ctx.addIssue({ code: 'custom', path: ['recurrenceUntil'], message: EVENT_MESSAGES.recurrenceUntilRequired })
       else if (v.startDate !== '' && (v.recurrenceUntil <= v.startDate || v.recurrenceUntil > shiftIsoDate(v.startDate, EVENT_FIELD_LIMITS.recurrenceMaxMonths))) {
         ctx.addIssue({ code: 'custom', path: ['recurrenceUntil'], message: EVENT_MESSAGES.recurrenceUntilRange })
+      } else if (v.recurrenceUntil < eventFirstRepeatDate(v.startDate, v.endDate, v.recurrence)) {
+        ctx.addIssue({ code: 'custom', path: ['recurrenceUntil'], message: v.recurrence === EVENT_RECURRENCE.monthly ? EVENT_MESSAGES.recurrenceUntilTooSoonMonthly : EVENT_MESSAGES.recurrenceUntilTooSoonWeekly })
       }
     }
     if (v.isRegistrationRequired) {
@@ -167,8 +173,8 @@ export interface EventFilesCheck {
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
 
 /**
- * The files of a kind (`EVENT_FILE_KIND`) that may be added to an event that already holds `existing`: a gallery image JPEG or PNG of at most 5 MB and no more
- * than the room left of 20; the flyer one JPEG, PNG or PDF of at most 10 MB (a new flyer replaces the stored one, so there is always room for one). A file of the
+ * The files of a kind (`EVENT_FILE_KIND`) that may be added to an event that already holds `existing`: a gallery image JPEG or PNG of at most 1 MB and no more
+ * than the room left of 20; the flyer one JPEG, PNG or PDF of at most 1 MB (a new flyer replaces the stored one, so there is always room for one). A file of the
  * wrong type or size is left out; past the room the rest is left out. The server checks the bytes and the count again.
  */
 export const validateEventFiles = (existing: EventFile[], next: File[], kind: number): EventFilesCheck => {
@@ -218,3 +224,28 @@ export const eventNewsCategorySchema = z.object({
 
 /** The Convert To News dialog: a news category is chosen; whether the event may be converted (published, finished, not converted yet) is decided by the server. */
 export const eventConvertToNewsSchema = z.object({ categoryId: z.string().min(1, EVENT_CONVERT_MESSAGES.categoryRequired) })
+
+/**
+ * The calendar bounds of the schedule dates, the same rules as the schema: Start Date not in the past (a new event) and not after End Date, End Date from Start Date to at most the longest event,
+ * Repeat Until from the first repeat (one week or one month after End Date), not in the past, and at most a year after Start Date. Empty text where a date is not
+ * chosen yet.
+ */
+export const eventDateBounds = (startDate: string, endDate: string, recurrence: string) => {
+  const today = todayIsoDate()
+  const firstRepeat = eventFirstRepeatDate(startDate, endDate, recurrence)
+  return {
+    startMin: today,
+    startMax: endDate,
+    endMin: startDate,
+    endMax: startDate === '' ? '' : shiftIsoDate(startDate, 0, EVENT_FIELD_LIMITS.maxLengthDays),
+    untilMin: firstRepeat > today ? firstRepeat : today,
+    untilMax: startDate === '' ? '' : shiftIsoDate(startDate, EVENT_FIELD_LIMITS.recurrenceMaxMonths),
+  }
+}
+
+/** The first day the event repeats: one week (Weekly) or one month (Monthly) after End Date, or Start Date when End Date is empty; '' with no date or no recurrence. */
+export function eventFirstRepeatDate(startDate: string, endDate: string, recurrence: string): string {
+  const base = endDate !== '' ? endDate : startDate
+  if (base === '' || recurrence === EVENT_RECURRENCE.none) return ''
+  return recurrence === EVENT_RECURRENCE.monthly ? shiftIsoDate(base, 1) : shiftIsoDate(base, 0, 7)
+}

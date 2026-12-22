@@ -261,7 +261,7 @@ export default function MakeDonationPage() {
               <Show when={!isOrganization}>
                 <FormSection id="sectionFrequency" icon={<Icon as={Repeat} />} title="Donation Frequency">
                   <FormGrid>
-                    <FormSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} clearable={false} searchable={false} />
+                    <FormSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} clearable={false} />
                     <Show when={frequency === FREQUENCY_IDS.scheduled}>
                       <FormTextField id="dtpTransactionOn" control={control} name="transactionOn" label="Date" type="date" required min={today} placeholder="Select date" />
                     </Show>

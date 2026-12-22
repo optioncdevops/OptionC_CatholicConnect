@@ -1,0 +1,243 @@
+# CatholicConnect - reusable backend pipeline: one gateway or one API service.
+# Called by backend-{component}.yml. Runbook: Doc/Operations/Deployment.md
+#
+# Order: TEST first -> only when every test passes: PUBLISH -> (push to master only) DEPLOY to IIS.
+# A pull request runs test + publish, never deploy.
+#
+# The package of an API never carries web.config, appsettings*.json or *.pdb: the first two are server-owned
+# (the committed appsettings.{Env}.json files hold placeholders), the debug symbols are not needed on the server.
+
+name: Shared - Backend (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      # ============================================================================================
+      # WHERE THE TEST AND BUILD RUN (one place): a JSON list of runner labels.
+      # Default: your own Windows runner (the labels of the deploy job), so GitHub bills no runner minutes.
+      # '["windows-latest"]' would use a GitHub-hosted machine again, billed per minute
+      # on a private repository (Windows at twice the Linux rate). Windows only: the steps run in Windows PowerShell.
+      # ============================================================================================
+      runner:
+        description: 'JSON list of runner labels for the test and build job: ["self-hosted","windows"] (default) or a GitHub-hosted one such as ["windows-latest"]'
+        required: false
+        type: string
+        default: '["self-hosted","windows"]'
+      component:
+        description: 'Gateway or the service name (folder under src/Services), e.g. Diocese'
+        required: true
+        type: string
+      project:
+        description: 'Path of the API .csproj, relative to Source/Backend'
+        required: true
+        type: string
+      test-paths:
+        description: 'Space separated test folders, relative to Source/Backend; every .csproj under them is run'
+        required: true
+        type: string
+      target:
+        description: 'Server folder under C:\Inetpub\vhosts\newoptionc. Empty = built and tested but not deployed'
+        required: false
+        type: string
+        default: ''
+      health-check:
+        description: 'GET vars.LIVE_GATEWAY_URL after the deployment (the gateway)'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  # ---------------------------------------------------------------- TEST, THEN PUBLISH
+  build:
+    name: Test and publish ${{ inputs.component }}
+    # a pull request is only tested and built when it comes from dev of THIS repository (the dev -> master pull request); any other
+    # pull request skips this job. The job runs on the self-hosted server, so a pull request from a fork (even from a branch also
+    # named dev) must never run its code there: hence the repository check.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        # Windows PowerShell 5.1: part of every Windows machine, so the self-hosted server needs no Git Bash.
+        # A native command (dotnet, npm) does not stop the script when it fails: every one is followed by a $LASTEXITCODE check.
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        env:
+          # the runner's own tool folder: the runner service cannot write to the default C:\Program Files\dotnet.
+          # The SDK is downloaded on the first run and reused after that.
+          DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}\dotnet
+        with:
+          dotnet-version: '10.0.x'
+
+      # 1. TESTS - warnings are errors (Directory.Build.props). Nothing below runs when one test fails.
+      - name: Test
+        working-directory: Source/Backend
+        env:
+          TEST_PATHS: ${{ inputs.test-paths }}
+        run: |
+          $found = $false
+          foreach ($dir in ($env:TEST_PATHS -split '\s+' | Where-Object { $_ })) {
+            foreach ($proj in (Get-ChildItem -Path $dir -Recurse -File -Filter '*.csproj' | Sort-Object FullName)) {
+              $found = $true
+              Write-Host "::group::Test $($proj.FullName)"
+              dotnet test $proj.FullName -c Release --logger trx --results-directory (Join-Path $env:GITHUB_WORKSPACE "test-results\$($proj.BaseName)")
+              $code = $LASTEXITCODE
+              Write-Host '::endgroup::'
+              if ($code -ne 0) { throw "dotnet test failed ($code): $($proj.FullName)" }
+            }
+          }
+          if (-not $found) {
+            Write-Host "::error::No test project found under: $env:TEST_PATHS"
+            exit 1
+          }
+          exit 0
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ inputs.component }}
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # 2. PUBLISH - only reached when the tests passed
+      - name: Publish
+        working-directory: Source/Backend
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          $out = Join-Path $env:GITHUB_WORKSPACE 'publish'
+          dotnet publish $env:PROJECT -c Release -o $out -p:DebugType=None -p:DebugSymbols=false
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE): $env:PROJECT" }
+          # skipped files: debug symbols, web.config and appsettings*.json (server-owned)
+          $skipped = @(Get-ChildItem -Path $out -Recurse -File -Filter '*.pdb') +
+                     @(Get-ChildItem -Path $out -File | Where-Object { $_.Name -eq 'web.config' -or $_.Name -like 'appsettings*.json' })
+          foreach ($file in $skipped) {
+            Write-Host "removed $($file.FullName)"
+            Remove-Item -LiteralPath $file.FullName -Force
+          }
+          if (-not (Get-ChildItem -Path $out -Force | Select-Object -First 1)) { throw "The publish folder is empty: $out" }
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-${{ inputs.component }}
+          path: publish
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---------------------------------------------------------------- DEPLOY
+  deploy:
+    name: Deploy ${{ inputs.component }} to IIS (Live)
+    needs: build
+    if: github.event_name != 'pull_request' && inputs.target != ''
+    runs-on: [self-hosted, windows]
+    environment: production        # add required reviewers to this environment to approve every deployment
+    timeout-minutes: 20
+    # one deployment of a component at a time; a newer push waits instead of cancelling a running deployment
+    concurrency:
+      group: deploy-backend-${{ inputs.component }}
+      cancel-in-progress: false
+    steps:
+      - name: Clean the work folder
+        shell: powershell
+        run: Remove-Item -Recurse -Force package -ErrorAction SilentlyContinue
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-${{ inputs.component }}
+          path: package
+
+      - name: Deploy to IIS
+        shell: powershell
+        env:
+          COMPONENT: ${{ inputs.component }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base        = 'C:\Inetpub\vhosts\newoptionc'
+          $name        = $env:COMPONENT
+          $target      = Join-Path $base $env:TARGET
+          $source      = Join-Path $PWD 'package'
+          $backupRoot  = Join-Path $base "_deploy_backups\backend-$name"
+          $backup      = Join-Path $backupRoot $env:GITHUB_RUN_NUMBER
+          $keepBackups = 2          # the 2 newest backups: this deployment's (the version live before it) and the one before; older ones are deleted
+
+          # --- pre-checks: nothing changes unless the package and the site folder exist
+          if (-not (Test-Path $source)) { throw "Package not found: $source" }
+          if (-not (Test-Path $target)) { throw "Folder not found on server: $target" }
+
+          # robocopy exit codes 0-7 are success, 8 and above are failures
+          function Invoke-Copy([string]$from, [string]$to, [string[]]$extra) {
+            $rcArgs = @($from, $to, '/MIR', '/R:2', '/W:3', '/NFL', '/NDL', '/NP') + $extra
+            & robocopy @rcArgs | Out-Host
+            if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE): $from -> $to" }
+          }
+          # server-owned files and folders: never overwritten, never deleted by /MIR
+          $keep = @('/XF', 'web.config', 'appsettings*.json', 'app_offline.htm', '*.pdb', '/XD', 'logs', 'Logs', 'serilogs')
+
+          # --- backup what IIS serves today (used for the automatic rollback)
+          Write-Host "=== backup $name ==="
+          Invoke-Copy $target $backup @('/XD', 'logs', 'Logs', 'serilogs')
+
+          # --- take the API offline: app_offline.htm makes IIS stop it and release its DLLs
+          $offline = Join-Path $target 'app_offline.htm'
+          Set-Content -Path $offline -Value '<html><body>Updating, back in a minute.</body></html>'
+          Start-Sleep -Seconds 5
+
+          $failed = $false
+          try {
+            Write-Host "=== $name -> $target ==="
+            Invoke-Copy $source $target $keep
+          }
+          catch {
+            Write-Host "::error::$_"
+            $failed = $true
+            Write-Host "=== rollback: restoring the backup of $name ==="
+            try { Invoke-Copy $backup $target $keep }
+            catch { Write-Host "::error::Rollback failed for ${name}: $_ (backup: $backup)" }
+          }
+          finally {
+            Remove-Item $offline -ErrorAction SilentlyContinue
+          }
+
+          # --- keep only the newest backups of this component
+          if (Test-Path $backupRoot) {
+            Get-ChildItem $backupRoot -Directory |
+              Sort-Object { [int]($_.Name -replace '\D', '0') } -Descending |
+              Select-Object -Skip $keepBackups |
+              Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+          if ($failed) { exit 1 }
+          Write-Host "Deployed: $name"
+          exit 0
+
+      - name: Health check (gateway)
+        if: inputs.health-check && vars.LIVE_GATEWAY_URL != ''
+        shell: powershell
+        env:
+          GATEWAY_URL: ${{ vars.LIVE_GATEWAY_URL }}
+        run: |
+          $ok = $false
+          for ($i = 1; $i -le 10 -and -not $ok; $i++) {
+            try {
+              $r = Invoke-WebRequest -Uri $env:GATEWAY_URL -UseBasicParsing -TimeoutSec 15
+              $ok = ($r.StatusCode -eq 200)
+            } catch { Write-Host "Attempt ${i}: $($_.Exception.Message)" }
+            if (-not $ok) { Start-Sleep -Seconds 6 }
+          }
+          if (-not $ok) { Write-Host "::error::Gateway did not answer 200 at $env:GATEWAY_URL"; exit 1 }
+          Write-Host "Gateway OK: $env:GATEWAY_URL"

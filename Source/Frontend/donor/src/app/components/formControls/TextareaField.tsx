@@ -70,7 +70,8 @@ const countStatusClasses: Record<CountStatus, string> = {
   danger: "text-danger-600 font-semibold dark:text-danger-400",
 };
 
-function CharacterCount({
+/** The `n/max` counter of a field with a length limit (amber from 80 %, red from 95 %); the textarea and the rich-text editor show it at the top right. */
+export function CharacterCount({
   length,
   maxLength,
 }: {
@@ -163,7 +164,10 @@ const TextareaFieldInner = <TFieldValues extends FieldValues = FieldValues>({
     externalOnChange?: React.ChangeEventHandler<HTMLTextAreaElement>,
   ) => {
     const raw = e.target.value;
-    const next = validationRule ? applySanitization(raw) : raw;
+    const sanitized = validationRule ? applySanitization(raw) : raw;
+    // The limit is kept on the value, counted like the counter and the API (a line break is one character); the browser's own `maxLength` counts a line break
+    // as two, so a text with line breaks stopped short of the limit (999 of 1000).
+    const next = typeof maxLength === "number" ? sanitized.slice(0, maxLength) : sanitized;
     const nextEvent = {
       ...e,
       target: { ...e.target, value: next },
@@ -228,7 +232,6 @@ const TextareaFieldInner = <TFieldValues extends FieldValues = FieldValues>({
         )}
         placeholder={placeholder}
         rows={effectiveRows}
-        maxLength={maxLength}
         disabled={disabled}
         readOnly={readOnly}
         value={displayValue}
@@ -330,6 +333,7 @@ const TextareaFieldInner = <TFieldValues extends FieldValues = FieldValues>({
           error={mergedError}
           helperId={helperId}
           errorId={errorId}
+          reserve={Boolean(label) && !hideLabel && !compact}
           className={cn(
             compact && "text-[10px] leading-tight",
             feedbackClassName,

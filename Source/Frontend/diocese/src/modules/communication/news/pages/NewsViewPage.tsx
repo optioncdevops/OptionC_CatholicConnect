@@ -2,7 +2,7 @@ import { ArrowLeft, ExternalLink, Pencil } from '@app/components/icons/fontAweso
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, RichTextView, SecondaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, PageSpinner, ProgressRing, RichTextView, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime, toInputTime } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
@@ -11,7 +11,7 @@ import { NewsAttachmentsCard } from '../components/NewsAttachmentsCard'
 import { NewsGalleryCard } from '../components/NewsGalleryCard'
 import { NewsBannerTile } from '../components/NewsImageTile'
 import { useNewsItem } from '../hooks/useNews'
-import { filesOfKind, newsIdFromState, newsStatusName, newsStatusTone, newsTypeName } from '../utils/newsUtils'
+import { filesOfKind, newsIdFromState, newsReach, newsStatusName, newsStatusTone, newsTypeName } from '../utils/newsUtils'
 import { NEWS_FILE_KIND } from '../validators/News.validator'
 
 const PAGE_TITLE = 'News'
@@ -37,6 +37,7 @@ export default function NewsViewPage() {
   const { item, parishes, roles, tags, files } = news.data
   const images = filesOfKind(files, NEWS_FILE_KIND.image)
   const attachments = filesOfKind(files, NEWS_FILE_KIND.attachment)
+  const reach = newsReach(item)
 
   return (
     <Stack gap={6}>
@@ -64,7 +65,7 @@ export default function NewsViewPage() {
               <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
               <Show when={item.isEditable}><Badge tone={newsStatusTone(item.status)} dot>{newsStatusName(item.status)}</Badge></Show>
             </Row>
-            <Text id="txtNewsShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
+            <Text id="txtNewsShortDescription" size="md" weight="semibold" breakWords>{item.shortDescription}</Text>
             <RichTextView id="txtNewsDescription" value={item.description} />
             <Row gap={2} wrap>
               <Show when={item.videoUrl}>
@@ -90,6 +91,17 @@ export default function NewsViewPage() {
             <Fact id="txtNewsRoles" label="Roles" value={roles.length === 0 ? 'Every Role' : joinFilled(roles.map((role) => role.name))} />
           </Grid>
         </SecondaryCard>
+        <Show when={reach}>
+          <SecondaryCard id="sectionNewsReach" title="Viewed">
+            <Row gap={6}>
+              <ProgressRing value={reach?.viewed ?? 0} max={reach?.audience ?? 0} size={112} label={`${String(reach?.percent ?? 0)}%`} name="Viewed Users" />
+              <Stack gap={1}>
+                <Text id="txtNewsViewedCount" size="lg" weight="semibold">{`${String(reach?.viewed ?? 0)} Of ${String(reach?.audience ?? 0)} Users`}</Text>
+                <Text id="txtNewsViewedPercent" tone="muted">{`${String(reach?.percent ?? 0)}% Viewed, ${String((reach?.audience ?? 0) - (reach?.viewed ?? 0))} Not Viewed Yet`}</Text>
+              </Stack>
+            </Row>
+          </SecondaryCard>
+        </Show>
         <Show when={images.length > 0}>
           <NewsGalleryCard newsId={item.id} images={images} canWrite={false} pageTitle={PAGE_TITLE} level="secondary" />
         </Show>

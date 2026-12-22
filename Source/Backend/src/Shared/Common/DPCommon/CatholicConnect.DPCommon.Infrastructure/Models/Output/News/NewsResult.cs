@@ -44,6 +44,27 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.News
 
         /// <summary>Gets or sets a value indicating whether the item has a banner.</summary>
         public bool HasBanner { get; set; }
+
+        /// <summary>Gets or sets the number of users the diocese item is meant for (Diocese portal only; null for a parish item or a Parish portal caller).</summary>
+        public int? AudienceCount { get; set; }
+
+        /// <summary>Gets or sets the number of those users who opened the item (Diocese portal only; null for a parish item or a Parish portal caller).</summary>
+        public int? ViewedCount { get; set; }
+    }
+
+    /// <summary>
+    /// The reach of one diocese news item (dbo.usp_NewsView_Manage ActionId 2): the users it is meant for and how many of them opened it.
+    /// </summary>
+    public class NewsReachResult
+    {
+        /// <summary>Gets or sets the news item.</summary>
+        public int NewsId { get; set; }
+
+        /// <summary>Gets or sets the active users of the target parishes holding one of the item's roles (every role when it has none).</summary>
+        public int AudienceCount { get; set; }
+
+        /// <summary>Gets or sets the audience users who opened the item.</summary>
+        public int ViewedCount { get; set; }
     }
 
     /// <summary>

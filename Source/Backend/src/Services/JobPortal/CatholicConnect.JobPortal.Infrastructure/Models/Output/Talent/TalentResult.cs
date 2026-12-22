@@ -31,11 +31,11 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Talent
     }
 
     /// <summary>
-    /// A place a Parish Poster may filter on (its diocese, deanery and parish; usp_TalentSearch_Manage 1).
+    /// A place a Parish Poster may filter on (its diocese and parish, and a School Poster its school; usp_TalentSearch_Manage 1).
     /// </summary>
     public class TalentPlaceOptionResult: OptionResult
     {
-        /// <summary>Gets or sets the kind of the place (1 diocese, 2 deanery, 3 parish).</summary>
+        /// <summary>Gets or sets the kind of the place (1 diocese, 3 parish, 4 school).</summary>
         public int Kind { get; set; }
     }
 
@@ -89,7 +89,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Talent
         /// <summary>Gets or sets the headline of the profile, or null.</summary>
         public string? Headline { get; set; }
 
-        /// <summary>Gets or sets the most specific home place (parish, else deanery, else diocese, else organization), or null.</summary>
+        /// <summary>Gets or sets the most specific home place (school, else parish, else diocese), or null.</summary>
         public string? PlaceName { get; set; }
 
         /// <summary>Gets or sets why the person is in reach (TalentReach: 1 Lives Here, 2 Would Work Here).</summary>
@@ -122,13 +122,13 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Talent
     /// </summary>
     public class TalentPlaceResult
     {
-        /// <summary>Gets or sets the kind of the place (1 diocese, 2 deanery, 3 parish).</summary>
+        /// <summary>Gets or sets the kind of the place (1 diocese, 3 parish, 4 school).</summary>
         public int Kind { get; set; }
 
         /// <summary>Gets or sets the name of the place.</summary>
         public string Name { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the containing places ("diocese" of a deanery, "deanery, diocese" of a parish), or null.</summary>
+        /// <summary>Gets or sets the containing places ("diocese" of a parish, "parish, diocese" of a school), or null.</summary>
         public string? ParentName { get; set; }
     }
 

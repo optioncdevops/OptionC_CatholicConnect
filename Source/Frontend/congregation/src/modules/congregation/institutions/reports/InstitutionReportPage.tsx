@@ -80,7 +80,7 @@ export default function InstitutionReportPage() {
       <FilterBar>
         <Select id="ddlInstitutionReportType" label="Type" placeholder="All Types" clearable options={typeOptions} loading={options.isLoading} value={filter.institutionTypeId} onChange={handleFilter('institutionTypeId')} />
         <Select id="ddlInstitutionReportParish" label="Located In Parish" placeholder="All Parishes" clearable options={parishOptions} loading={options.isLoading} value={filter.locatedInParishId} onChange={handleFilter('locatedInParishId')} />
-        <Select id="ddlInstitutionReportStatus" label="Status" placeholder="All" clearable searchable={false} options={INSTITUTION_STATUS_OPTIONS} value={filter.status} onChange={handleFilter('status')} />
+        <Select id="ddlInstitutionReportStatus" label="Status" placeholder="All" clearable options={INSTITUTION_STATUS_OPTIONS} value={filter.status} onChange={handleFilter('status')} />
       </FilterBar>
       <Show when={list.error}>
         <Alert tone="danger" title={INSTITUTION_REPORT_TITLE}>{errorMessage(list.error)}</Alert>

@@ -178,15 +178,14 @@ export default function AIKeyListPage() {
           id="filterKeyProvider"
           label="Provider"
           placeholder="All Providers"
-          searchable={false}
           value={providerId}
           loading={providers.isLoading}
           options={providerOptions(providers.data ?? [])}
           error={providers.error ? errorMessage(providers.error) : undefined}
           onChange={handleFilterChange(setProviderId)}
         />
-        <Select id="filterKeySource" label="Source" placeholder="All Sources" searchable={false} value={source} options={[...AI_KEY_SOURCE_OPTIONS]} onChange={handleFilterChange(setSource)} />
-        <Select id="filterKeyStatus" label="Status" placeholder="All Statuses" searchable={false} value={status} options={[...AI_KEY_STATUS_OPTIONS]} onChange={handleFilterChange(setStatus)} />
+        <Select id="filterKeySource" label="Source" placeholder="All Sources" value={source} options={[...AI_KEY_SOURCE_OPTIONS]} onChange={handleFilterChange(setSource)} />
+        <Select id="filterKeyStatus" label="Status" placeholder="All Statuses" value={status} options={[...AI_KEY_STATUS_OPTIONS]} onChange={handleFilterChange(setStatus)} />
       </FilterBar>
       <DataTable
         id="tblAIKeys"

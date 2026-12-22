@@ -75,7 +75,7 @@ export function CongregationDocumentsTab({ kind, presence, canWrite }: Congregat
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}DocumentType`} label="Type" placeholder="All" clearable searchable={false} options={toLookupOptions(types.data ?? [])} value={documentTypeId} onChange={handleTypeChange} />
+        <Select id={`filter${kind.label}DocumentType`} label="Type" placeholder="All" clearable options={toLookupOptions(types.data ?? [])} value={documentTypeId} onChange={handleTypeChange} />
         <Show when={canWrite}>
           <FilterAction>
             <Button id={`btnUpload${kind.label}Document`} startIcon={<Icon as={Upload} />} onClick={() => { void navigate(congregationRecordPath(kind, 'document', 'add'), { state: toRecordState(presence.id) }) }}>Upload Document</Button>

@@ -43,7 +43,7 @@ export const RELIGIOUS_MESSAGES = Object.freeze({
   consecratorsTooLong: 'Consecrators Must Be 150 Characters Or Fewer.',
   mobileRequired: 'Mobile Number Is Required.',
   mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
-  faxInvalid: 'Enter A Valid Fax Number.',
+  faxInvalid: 'Enter A Fax Number As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   address1Required: 'Address Line 1 Is Required.',
@@ -103,16 +103,14 @@ export const sacramentMaxLength = (name: string): number => {
   return RELIGIOUS_FIELD_LIMITS.sacramentPlace
 }
 
-/** A fax number: digits only (the form shapes it while it is typed). */
-const FAX_PATTERN = /^\d+$/
-/** A mobile number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+/** A mobile or fax number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const MOBILE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 
 /** A password holds an upper-case letter, a lower-case letter, a digit and a character that is none of those (`ReligiousPersonLimits.PasswordPattern`). */
 export const RELIGIOUS_PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-const validFax = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.phone && FAX_PATTERN.test(value)
+const validFax = (value: string): boolean => MOBILE_PATTERN.test(value)
 const validMobile = (value: string): boolean => MOBILE_PATTERN.test(value)
 const validPassword = (value: string): boolean => value.length >= RELIGIOUS_FIELD_LIMITS.passwordMin && value.length <= RELIGIOUS_FIELD_LIMITS.passwordMax && RELIGIOUS_PASSWORD_PATTERN.test(value)
 const validEmail = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.email && z.email().safeParse(value).success
@@ -144,7 +142,7 @@ export const educationRowSchema = () =>
       institution: text(RELIGIOUS_FIELD_LIMITS.institution, RELIGIOUS_MESSAGES.institutionTooLong).min(1, RELIGIOUS_MESSAGES.institutionRequired),
       yearOfPassing: z.string().min(1, RELIGIOUS_MESSAGES.yearOfPassingRequired).refine((value) => {
         const year = toPositiveInt(value)
-        return year !== undefined && year >= RELIGIOUS_FIELD_LIMITS.earliestYear && year <= currentYear()
+        return /^\d{4}$/.test(value) && year !== undefined && year >= RELIGIOUS_FIELD_LIMITS.earliestYear && year <= currentYear()
       }, RELIGIOUS_MESSAGES.yearOfPassingInvalid),
       notes: text(RELIGIOUS_FIELD_LIMITS.educationNotes, RELIGIOUS_MESSAGES.educationNotesTooLong),
     })
@@ -246,7 +244,7 @@ export const religiousPersonSchema = ({ kind, choosesParish, passwordRequired, s
         if (isFutureIsoDate(v[name])) ctx.addIssue({ code: 'custom', path: [name], message: RELIGIOUS_MESSAGES.sacramentDateInFuture })
       }
       if (v.countryId !== '' && stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: RELIGIOUS_MESSAGES.stateRequired })
-      if (v.countryId === RELIGIOUS_UNITED_STATES_ID && v.zipCode !== '' && !UNITED_STATES_ZIP.test(v.zipCode)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
+      if (v.zipCode !== '' && !UNITED_STATES_ZIP.test(v.zipCode)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
       if (v.hasPortalAccess && v.loginEmail === '') ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: RELIGIOUS_MESSAGES.signInDataRequired })
       if (v.hasPortalAccess && passwordRequired && v.password === '') ctx.addIssue({ code: 'custom', path: ['password'], message: RELIGIOUS_MESSAGES.signInDataRequired })
       if (v.password !== '') {
@@ -259,6 +257,6 @@ export const religiousPersonSchema = ({ kind, choosesParish, passwordRequired, s
       if (v.mailingCountryId === '') ctx.addIssue({ code: 'custom', path: ['mailingCountryId'], message: RELIGIOUS_MESSAGES.countryRequired })
       else if (stateRequired(v.mailingCountryId) && v.mailingStateId === '') ctx.addIssue({ code: 'custom', path: ['mailingStateId'], message: RELIGIOUS_MESSAGES.stateRequired })
       if (v.mailingZipCode === '') ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipRequired })
-      else if (v.mailingCountryId === RELIGIOUS_UNITED_STATES_ID && !UNITED_STATES_ZIP.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
+      else if (!UNITED_STATES_ZIP.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
       if (v.mailingFax !== '' && !validFax(v.mailingFax)) ctx.addIssue({ code: 'custom', path: ['mailingFax'], message: RELIGIOUS_MESSAGES.faxInvalid })
     })

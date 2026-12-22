@@ -171,6 +171,13 @@ namespace CatholicConnect.DPCommon.Infrastructure
         public const string NewsCategoryAlertSend = "Parish.usp_NewsCategoryAlert_Send";
 
         /// <summary>
+        /// The reach of the diocese news items (script 928), selected by @ActionId (1 record that the Parish portal caller @CallerId opened the diocese item @NewsId, once
+        /// per user; 2 for the diocese items @NewsIds (<see cref="NewsIdListType"/>) one row NewsId, AudienceCount, ViewedCount). Parameters: @ActionId, @DioceseId,
+        /// @CallerId, @NewsId, @NewsIds.
+        /// </summary>
+        public const string NewsViewManage = "dbo.usp_NewsView_Manage";
+
+        /// <summary>
         /// Converting a finished event into a news item of the Diocese and Parish portals (script 489), selected by @ActionId (1 convert: one row Result and NewsId; 2 the
         /// banner and files of the event a converted news item came from, for the service to copy). Parameters: @ActionId, @DioceseId, @ParishId, @CallerId, @CanManage,
         /// @EventId, @CategoryId, @NewsId.

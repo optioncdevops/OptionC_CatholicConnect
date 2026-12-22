@@ -5,11 +5,14 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
     /// </summary>
     public static class AnnouncementLimits
     {
-        /// <summary>The longest announcement title (dbo.Announcement.Title, the legacy form allowed 200).</summary>
-        public const int TitleMaxLength = 200;
+        /// <summary>The longest announcement title (100 since 2026-12-17, owner request; the column dbo.Announcement.Title stays nvarchar(200)).</summary>
+        public const int TitleMaxLength = 100;
 
         /// <summary>The longest announcement text, counted in characters of HTML (the editor's markup included), after the service has cleaned it. The column and the @Content parameter of Diocese.usp_Announcement_Manage (script 698) are nvarchar(max); the limit is the one of the Parish announcement.</summary>
         public const int ContentMaxLength = 20000;
+
+        /// <summary>The most characters of text of an announcement, the tags not counted (the editor's counter; owner request 2026-12-17, QA Communication report 2026-12-18).</summary>
+        public const int ContentTextMaxLength = 1000;
 
         /// <summary>The most audiences one announcement can address (a bounded list of roles and special audiences).</summary>
         public const int MaxAudiences = 100;

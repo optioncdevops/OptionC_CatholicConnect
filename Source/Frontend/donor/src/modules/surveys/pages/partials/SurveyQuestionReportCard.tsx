@@ -43,7 +43,6 @@ export function SurveyQuestionReportCard({ pageTitle, filter, question, index }:
               id={`filterReportOption${key}`}
               label="Options"
               placeholder="All"
-              searchable={false}
               options={reportOptionOptions(question)}
               value={optionId}
               onChange={(value) => { setOptionId(value ?? '') }}

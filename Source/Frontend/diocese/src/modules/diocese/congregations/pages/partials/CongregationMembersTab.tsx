@@ -77,8 +77,8 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
       cell: ({ row }) => (row.original.isAway ? <Badge tone="warning" dot>Away</Badge> : '-'),
     },
     { id: 'entryDate', header: 'Entry Date', accessorFn: (row) => formatDate(row.entryDate) },
-    { id: 'firstProfessionDate', header: 'First Profession', accessorFn: (row) => formatDate(row.firstProfessionDate) },
-    { id: 'perpetualProfessionDate', header: 'Perpetual Profession', accessorFn: (row) => formatDate(row.perpetualProfessionDate) },
+    { id: 'firstProfessionDate', header: 'First Profession Date', accessorFn: (row) => formatDate(row.firstProfessionDate) },
+    { id: 'perpetualProfessionDate', header: 'Perpetual Profession Date', accessorFn: (row) => formatDate(row.perpetualProfessionDate) },
     actionsColumn<CongregationMemberSummary>((row) => [
       { key: 'view', id: `menuItemView${kind.label}Member`, label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(kind.memberPath, { state: { id: row.id } }) } },
       ...(canWrite
@@ -92,7 +92,7 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}MemberStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...MEMBER_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id={`filter${kind.label}MemberStatus`} label="Status" placeholder="All" clearable options={[...MEMBER_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Select id={`filter${kind.label}MemberHouse`} label="House" placeholder="All" clearable options={toLookupOptions(houses.data?.houses ?? [])} value={house} onChange={handleHouseChange} loading={houses.isFetching} />
         <Show when={canWrite}>
           <FilterAction>

@@ -82,7 +82,7 @@ export default function ParishMemberReportPage() {
               <FormTextField control={control} id="dtpBirthTo" name="birthToDate" label="Date Of Birth To" type="date" placeholder="Select date of birth to" />
               <FormSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="All" options={GENDER_FILTER_OPTIONS} />
               <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="All" options={MARITAL_FILTER_OPTIONS} />
-              <FilterAction flush>
+              <FilterAction>
                 <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={isFetching}>Show Report</Button>
               </FilterAction>
             </Grid>

@@ -72,7 +72,7 @@ export function CfrSyncEnableView({ config }: CfrSyncEnableViewProps) {
         <Alert tone="warning" title={pageTitle}>The CFR identity of this page is not set up, so nothing can be sent yet.</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterCfrEnableStatus" label="Status" placeholder="All Statuses" searchable={false} clearable={false} options={cfrSyncStatusOptions()} value={statusChoice} onChange={(value) => { setStatusChoice(value ?? CFR_SYNC_ALL_STATUSES) }} />
+        <Select id="filterCfrEnableStatus" label="Status" placeholder="All Statuses" clearable={false} options={cfrSyncStatusOptions()} value={statusChoice} onChange={(value) => { setStatusChoice(value ?? CFR_SYNC_ALL_STATUSES) }} />
       </FilterBar>
       <CfrSyncListCard key={statusChoice} config={config} status={statusChoice} canWrite={access.canWrite} busy={run.isRunning} configured={configured} onMigrateRow={handleMigrateRow} />
       <Show when={run.progress !== undefined}>

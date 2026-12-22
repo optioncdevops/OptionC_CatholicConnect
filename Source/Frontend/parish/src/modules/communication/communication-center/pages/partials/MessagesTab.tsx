@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FormTextField } from '@app/components/formControls'
 import { Grid, Grow, Row, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Button, ChatBubble, ChatThread, EmptyState, FilePickerButton, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Avatar, Button, ChatBubble, ChatThread, EmptyState, FilePickerButton, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -140,7 +140,7 @@ export default function MessagesTab({ pageTitle, composeOpen, preset, onComposeC
   return (
     <Stack gap={4}>
       <Grid cols="1-2">
-        <PrimaryCard id="cardConversations" title="Messages" actions={<Button id="btnComposeMessage" aria-label="New Message" title="New Message" startIcon={<Icon as={Plus} />} onClick={() => { onComposeChange(true) }} />}>
+        <SecondaryCard id="cardConversations" title="Messages" actions={<Button id="btnComposeMessage" aria-label="New Message" title="New Message" startIcon={<Icon as={Plus} />} onClick={() => { onComposeChange(true) }} />}>
           <Stack gap={3}>
             <FormTextField control={control} id="txtSearchMessages" name="search" label="Search Messages" hideLabel placeholder="Search messages" startIcon={<Icon as={Search} />} maxLength={COMMUNICATION_FIELD_LIMITS.search} />
             {conversations.isLoading && <Skeleton height="lg" />}
@@ -166,8 +166,8 @@ export default function MessagesTab({ pageTitle, composeOpen, preset, onComposeC
               />
             )}
           </Stack>
-        </PrimaryCard>
-        <PrimaryCard id="cardConversation" title={!composeOpen && current ? partnerName(current) : undefined} description={!composeOpen && current ? current.subject : undefined}>
+        </SecondaryCard>
+        <SecondaryCard id="cardConversation" title={!composeOpen && current ? partnerName(current) : undefined} description={!composeOpen && current ? current.subject : undefined}>
           {composeOpen && <NewMessagePanel key={preset?.userId ?? 'office'} pageTitle={pageTitle} preset={preset} onCancel={() => { onComposeChange(false) }} onStarted={started} />}
           {!composeOpen && openId === null && conversations.isLoading && <Skeleton height="lg" />}
           {!composeOpen && openId === null && !conversations.isLoading && (
@@ -214,7 +214,7 @@ export default function MessagesTab({ pageTitle, composeOpen, preset, onComposeC
               )}
             </Stack>
           )}
-        </PrimaryCard>
+        </SecondaryCard>
       </Grid>
       <Text size="sm" tone="muted">Messages are answered during office hours. For urgent pastoral care, call the parish office.</Text>
     </Stack>

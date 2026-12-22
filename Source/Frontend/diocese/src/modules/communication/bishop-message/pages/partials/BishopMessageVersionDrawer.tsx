@@ -15,7 +15,7 @@ export interface BishopMessageVersionDrawerProps {
 }
 
 /**
- * The read-only view of one saved version in a side drawer: who saved it and when, then the complete message with its formatting. Nothing in it can be edited, and the
+ * The read-only view of one saved version in a centred popup: who saved it and when, then the complete message with its formatting. Nothing in it can be edited, and the
  * text is sanitised again before it is drawn.
  */
 export function BishopMessageVersionDrawer({ versionNo, timeZoneId, onClose }: BishopMessageVersionDrawerProps) {
@@ -32,8 +32,7 @@ export function BishopMessageVersionDrawer({ versionNo, timeZoneId, onClose }: B
       onClose={onClose}
       title={`Version ${String(versionNo)}`}
       description="A saved copy of the Bishop's message. It is read only."
-      placement="right"
-      size="lg"
+      size="xl"
       footer={<Button id="btnCloseBishopMessageVersion" variant="outline" onClick={onClose}>Close</Button>}
     >
       <Show when={version.isLoading}><Spinner /></Show>
@@ -41,7 +40,7 @@ export function BishopMessageVersionDrawer({ versionNo, timeZoneId, onClose }: B
       <Show when={version.data}>
         <Stack gap={4}>
           <SecondaryCard title="Version Details">
-            <Grid cols={2} gap={4}>
+            <Grid cols={4} gap={4}>
               <Stack gap={1}>
                 <Text tone="subtle">Saved On</Text>
                 <Text id="txtVersionSavedOn" weight="semibold">{formatUtcInstantInZone(version.data?.updatedOn, timeZoneId)}</Text>

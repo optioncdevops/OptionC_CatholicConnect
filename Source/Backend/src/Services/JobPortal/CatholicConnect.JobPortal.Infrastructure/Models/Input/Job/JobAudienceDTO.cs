@@ -1,18 +1,18 @@
 namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Job
 {
     /// <summary>
-    /// One place of a job's audience (PHASE.md JP2 section 3, Place): Everyone is { PlaceKind 0, PlaceId 0 }; a diocese, vicariate (deanery) or parish is its kind
+    /// One place of a job's audience (PHASE.md JP2 section 3, Place): Everyone is { PlaceKind 0, PlaceId 0 }; a diocese, parish or school is its kind
     /// and id. Serialised into the @Places JSON with these property names (JobPortal.usp_JobAudience_Manage reads $.PlaceKind and $.PlaceId).
     /// </summary>
     public class AudiencePlaceDTO
     {
         /// <summary>
-        /// Gets or sets the kind of place (AudienceKind: 0 Everyone, 1 diocese, 2 vicariate, 3 parish).
+        /// Gets or sets the kind of place (AudienceKind: 0 Everyone, 1 diocese, 3 parish, 4 school).
         /// </summary>
         public int PlaceKind { get; set; }
 
         /// <summary>
-        /// Gets or sets the place id (dbo.Diocese, dbo.Vicariate or dbo.Parish), or 0 for Everyone.
+        /// Gets or sets the place id (JobPortal.PlaceDiocese, PlaceParish or PlaceSchool), or 0 for Everyone.
         /// </summary>
         public int PlaceId { get; set; }
     }
@@ -52,7 +52,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Job
         public bool OpenToMovers { get; set; }
 
         /// <summary>
-        /// Gets or sets the places: Everyone alone, or up to AudienceLimits.PlacesMax dioceses, vicariates and parishes, each once; empty for no audience. Nullable
+        /// Gets or sets the places: Everyone alone, or up to AudienceLimits.PlacesMax dioceses, parishes and schools, each once; empty for no audience. Nullable
         /// so that a body without the list reaches JobAudienceDTOValidator and answers its catalog message instead of the framework's implicit "required" text.
         /// </summary>
         public List<AudiencePlaceDTO>? Places { get; set; } = [];
@@ -97,12 +97,12 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Job
     public class AudiencePlaceQueryDTO: PagedQueryDTO
     {
         /// <summary>
-        /// Gets or sets the kind of place to list (AudienceKind 1 dioceses, 2 vicariates, 3 parishes).
+        /// Gets or sets the kind of place to list (AudienceKind 1 dioceses, 3 parishes, 4 schools).
         /// </summary>
         public int PlaceKind { get; set; }
 
         /// <summary>
-        /// Gets or sets the diocese the vicariates or parishes are limited to, or null for every diocese (ignored for dioceses).
+        /// Gets or sets the diocese the parishes or schools are limited to, or null for every diocese (ignored for dioceses).
         /// </summary>
         public int? DioceseId { get; set; }
     }

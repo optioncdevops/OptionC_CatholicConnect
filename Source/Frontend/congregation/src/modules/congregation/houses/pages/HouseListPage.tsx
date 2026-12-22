@@ -101,7 +101,7 @@ export default function HouseListPage() {
       />
       <FilterBar>
         <Select id="filterHouseDiocese" label="Diocese" placeholder="All" clearable options={toPresenceOptions(presences.data ?? [])} value={presenceId} onChange={handlePresenceChange} loading={presences.isFetching} />
-        <Select id="filterHouseActive" label="Active" placeholder="All" clearable searchable={false} options={[...ACTIVE_OPTIONS]} value={active} onChange={handleActiveChange} />
+        <Select id="filterHouseActive" label="Active" placeholder="All" clearable options={[...ACTIVE_OPTIONS]} value={active} onChange={handleActiveChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

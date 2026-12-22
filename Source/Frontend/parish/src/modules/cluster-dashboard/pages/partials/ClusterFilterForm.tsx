@@ -46,7 +46,7 @@ export function ClusterFilterForm({ pageTitle, defaultValues, parishes, loading,
         actions={<Button id="btnShowClusterDashboard" type="submit" variant="primary" startIcon={<Icon as={ChartColumn} />} loading={loading}>Show</Button>}
       >
         <Grid cols={3}>
-          <FormSelect control={control} id="ddlClusterParish" name="parishId" label="Parish" placeholder="All parishes" options={toParishFilterOptions(parishes)} searchable={false} />
+          <FormSelect control={control} id="ddlClusterParish" name="parishId" label="Parish" placeholder="All parishes" options={toParishFilterOptions(parishes)} />
           <FormTextField control={control} id="dtpClusterFromDate" name="fromDate" label="Date From" type="date" required placeholder="Select date from" />
           <FormTextField control={control} id="dtpClusterToDate" name="toDate" label="Date To" type="date" required placeholder="Select date to" />
         </Grid>

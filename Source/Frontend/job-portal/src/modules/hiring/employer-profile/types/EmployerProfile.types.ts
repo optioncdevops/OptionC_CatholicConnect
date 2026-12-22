@@ -1,6 +1,6 @@
 /** The employer profile of the poster's unit (`EmployerResult` of the Job Portal API): a row even before the first save. `updatedAt` is a UTC instant without `Z`. */
 export interface EmployerProfile {
-  /** 1 diocese, 2 parish, 3 organization. */
+  /** 1 diocese, 2 parish, 3 school. */
   unitKind: number
   unitId: number
   unitName: string

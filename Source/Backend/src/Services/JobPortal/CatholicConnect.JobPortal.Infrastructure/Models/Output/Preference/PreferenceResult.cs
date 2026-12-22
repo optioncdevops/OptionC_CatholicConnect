@@ -5,7 +5,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Preference
     /// </summary>
     public class PreferencePlaceResult
     {
-        /// <summary>Gets or sets the kind of place (AudienceKind 1 diocese, 2 vicariate, 3 parish).</summary>
+        /// <summary>Gets or sets the kind of place (AudienceKind 1 diocese, 3 parish, 4 school).</summary>
         public int Kind { get; set; }
 
         /// <summary>Gets or sets the place id.</summary>
@@ -14,7 +14,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Preference
         /// <summary>Gets or sets the name of the place.</summary>
         public string Name { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets where the place belongs: the diocese of a vicariate, "vicariate, diocese" of a parish, or null.</summary>
+        /// <summary>Gets or sets where the place belongs: the diocese of a parish, "parish, diocese" of a school, or null.</summary>
         public string? ParentName { get; set; }
     }
 

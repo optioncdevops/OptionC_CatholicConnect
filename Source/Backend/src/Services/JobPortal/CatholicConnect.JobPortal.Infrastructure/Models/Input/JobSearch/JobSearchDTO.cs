@@ -8,7 +8,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.JobSearch
     public class FindJobsQueryDTO: PagedQueryDTO
     {
         /// <summary>
-        /// Gets or sets the category (dbo.InstitutionRoleCategory id), or null.
+        /// Gets or sets the category (JobPortal.JobCategory id), or null.
         /// </summary>
         public int? CategoryId { get; set; }
 
@@ -23,12 +23,12 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.JobSearch
         public List<int>? WorkplaceTypeIds { get; set; }
 
         /// <summary>
-        /// Gets or sets the kind of the hiring unit (1 diocese, 2 parish, 3 organization, 4 institution), or null.
+        /// Gets or sets the kind of the hiring unit (1 diocese, 2 parish, 3 school), or null.
         /// </summary>
         public int? HiringKind { get; set; }
 
         /// <summary>
-        /// Gets or sets the hiring diocese (a diocese job's own id, a parish or institution job's diocese), or null.
+        /// Gets or sets the hiring diocese (a diocese job's own id, a parish or school job's diocese), or null.
         /// </summary>
         public int? DioceseId { get; set; }
 

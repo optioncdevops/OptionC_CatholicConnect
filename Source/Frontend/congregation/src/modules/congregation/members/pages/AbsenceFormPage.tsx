@@ -112,7 +112,7 @@ function AbsenceForm({ member, absence, record }: AbsenceFormProps) {
             ) : (
               <InputField id="txtAbsenceMember" label="Member" value={memberName(member ?? absence ?? { firstName: '', lastName: '' })} readOnly disabled />
             )}
-            <FormSelect id="ddlAbsencePurpose" control={control} name="absencePurposeId" label="Purpose" required placeholder="Select purpose" searchable={false} options={toLookupOptions(options.data?.purposes ?? [])} loading={options.isFetching} />
+            <FormSelect id="ddlAbsencePurpose" control={control} name="absencePurposeId" label="Purpose" required placeholder="Select purpose" options={toLookupOptions(options.data?.purposes ?? [])} loading={options.isFetching} />
             <FormTextField id="dtpAbsenceStartDate" control={control} name="startDate" label="Start Date" type="date" required autoFocus placeholder="Select start date" />
             <FormTextField id="dtpAbsenceExpectedReturnDate" control={control} name="expectedReturnDate" label="Expected Return Date" type="date" placeholder="Select expected return date" />
             <FormTextField id="dtpAbsenceReturnDate" control={control} name="returnDate" label="Return Date" type="date" placeholder="Select return date" />

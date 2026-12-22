@@ -121,5 +121,13 @@ namespace CatholicConnect.Unified.Tests
             Assert.Equal(html, ConversionHelper.ToSafeRichText(html));
             Assert.DoesNotContain("<img", html, StringComparison.Ordinal);
         }
+
+        [Fact]
+        public void RichTextLength_CountsTheTextWithoutTagsAndEntitiesAsOneCharacter()
+        {
+            Assert.Equal(0, ConversionHelper.RichTextLength(null));
+            Assert.Equal(0, ConversionHelper.RichTextLength(string.Empty));
+            Assert.Equal(4, ConversionHelper.RichTextLength("<p><strong>a</strong> &lt;&amp;</p>"));
+        }
     }
 }
