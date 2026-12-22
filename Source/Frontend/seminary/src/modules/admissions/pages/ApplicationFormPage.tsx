@@ -221,7 +221,7 @@ export default function ApplicationFormPage() {
                 <FormTextField control={control} id={`txtSchool${String(index)}`} name={`education.${index}.school`} label="School / Institution" placeholder="Enter school" maxLength={ADMISSIONS_FIELD_LIMITS.school} required />
                 <FormTextField control={control} id={`txtProgram${String(index)}`} name={`education.${index}.program`} label="Program Or Degree" placeholder="Enter program or degree" maxLength={ADMISSIONS_FIELD_LIMITS.program} required />
                 <FormTextField control={control} id={`txtYears${String(index)}`} name={`education.${index}.years`} label="Years Attended " placeholder="Enter years" maxLength={ADMISSIONS_FIELD_LIMITS.years} required />
-                <FilterAction flush>
+                <FilterAction>
                   <Show when={index === education.fields.length - 1}>
                     <IconButton id="ibtnAddSchool" label="Add School" tone="primary" size="lg" outlined icon={<Icon as={Plus} />} disabled={education.fields.length >= ADMISSIONS_FIELD_LIMITS.educationRows} onClick={() => { education.append({ school: '', program: '', years: '' }) }} />
                   </Show>

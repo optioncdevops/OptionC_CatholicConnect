@@ -93,7 +93,7 @@ export default function PastorTransferReportPage() {
             onChange={(value) => { setDraft({ ...draft, parishId: value ?? '' }) }}
           />
           <DateRangeField id="dtpReportPeriod" value={toTransferRange(draft)} onChange={(range) => { setDraft({ ...draft, from: range.from, to: range.to }) }} />
-          <FilterAction flush>
+          <FilterAction>
             <Button id="btnFilterPastorTransferReport" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
             <Button id="btnResetPastorTransferReport" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={handleReset}>Reset</Button>
           </FilterAction>

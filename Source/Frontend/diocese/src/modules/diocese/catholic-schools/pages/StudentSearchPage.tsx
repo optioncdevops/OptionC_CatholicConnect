@@ -83,7 +83,7 @@ export default function StudentSearchPage() {
             onKeyDown={handleKeyDown}
             autoFocus
           />
-          <FilterAction flush>
+          <FilterAction>
             <Button id="btnSearchStudents" startIcon={<Icon as={Search} />} loading={search.isFetching} onClick={handleSearch}>Search</Button>
           </FilterAction>
         </FilterBar>
