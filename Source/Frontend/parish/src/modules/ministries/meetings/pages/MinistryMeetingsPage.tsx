@@ -1,7 +1,7 @@
-import { ArrowLeft } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, Plus } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, Row } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useMeetingOptions } from '../hooks/useMeetings'
@@ -40,7 +40,14 @@ function MinistryMeetings({ kind, ministryId }: { kind: MeetingKind; ministryId:
       <PageHeader
         id="txtPageTitle"
         title={pageTitle}
-        actions={<Button id="btnBackToList" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>}
+        actions={
+          <Row gap={2}>
+            <Button id="btnBackToList" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>
+            <Show when={access.canWrite && options.data.ministry.isActive}>
+              <Button id="btnAddMeeting" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-meeting', { state: { kind, ministryId } }) }}>Add Meeting</Button>
+            </Show>
+          </Row>
+        }
       />
       <Show when={!options.data.ministry.isActive}>
         <Alert tone="info" title={pageTitle}>This group is inactive, so its meetings are read only.</Alert>

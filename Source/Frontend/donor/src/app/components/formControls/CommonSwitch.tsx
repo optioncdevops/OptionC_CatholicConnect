@@ -199,10 +199,10 @@ const SwitchInner = <TFieldValues extends FieldValues = FieldValues>({
       return (
         <div className={cn(themeFieldWrapperClass, className)}>
           <FormFieldLabel label={label} htmlFor={switchId} required={required} optional={optional} error={!!mergedError} />
-          <div className="flex h-10 items-center gap-2">
+          <div className="flex min-h-10 items-center gap-2">
             {switchControl}
             {helperText && (
-              <p id={`${switchId}-helper`} className={cn(themeHelperClass, "truncate")} title={helperText}>
+              <p id={`${switchId}-helper`} className={themeHelperClass}>
                 {helperText}
               </p>
             )}

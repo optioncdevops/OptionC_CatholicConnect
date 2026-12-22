@@ -1,6 +1,7 @@
 import { Check, Info } from '@app/components/icons/fontAwesome'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { Children, createContext, useCallback, useContext, useId, useMemo, useState, type ReactNode } from 'react'
 import { INFO_TIP_CLASS, Tooltip } from '@app/components/ui/Tooltip'
+import { cn } from '@app/utilities/cn'
 import { claimTitleSlot } from '../layout/pageHeaderSlot'
 import { ROW_SPACING } from './rowSpacing'
 import { useModalLayout } from '../ui/modalLayout'
@@ -21,6 +22,9 @@ const SECTION_BODY = [
   '[&:has(>:last-child_.grid_.min-h-5,>.min-h-5:last-child,>:last-child>.min-h-5:last-child)]:pb-0!',
 ].join(' ')
 
+/** True in a panel that holds one section: a card inside the card would only repeat the frame. */
+const SoleSectionContext = createContext(false)
+
 export interface FormPanelProps {
   children: ReactNode
   /** The last part of the card, under the sections (the Save and Cancel bar of the form). */
@@ -29,12 +33,15 @@ export interface FormPanelProps {
 
 /** One panel for a whole form page: its sections are separated by hairlines inside the one white surface, not drawn as cards of their own. The first panel of a page also takes the page title as its top band (`PageHeader` draws into the empty slot at the top), so the title and the sections read as one panel. */
 export function FormPanel({ children, footer }: FormPanelProps) {
+  const sole = Children.toArray(children).length === 1
   // A dialog is already the panel: no second frame or tint inside it.
   if (useModalLayout()) return <div className="flex min-w-0 flex-col gap-4">{children}{footer}</div>
   return (
     <div className="overflow-clip rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised">
       <div ref={claimTitleSlot} className="border-b border-line-strong empty:hidden" />
-      <div className="flex min-w-0 flex-col gap-4 bg-surface-muted/50 p-3 sm:p-4 dark:bg-transparent">{children}</div>
+      <SoleSectionContext.Provider value={sole}>
+        <div className={cn('flex min-w-0 flex-col gap-4', !sole && 'bg-surface-muted/50 p-3 sm:p-4 dark:bg-transparent')}>{children}</div>
+      </SoleSectionContext.Provider>
       {/* The wrapper is the sticky box: a sticky bar inside a wrapper of its own height can never move. */}
       {footer ? <div className="sticky bottom-0 z-20 border-t border-line-strong [@media(max-height:30rem)]:static">{footer}</div> : null}
     </div>
@@ -80,21 +87,39 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
       {complete ? <><Check className="size-4" aria-hidden />Complete</> : `${String(progress.done)} Of ${String(progress.total)} Required`}
     </span>
   ) : undefined
+  const sole = useContext(SoleSectionContext)
+  const headingId = useId()
+  const actions = <>{description && (
+    <Tooltip content={description} side="top" className={INFO_TIP_CLASS}>
+      <button type="button" aria-label={`About ${title ?? 'This Section'}`} className="info-trigger">
+        <Info className="info-icon" aria-hidden />
+      </button>
+    </Tooltip>
+  )}{status}</>
+  const body = <SectionProgressContext.Provider value={report}><div className={cn(SECTION_BODY, sole && 'px-4 sm:px-5')}>{note}{children}</div></SectionProgressContext.Provider>
+  // The only section of a panel has no card of its own: a plain heading over the fields.
+  if (sole) {
+    return (
+      <section id={id} aria-labelledby={title ? headingId : undefined} className="flex min-w-0 flex-col">
+        {title && (
+          <header className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
+            <h3 id={headingId} className="min-w-0 font-sans text-base leading-6 font-semibold! tracking-tight text-fg">{title}</h3>
+            <div className="flex shrink-0 items-center gap-2">{actions}</div>
+          </header>
+        )}
+        {body}
+      </section>
+    )
+  }
   // A form section is a dashboard-style card: the tinted one-line header (icon tile, title, info tip, required count) over the fields (2026-12-18).
   return (
     <PortalCard
       id={id}
       title={title}
       icon={title ? <span className="flex [&>svg]:size-4">{icon ?? defaultSectionIcon(title)}</span> : undefined}
-      actions={<>{description && (
-        <Tooltip content={description} side="top" className={INFO_TIP_CLASS}>
-          <button type="button" aria-label={`About ${title ?? 'This Section'}`} className="info-trigger">
-            <Info className="info-icon" aria-hidden />
-          </button>
-        </Tooltip>
-      )}{status}</>}
+      actions={actions}
     >
-      <SectionProgressContext.Provider value={report}><div className={SECTION_BODY}>{note}{children}</div></SectionProgressContext.Provider>
+      {body}
     </PortalCard>
   )
 }

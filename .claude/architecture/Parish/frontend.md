@@ -388,3 +388,9 @@ My Cart has a "Gift Sharing" section (Myself / Another Person). Choosing Another
 - Sacrament register forms (2026-12-22, owner request): the six entry forms use the 4-column compact grid; long text boxes take two columns.
 - Save/Cancel bar (2026-12-22, owner request): every Parish form page uses the default `FormActions` bar (sticky footer of the form card); `variant="inline"` is for dialogs and cards inside a page only.
 - Sticky Save/Cancel fix (2026-12-22): `FormPanel`'s footer wrapper is the sticky box (a sticky bar inside a wrapper of its own height never moved).
+- Ministry/council/group form (2026-12-22, owner request): name (two columns), date and Active on the 4-column grid; Vision, Mission and Description side by side; a field-aligned switch helper wraps (`CommonSwitch.tsx`, all apps).
+- Program, activity and meeting forms (2026-12-22, owner request): 4-column grid with the name over two columns; the long text boxes sit side by side in their own grid.
+- Activity and meeting lists (2026-12-22, owner request): Add Activity and Add Meeting sit in the page header (beside Back), as on the other list pages, not in the table toolbar.
+- Activity form (2026-12-22): Headed By spans two columns, so the three participant counts share a row; the date-time field's placeholder uses the muted text colour (`pickers/DateTimePicker.tsx`, all apps).
+- Single-section panels (2026-12-22, owner request): a `FormPanel` with one section draws no inner card, only a plain heading over the fields. The Parish Store page title is "Parish Store" on every tab.
+- Parish Store dashboard redesign (2026-12-22, owner request): a clickable five-figure `StatStrip`, availability and category cards side by side, then recent items; a store with no items shows one starting card. The Quick Actions card is gone: Add Item and Store Settings are in the page header, the rest are the figures and tabs.

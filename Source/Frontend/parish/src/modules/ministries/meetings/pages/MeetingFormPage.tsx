@@ -118,21 +118,19 @@ function MeetingForm({ route }: { route: MeetingRouteState }) {
       <Form note={!options.data.ministry.isActive ? <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its meetings are read only.</Alert> : undefined} id="formMeeting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionMeeting" title={options.data.ministry.name}>
-          <FormGrid>
-            <FormTextField control={control} id="txtMeetingName" name="name" label="Meeting Name" required autoFocus placeholder="Enter meeting name" maxLength={MEETING_FIELD_LIMITS.name} />
+          <FormGrid cols={4} compact>
+            <FormSpan span={2}>
+              <FormTextField control={control} id="txtMeetingName" name="name" label="Meeting Name" required autoFocus placeholder="Enter meeting name" maxLength={MEETING_FIELD_LIMITS.name} />
+            </FormSpan>
             <FormTextField control={control} id="txtVenue" name="venue" label="Venue" placeholder="Enter venue" maxLength={MEETING_FIELD_LIMITS.venue} />
             <FormTextField control={control} id="txtAttendees" name="attendees" label="Attendees" required inputMode="numeric" placeholder="Enter attendees" maxLength={MEETING_FIELD_LIMITS.attendeesDigits} />
             <FormTextField control={control} id="dtpStartsAt" name="startsAt" label="Start Date And Time" type="datetime-local" required placeholder="Select start date and time" min={minimum} />
             <FormTextField control={control} id="dtpEndsAt" name="endsAt" label="End Date And Time" type="datetime-local" required placeholder="Select end date and time" min={minimum} />
-            <FormSpan>
-              <FormTextarea control={control} id="txtaAgenda" name="agenda" label="Agenda" placeholder="Enter agenda" rows={4} maxLength={MEETING_FIELD_LIMITS.text} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextarea control={control} id="txtaProceedings" name="proceedings" label="Proceedings" placeholder="Enter proceedings" rows={6} maxLength={MEETING_FIELD_LIMITS.text} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextarea control={control} id="txtaRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={3} maxLength={MEETING_FIELD_LIMITS.text} />
-            </FormSpan>
+          </FormGrid>
+          <FormGrid cols={3} compact>
+            <FormTextarea control={control} id="txtaAgenda" name="agenda" label="Agenda" placeholder="Enter agenda" rows={4} maxLength={MEETING_FIELD_LIMITS.text} />
+            <FormTextarea control={control} id="txtaProceedings" name="proceedings" label="Proceedings" placeholder="Enter proceedings" rows={4} maxLength={MEETING_FIELD_LIMITS.text} />
+            <FormTextarea control={control} id="txtaRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={4} maxLength={MEETING_FIELD_LIMITS.text} />
           </FormGrid>
         </FormSection>
 
