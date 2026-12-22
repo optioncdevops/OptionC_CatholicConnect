@@ -55,7 +55,7 @@ export default function ParishMemberReportPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<MemberListReportRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Member Name', accessorKey: 'fullName' },
     { id: 'familyName', header: 'Family Name', accessorKey: 'familyName' },
     { id: 'gender', header: 'Gender', accessorFn: (row) => genderText(row.gender), enableSorting: false },

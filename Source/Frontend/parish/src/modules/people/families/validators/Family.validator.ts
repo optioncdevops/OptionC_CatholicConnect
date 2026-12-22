@@ -12,8 +12,8 @@ export const FAMILY_UNITED_STATES_ID = '1'
 
 /** The texts of the form rules (the same as the API validators, `ParishMessages`). */
 export const FAMILY_MESSAGES = Object.freeze({
-  codeRequired: 'Family Id Is Required.',
-  codeTooLong: 'Family Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Family Code Is Required.',
+  codeTooLong: 'Family Code Must Be 20 Characters Or Fewer.',
   nameRequired: 'Family Name Is Required.',
   nameTooLong: 'Family Name Must Be 100 Characters Or Fewer.',
   homePhoneRequired: 'Home Phone Is Required.',
@@ -29,8 +29,8 @@ export const FAMILY_MESSAGES = Object.freeze({
   zipRequired: 'Zip Code Is Required.',
   zipTooLong: 'Zip Code Must Be 10 Characters Or Fewer.',
   zipInvalidUnitedStates: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
-  memberCodeRequired: 'Member Id Is Required.',
-  memberCodeTooLong: 'Member Id Must Be 20 Characters Or Fewer.',
+  memberCodeRequired: 'Member Code Is Required.',
+  memberCodeTooLong: 'Member Code Must Be 20 Characters Or Fewer.',
   firstNameRequired: 'First Name Is Required.',
   lastNameRequired: 'Last Name Is Required.',
   personNameTooLong: 'A Name Must Be 100 Characters Or Fewer.',

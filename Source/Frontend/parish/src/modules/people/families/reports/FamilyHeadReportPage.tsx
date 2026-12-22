@@ -42,7 +42,7 @@ export default function FamilyHeadReportPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<FamilyHeadIssue>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Family Name', accessorKey: 'name' },
     { id: 'headName', header: 'Current Head', accessorFn: (row) => row.headName ?? '-', enableSorting: false },
     { id: 'issue', header: 'Issue', accessorFn: (row) => familyHeadIssueLabel(row.issueType), cell: ({ row }) => <Badge tone="warning">{familyHeadIssueLabel(row.original.issueType)}</Badge> },

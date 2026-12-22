@@ -146,7 +146,7 @@ export default function StaffFormPage() {
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>
             <Show when={codeShown || isEdit}>
-              <FormTextField control={control} id="txtStaffCode" name="code" label="Id" required={codeShown} disabled={isEdit} placeholder="Enter id" maxLength={STAFF_FIELD_LIMITS.code} hint={isEdit ? 'The id cannot be changed.' : undefined} />
+              <FormTextField control={control} id="txtStaffCode" name="code" label="Code" required={codeShown} disabled={isEdit} placeholder="Enter code" maxLength={STAFF_FIELD_LIMITS.code} hint={isEdit ? 'The code cannot be changed.' : undefined} />
             </Show>
             <FormSelect control={control} id="ddlPrefix" name="prefixId" label="Prefix" placeholder="Select prefix" options={options.data.prefixes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={STAFF_FIELD_LIMITS.name} />

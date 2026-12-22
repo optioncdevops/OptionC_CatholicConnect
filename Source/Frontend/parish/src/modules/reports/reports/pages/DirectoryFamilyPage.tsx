@@ -27,7 +27,7 @@ export default function DirectoryFamilyPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<DirectoryFamilyMember>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Member Name', accessorKey: 'name', cell: ({ row }) => (row.original.isHead ? <Badge tone="primary">{row.original.name}</Badge> : row.original.name) },
     { id: 'relationship', header: 'Relationship', accessorKey: 'relationship' },
     { id: 'dateOfBirth', header: 'Date Of Birth', accessorFn: (row) => formatDate(row.dateOfBirth) },
@@ -57,7 +57,7 @@ export default function DirectoryFamilyPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={back} />
       <PrimaryCard title="Family Details">
         <Grid cols={4}>
-          <Fact id="txtFamilyCode" label="Family Id" value={data.code} />
+          <Fact id="txtFamilyCode" label="Family Code" value={data.code} />
           <Fact id="txtFamilyName" label="Family Name" value={data.name} />
           <Fact id="txtFamilyHead" label="Head Of Family" value={data.headName ?? undefined} />
           <Fact id="txtFamilyStatus" label="Status" value={statusText(data.isActive)} />

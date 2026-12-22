@@ -259,13 +259,13 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Ministry
         #region DELETE Methods
 
         /// <summary>
-        /// Deletes (soft delete) a ministry of a kind of the signed-in user's parish with its members.
+        /// Deletes (soft delete) a ministry of a kind of the signed-in user's parish with its members, meetings and activities.
         /// </summary>
         /// <remarks>
         /// Purpose: The delete action of the grid.
         /// Request Flow: IMinistryService.DeleteMinistryAsync() -> IMinistryRepository.DeleteAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; the members are deleted in the same transaction.
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; the members, meetings and activities are deleted in the same transaction (script 944).
         /// Repository Interaction: Runs StoredProcedure.MinistryManage with ActionId DefaultNumber.Three (delete) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a MinistrySaveStatus.
         /// </remarks>

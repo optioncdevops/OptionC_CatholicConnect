@@ -9,8 +9,8 @@ export const MATRIMONY_MEMBER_PAGE_SIZE = 20
 
 /** The texts of the form rules (the same as the API, `ParishMessages`). */
 export const MATRIMONY_MESSAGES = Object.freeze({
-  codeRequired: 'Matrimony Id Is Required.',
-  codeTooLong: 'Matrimony Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Matrimony Code Is Required.',
+  codeTooLong: 'Matrimony Code Must Be 20 Characters Or Fewer.',
   spouseBaptismRequired: 'The Groom Or The Bride Has No Baptism Entry Or Baptism Date.',
   sameMember: 'The Groom And The Bride Cannot Be The Same Member.',
   groomFirstNameRequired: 'Groom First Name Is Required.',

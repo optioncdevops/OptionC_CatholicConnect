@@ -229,13 +229,13 @@ Cluster Dashboard                   (129, 2026-12-08, /cluster-dashboard; only w
 Parish 360 View                     (111, new, /parish-360)
 PARISH                              (30, header, was Parish Profile)
   Diocese, Deanery (32, was Vicariate, script 848), Parish, Our Pastors, Seminarian, (Cluster, 34, hidden by script 939)
-  Institute [Coming Soon], Institutions, Religious Congregations (113, script 335)
+  Institute [Coming Soon], Religious Orders (113, script 335; was Religious Congregations and came after Institutions until script 941, 2026-12-22), Institutions
   My Family (300, phase 16 step B, script 848) > Family Profile (301), My Household (313, script 906; Head of Household only),
                                                   Certificate Requests (304, phase 16 step C, script 853), Sacrament Applications (312, script 902),
                                                   Family Transfer (306, phase 16 step E, script 855; Head of Family only since script 905),
                                                   Sacramental Records (302)   (order of scripts 904 and 906, 2026-12-14; My Parish Profile (310,
                                                   script 885) was removed by script 903, 2026-12-11)
-  Community Directory (311, /community-directory; added on the development database 2026-12-10, no script on this branch)
+  Parish Directory (311, /community-directory; script 860; was Community Directory until script 941, 2026-12-22)
   New Registrations (3; under PARISH since script 889, 2026-12-10; after Community Directory since script 891, 2026-12-11)
   Certificate Approvals (305, phase 16 step C, script 853; under PARISH since script 889; after New Registrations since script 891)
   People > Households (303, phase 16 step D, script 852), Families (tabs Families and Family Transfers: 307, phase 16 step E,
@@ -249,7 +249,7 @@ a main menu item)
 
   Sacramental Register > Baptism, Holy Eucharist, Confirmation, Matrimony,
                          Anointing Of The Sick, Bereavement And Funerals
-  Ministries (39, now a group) > Council, Associations, Communities, Groups, Programs, Activities
+  Groups And Associations (39, now a group; was Ministries until script 941, 2026-12-22) > Council, Associations, Communities, Groups, Programs, Activities
                                  (44 Base Community inactive since script 851, 2026-12-08)
 WORSHIP & SCHEDULING
   Mass Schedule, Liturgy Calendar (58, Parish Calendar since 2026-12-07), Worship Services, Song Library,
@@ -1352,7 +1352,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Search and filters | Search (code, name, head, address, city, state; on the server), Filter By Status |
 | Actions | Toolbar: Add Household (Read/Write). Row: View; for Read/Write Edit (active only), Activate / Deactivate, Delete (since script 907, 2026-12-14: Deactivate and Delete only for a household without families; Activate for any inactive one) |
 | Form (main fields) | Household Information: Household Name (the reference `HH0001` ... generated on save). On an add only: Families (at most 20 free families of the parish; since 2026-12-11, owner choice "Tick in a table": the card Select Families with an "{n} Selected" badge and a server-paged, searched table (Select, Family Ref, Family Name, Head Of Family, Members), ticks kept across pages and searches, the unticked boxes disabled at 20, and a Selected Families card with Remove; the Family dropdown and Add Family button before) and Head Of Household (from the chosen families; "Select a family first" until one is ticked). Household Address: Address Line 1 and 2, City, Country, State, Zip Code (independent of the family addresses, F12) |
-| Sub-pages | `/add-household`, `/edit-household`, `/household-details` (cards Household Information, Associated Families, Household Members, Association History; Back To Households, Edit, Associate Family, Change Head Of Household, Activate / Deactivate, Delete); dialogs Associate Family, Remove Family Association (Reason required), Change Head Of Household |
+| Sub-pages | `/add-household`, `/edit-household`, `/household-details` (cards Household Information, Associated Families, Household Members, Household History (was Association History until 2026-12-22); Back To Households, Edit, Associate Family, Change Head Of Household, Activate / Deactivate, Delete); dialogs Associate Family, Remove Family Association (Reason required), Change Head Of Household |
 | API | `Household/*` (GetHouseholds, GetHousehold, GetHouseholdOptions, GetHouseholdFamilyChoices, GetHouseholdHeadCandidates, SaveHousehold, UpdateHousehold, DeleteHousehold, AssociateHouseholdFamily, RemoveHouseholdFamily, ChangeHouseholdHead, SetHouseholdStatus) |
 | Legacy | none (new in Catholic Connect) |
 | Notes | Menu id 131 until script 854. Since script 885 Add Family (5) can create the household of a new family or add it to one of these. Same parish only; a transferred or deleted family leaves its household (F12). Head of Household: the Head of Family rule (F17). An inactive household is frozen (F18); since script 907 (owner request 2026-12-14) a household is made inactive only without current families (the API answers 409 "This Household Has Families And Cannot Be Made Inactive."), so only a household made inactive before still keeps families. Delete only without current families, history kept (F19). |
@@ -1958,7 +1958,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, servic
 | Status | Developed |
 | Page type | List (Church Activities + Add/Edit form); the Calendar tab was removed on 2026-12-08 (owner request "Remove the calendar view from the activities page"): every activity is shown on 58 Parish Calendar |
 | Main columns | Church Activities: Title, Date And Start Time, Headed By, Status |
-| Search and filters | Search by title (the Category select of the removed calendar is now the category chips of 58 Parish Calendar) |
+| Search and filters | Search by title (the Category select of the removed calendar is now the Category multi-select of 58 Parish Calendar, chips until 2026-12-22) |
 | Actions | Add Activity, CSV export; row Edit (View), Delete |
 | Form (main fields) | Title, Date And Start Time, Status (Planned / Pending / Completed / Postponed / Cancelled), Headed By (ministries of the parish, one row each), Sponsored By, Expenses, Participants Men / Women / Children, Scope Or Objective, Results Achieved |
 | Sub-pages | `/add-activity`, `/edit-activity`, `/parent-activities` (the same table for one council/association/community/program) |

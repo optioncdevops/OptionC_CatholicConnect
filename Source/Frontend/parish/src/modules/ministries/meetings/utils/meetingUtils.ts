@@ -3,7 +3,7 @@ import { isoDatePart, toInputDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Meeting, MeetingActionItem, MeetingActionItemFormRow, MeetingBaseInput, MeetingFormValues, MeetingInput, MeetingKind, MeetingQuery, MeetingRouteState,
-  MeetingUpdateInput,
+  MeetingTabKey, MeetingTabTarget, MeetingUpdateInput,
 } from '../types/Meeting.types'
 
 /** What a ministry kind fixes: the API controller and the page whose right applies (P44) and where the ministry is chosen. */
@@ -11,13 +11,15 @@ export interface MeetingKindConfig {
   controller: 'CouncilMeeting' | 'AssociationMeeting' | 'CommunityMeeting'
   /** The menu route of the ministry page: its right governs the meetings. */
   menuPath: string
+  /** The edit route of the ministry: the Details tab (owner request 2026-12-22). */
+  editPath: string
 }
 
 /** The three ministry kinds with minutes of meeting (legacy `momType` 2, 1, 4). */
 export const MEETING_KINDS: Readonly<Record<MeetingKind, MeetingKindConfig>> = Object.freeze({
-  council: { controller: 'CouncilMeeting', menuPath: '/councils' },
-  association: { controller: 'AssociationMeeting', menuPath: '/associations' },
-  community: { controller: 'CommunityMeeting', menuPath: '/communities' },
+  council: { controller: 'CouncilMeeting', menuPath: '/councils', editPath: '/edit-council' },
+  association: { controller: 'AssociationMeeting', menuPath: '/associations', editPath: '/edit-association' },
+  community: { controller: 'CommunityMeeting', menuPath: '/communities', editPath: '/edit-community' },
 })
 
 const KINDS = Object.keys(MEETING_KINDS) as MeetingKind[]
@@ -88,3 +90,17 @@ export const toMeetingInput = (ministryId: number, v: MeetingFormValues): Meetin
 
 /** The JSON body of an update: the form and the id (the ministry is the row's). */
 export const toMeetingUpdateInput = (id: number, v: MeetingFormValues): MeetingUpdateInput => ({ ...toBaseInput(v), id })
+
+/** The tabs of one council, association or community, in their order; the same strip as on its edit page (owner request 2026-12-22). */
+export const MEETING_TABS: readonly { key: MeetingTabKey; id: string; label: string }[] = Object.freeze([
+  { key: 'details', id: 'tabDetails', label: 'Details' },
+  { key: 'meetings', id: 'tabMeetings', label: 'Meetings' },
+  { key: 'activities', id: 'tabActivities', label: 'Activities' },
+])
+
+/** The route and state a tab of one ministry opens: Details its edit form, Meetings `/ministry-meetings`, Activities `/parent-activities`. */
+export const meetingTabTarget = (kind: MeetingKind, ministryId: number, key: MeetingTabKey): MeetingTabTarget => {
+  if (key === 'meetings') return { path: '/ministry-meetings', state: { kind, ministryId } }
+  if (key === 'activities') return { path: '/parent-activities', state: { kind, parentId: ministryId } }
+  return { path: MEETING_KINDS[kind].editPath, state: { id: ministryId } }
+}

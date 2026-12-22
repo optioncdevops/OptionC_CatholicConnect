@@ -130,7 +130,7 @@ export default function ConfirmationFormPage() {
               </FormSpan>
             </Show>
             <Show when={codeShown}>
-              <FormTextField control={control} id="txtConfirmationCode" name="code" label="Confirmation Id" required={codeRequired} disabled={isEdit} placeholder="Enter confirmation id" maxLength={CONFIRMATION_FIELD_LIMITS.code} />
+              <FormTextField control={control} id="txtConfirmationCode" name="code" label="Confirmation Code" required={codeRequired} disabled={isEdit} placeholder="Enter confirmation code" maxLength={CONFIRMATION_FIELD_LIMITS.code} />
             </Show>
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={CONFIRMATION_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={CONFIRMATION_FIELD_LIMITS.name} />

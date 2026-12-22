@@ -24,8 +24,8 @@ export const STAFF_UNITED_STATES_ID = '1'
 
 /** The texts of the form rules (the same as the API validators, `ParishMessages`). */
 export const STAFF_MESSAGES = Object.freeze({
-  codeRequired: 'Staff Id Is Required.',
-  codeTooLong: 'Staff Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Staff Code Is Required.',
+  codeTooLong: 'Staff Code Must Be 20 Characters Or Fewer.',
   firstNameRequired: 'First Name Is Required.',
   lastNameRequired: 'Last Name Is Required.',
   personNameTooLong: 'A Name Must Be 100 Characters Or Fewer.',

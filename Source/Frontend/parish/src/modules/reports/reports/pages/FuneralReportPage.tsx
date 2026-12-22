@@ -35,7 +35,7 @@ export default function FuneralReportPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<FuneralReportRow>[]>(() => [
-    { id: 'code', header: 'Funeral Id', accessorKey: 'code' },
+    { id: 'code', header: 'Funeral Code', accessorKey: 'code' },
     { id: 'name', header: 'Name', accessorKey: 'personName' },
     { id: 'familyName', header: 'Family Name', accessorFn: (row) => row.familyName ?? '', enableSorting: false },
     { id: 'dateOfDeath', header: 'Date Of Death', accessorFn: (row) => formatDate(row.dateOfDeath) },

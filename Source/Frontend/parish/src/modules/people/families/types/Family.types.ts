@@ -111,12 +111,21 @@ export interface FamilyOptions {
   relationshipTypes: LookupOption[]
 }
 
-/** One active household of the parish the Add Family form may join a new family to (`Family/GetFamilyHouseholds`, script 885). */
+/** One active household of the parish the Add Family form may join a new family to (`Family/GetFamilyHouseholds`, script 885), with its address (script 945). */
 export interface FamilyHousehold {
   id: number
   code: string
   name: string
+  addressLine1: string
+  addressLine2?: string | null
+  city: string
+  stateId?: number | null
+  zipCode: string
+  countryId: number
 }
+
+/** The physical address fields of the family form that a chosen household fills. */
+export type FamilyAddressValues = Pick<FamilyFormValues, 'addressLine1' | 'addressLine2' | 'city' | 'countryId' | 'stateId' | 'zipCode'>
 
 /** The query of the grid: the shared paging, search (prefix of the code or name) and sort (`code`, `name`, `headName`, `registeredOn`, `status`). */
 export type FamilyQuery = PageQuery

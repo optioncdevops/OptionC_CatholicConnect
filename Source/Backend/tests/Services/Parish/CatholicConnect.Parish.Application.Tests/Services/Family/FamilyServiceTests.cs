@@ -87,7 +87,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Family
         [Fact]
         public async Task GetHouseholdsAsync_Page_ReturnsSuccessWithThePage()
         {
-            _repository.Households = new PagedResult<FamilyHouseholdResult> { Items = [new FamilyHouseholdResult { Id = 2, Code = "H-002", Name = "North Block" }], TotalCount = 1 };
+            _repository.Households = new PagedResult<FamilyHouseholdResult> { Items = [new FamilyHouseholdResult { Id = 2, Code = "H-002", Name = "North Block", AddressLine1 = "12 Main Street", City = "Springfield", StateId = 5, ZipCode = "62701", CountryId = 1 }], TotalCount = 1 };
             var query = new FamilyHouseholdQueryDTO { Search = "North" };
 
             var result = await Service().GetHouseholdsAsync(query);

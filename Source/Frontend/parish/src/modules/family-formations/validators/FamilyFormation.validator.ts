@@ -46,8 +46,8 @@ export const FAMILY_FORMATION_MESSAGES = Object.freeze({
   remarksTooLong: 'Remarks Must Be 500 Characters Or Fewer.',
   noteRequired: 'Reason Is Required.',
   noteTooLong: 'Note Must Be 500 Characters Or Fewer.',
-  familyCodeRequired: 'Family Id Is Required: This Parish Uses Manual Family Ids.',
-  familyCodeTooLong: 'Family Id Must Be 20 Characters Or Fewer.',
+  familyCodeRequired: 'Family Code Is Required: This Parish Uses Manual Family Codes.',
+  familyCodeTooLong: 'Family Code Must Be 20 Characters Or Fewer.',
 } as const)
 
 /** What the form rules need beyond the fields: the head-eligible relationships and the countries with states. */

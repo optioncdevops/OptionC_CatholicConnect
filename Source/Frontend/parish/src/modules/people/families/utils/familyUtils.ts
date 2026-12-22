@@ -3,7 +3,7 @@ import type { BadgeTone } from '@app/components/ui'
 import { formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  Family, FamilyBulkFormValues, FamilyBulkUpdateInput, FamilyFormValues, FamilyInput, FamilyMemberFormValues, FamilyMemberInput, FamilyQuery,
+  Family, FamilyAddressValues, FamilyBulkFormValues, FamilyBulkUpdateInput, FamilyFormValues, FamilyInput, FamilyMemberFormValues, FamilyMemberInput, FamilyQuery,
   FamilyHousehold, FamilySetting, FamilyTransferFormValues, FamilyTransferInput, FamilyUpdateInput, TransferDestination,
   FamilyHeadChangeFormValues, FamilyHeadChangeInput, FamilyHeadChangeSource, FamilyHeadIssueQuery, FamilyHeadIssueType,
 } from '../types/Family.types'
@@ -157,6 +157,16 @@ export const toFamilyInput = (v: FamilyFormValues, members: FamilyMemberFormValu
   members: members.map(toFamilyMemberInput),
   createAsHousehold: v.createAsHousehold,
   householdId: v.createAsHousehold ? undefined : toPositiveInt(v.householdId),
+})
+
+/** The physical address of a chosen household as family form values (Add Family: choosing a household fills the new family's address). */
+export const householdAddressValues = (household: FamilyHousehold): FamilyAddressValues => ({
+  addressLine1: household.addressLine1,
+  addressLine2: household.addressLine2 ?? '',
+  city: household.city,
+  countryId: idToText(household.countryId),
+  stateId: idToText(household.stateId),
+  zipCode: formatUsZip(household.zipCode),
 })
 
 /** The label of a household in the picker of the Add Family form: the name with the code. */

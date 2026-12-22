@@ -6,8 +6,28 @@ import type {
   RehearsalFormValues, RehearsalInput, RehearsalRow, WorshipItem, WorshipItemFormValues, WorshipItemInput, WorshipLookup, WorshipMemberFormRow,
   OfficeTimingFormRow, WorshipDefaultTimes, WorshipService, WorshipServiceFormValues, WorshipServiceInput, WorshipServiceQuery, WorshipServiceRouteState, WorshipServiceTab,
   WorshipSetting, WorshipSettingFormValues, WorshipSettingInput, WorshipTeam, WorshipTeamBaseInput, WorshipTeamFormValues, WorshipTeamRouteState,
+  WorshipServiceCardSort, WorshipServiceListView,
 } from '../types/WorshipPlanner.types'
 import { REHEARSAL_STATUS_OPTIONS, WORSHIP_ITEM_STATUS_OPTIONS } from '../validators/WorshipPlanner.validator'
+
+/** The two views of Worship Services, cards first (the default view). */
+export const WORSHIP_SERVICE_LIST_VIEWS: readonly { key: WorshipServiceListView; label: string }[] = Object.freeze([
+  { key: 'cards', label: 'Cards' },
+  { key: 'table', label: 'Table' },
+])
+
+/** The orders of the card view (the table sorts by its column headers instead); with none chosen the API lists the latest service first. */
+export const WORSHIP_SERVICE_CARD_SORTS: readonly WorshipServiceCardSort[] = Object.freeze([
+  { value: 'latest', label: 'Latest Date First', sorting: { id: 'serviceDate', desc: true } },
+  { value: 'earliest', label: 'Earliest Date First', sorting: { id: 'serviceDate', desc: false } },
+  { value: 'title', label: 'Service Title', sorting: { id: 'title', desc: false } },
+])
+
+/** The card-view order that matches the table state, or `''` for the API's default order. */
+export const worshipServiceCardSortValue = (state: TableState): string => {
+  const current = state.sorting[0]
+  return WORSHIP_SERVICE_CARD_SORTS.find((option) => option.sorting.id === current?.id && option.sorting.desc === current.desc)?.value ?? ''
+}
 
 const positive = (value: unknown): number | undefined => (typeof value === 'number' ? toPositiveInt(String(value)) : undefined)
 const TABS: WorshipServiceTab[] = ['details', 'teams', 'schedules', 'rehearsals']

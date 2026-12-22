@@ -7,7 +7,7 @@ import { Icon } from '@app/components/ui'
 import { CongregationsTab } from './partials/CongregationsTab'
 import { ReligiousServingTab } from './partials/ReligiousServingTab'
 
-const PAGE_TITLE = 'Religious Congregations'
+const PAGE_TITLE = 'Religious Orders'
 
 /** The tabs of the page (README 7.3). */
 type ReligiousCongregationsTab = 'congregations' | 'serving'

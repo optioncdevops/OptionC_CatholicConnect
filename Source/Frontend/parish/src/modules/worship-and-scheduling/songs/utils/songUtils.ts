@@ -1,6 +1,25 @@
 import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Song, SongCategory, SongFormValues, SongInput, SongQuery, SongUpdateInput } from '../types/Song.types'
+import type { Song, SongCardSort, SongCategory, SongFormValues, SongInput, SongListView, SongQuery, SongUpdateInput } from '../types/Song.types'
+
+/** The two views of the list, cards first (the default view). */
+export const SONG_LIST_VIEWS: readonly { key: SongListView; label: string }[] = Object.freeze([
+  { key: 'cards', label: 'Cards' },
+  { key: 'table', label: 'Table' },
+])
+
+/** The orders of the card view (the table sorts by its column headers instead). */
+export const SONG_CARD_SORTS: readonly SongCardSort[] = Object.freeze([
+  { value: 'title', label: 'Song Name', sorting: { id: 'title', desc: false } },
+  { value: 'titleDesc', label: 'Song Name (Z To A)', sorting: { id: 'title', desc: true } },
+  { value: 'category', label: 'Category', sorting: { id: 'category', desc: false } },
+])
+
+/** The card-view order that matches the table state, or `''` for the API's default order. */
+export const songCardSortValue = (state: TableState): string => {
+  const current = state.sorting[0]
+  return SONG_CARD_SORTS.find((option) => option.sorting.id === current?.id && option.sorting.desc === current.desc)?.value ?? ''
+}
 
 /** The id the edit screen received in `location.state` (`{ id }`), or `undefined`. */
 export const songIdFromState = (state: unknown): number | undefined => {

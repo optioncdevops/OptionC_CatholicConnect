@@ -139,7 +139,7 @@ export default function MassRequestFormPage() {
               </FormSpan>
               <Show when={!isVisitor}>
                 <FormSpan>
-                  <FormSelect control={control} id="ddlMember" name="memberId" label="Requested By" required placeholder="Select requested by" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last name, the member id or the family name." />
+                  <FormSelect control={control} id="ddlMember" name="memberId" label="Requested By" required placeholder="Select requested by" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last name, the member code or the family name." />
                 </FormSpan>
               </Show>
               <Show when={isVisitor}>

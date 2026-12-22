@@ -41,7 +41,7 @@ export default function ConfirmationReportPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<ConfirmationReportRow>[]>(() => [
-    { id: 'code', header: 'Confirmation Id', accessorKey: 'code' },
+    { id: 'code', header: 'Confirmation Code', accessorKey: 'code' },
     { id: 'name', header: 'Name', accessorKey: 'personName' },
     { id: 'familyName', header: 'Family Name', accessorFn: (row) => row.familyName ?? '', enableSorting: false },
     { id: 'confirmationName', header: 'Confirmation Name', accessorFn: (row) => row.confirmationName ?? '', enableSorting: false },

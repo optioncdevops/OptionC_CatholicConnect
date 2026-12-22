@@ -9,8 +9,8 @@ export const FUNERAL_MEMBER_PAGE_SIZE = 20
 
 /** The texts of the form rules (the same as the API, `ParishMessages`). */
 export const FUNERAL_MESSAGES = Object.freeze({
-  codeRequired: 'Funeral Id Is Required.',
-  codeTooLong: 'Funeral Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Funeral Code Is Required.',
+  codeTooLong: 'Funeral Code Must Be 20 Characters Or Fewer.',
   firstNameRequired: 'First Name Is Required.',
   lastNameRequired: 'Last Name Is Required.',
   nameTooLong: 'A Name Must Be 100 Characters Or Fewer.',

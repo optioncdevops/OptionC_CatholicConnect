@@ -40,7 +40,7 @@ export function PrivacySettingsCard({ pageTitle }: PrivacySettingsCardProps) {
     <PrimaryCard id="cardPrivacySettings" title="Privacy Settings">
       <Stack gap={4}>
         <Text tone="muted">Parish clergy and office staff can always see your record to serve you. These settings control what other parishioners can see.</Text>
-        <SecondaryCard id="cardPrivacyDirectory" title="Community Directory">
+        <SecondaryCard id="cardPrivacyDirectory" title="Parish Directory">
           {listing.error ? (
             <Alert tone="danger" title={pageTitle}>{errorMessage(listing.error)}</Alert>
           ) : listing.isLoading ? (

@@ -47,7 +47,7 @@ export default function EucharistCertificatePage() {
         { id: 'txtCertificateReconciliationDate', label: 'Date Of Reconciliation', value: entry.reconciliationDate ? formatDate(entry.reconciliationDate) : undefined },
         { id: 'txtCertificatePlace', label: 'Place Of Holy Eucharist', value: entry.place },
         { id: 'txtCertificateMinister', label: 'Minister', value: entry.ministerName },
-        { id: 'txtCertificateCode', label: 'Eucharist Id', value: entry.code },
+        { id: 'txtCertificateCode', label: 'Eucharist Code', value: entry.code },
         { id: 'txtCertificateRegister', label: 'Register', value: eucharistRegisterReference(entry) },
       ]}
       notes={entry.notations}

@@ -252,7 +252,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Report
             var result = await Service().ExportBaptismReportAsync(Range());
 
             var texts = CellTexts(Assert.IsType<FileDownloadResult>(result.ResultData).Content);
-            foreach (string header in new[] { "Baptism Id", "Name", "Family Name", "Baptism Name", "Father Name", "Mother Name", "Godfather Name", "Godmother Name", "Date Of Birth", "Baptism Date", "Place", "Minister", "Book Number", "Book Page", "Entry Number" })
+            foreach (string header in new[] { "Baptism Code", "Name", "Family Name", "Baptism Name", "Father Name", "Mother Name", "Godfather Name", "Godmother Name", "Date Of Birth", "Baptism Date", "Place", "Minister", "Book Number", "Book Page", "Entry Number" })
             {
                 Assert.Contains(header, texts);
             }
@@ -271,7 +271,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Report
             var result = await Service().ExportEucharistReportAsync(Range());
 
             var texts = CellTexts(Assert.IsType<FileDownloadResult>(result.ResultData).Content);
-            foreach (string header in new[] { "Holy Eucharist Id", "Name", "Family Name", "Father Name", "Mother Name", "Holy Eucharist Date", "First Reconciliation Date", "Place", "Minister", "Book Number", "Book Page", "Entry Number" })
+            foreach (string header in new[] { "Holy Eucharist Code", "Name", "Family Name", "Father Name", "Mother Name", "Holy Eucharist Date", "First Reconciliation Date", "Place", "Minister", "Book Number", "Book Page", "Entry Number" })
             {
                 Assert.Contains(header, texts);
             }
@@ -290,7 +290,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Report
             var result = await Service().ExportConfirmationReportAsync(Range());
 
             var texts = CellTexts(Assert.IsType<FileDownloadResult>(result.ResultData).Content);
-            foreach (string header in new[] { "Confirmation Id", "Name", "Family Name", "Confirmation Name", "Father Name", "Mother Name", "Sponsor Name", "Confirmation Date", "Place", "Minister", "Book Number", "Book Page", "Entry Number" })
+            foreach (string header in new[] { "Confirmation Code", "Name", "Family Name", "Confirmation Name", "Father Name", "Mother Name", "Sponsor Name", "Confirmation Date", "Place", "Minister", "Book Number", "Book Page", "Entry Number" })
             {
                 Assert.Contains(header, texts);
             }
@@ -309,7 +309,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Report
             var result = await Service().ExportMatrimonyReportAsync(Range());
 
             var texts = CellTexts(Assert.IsType<FileDownloadResult>(result.ResultData).Content);
-            foreach (string header in new[] { "Matrimony Id", "Bridegroom", "Bridegroom Father Name", "Bridegroom Mother Name", "Bride", "Bride Father Name", "Bride Mother Name", "Marriage Date", "First Witness", "Second Witness", "Place", "Minister", "Book Number", "Book Page", "Entry Number" })
+            foreach (string header in new[] { "Matrimony Code", "Bridegroom", "Bridegroom Father Name", "Bridegroom Mother Name", "Bride", "Bride Father Name", "Bride Mother Name", "Marriage Date", "First Witness", "Second Witness", "Place", "Minister", "Book Number", "Book Page", "Entry Number" })
             {
                 Assert.Contains(header, texts);
             }
@@ -328,7 +328,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Report
             var result = await Service().ExportFuneralReportAsync(Range());
 
             var texts = CellTexts(Assert.IsType<FileDownloadResult>(result.ResultData).Content);
-            foreach (string header in new[] { "Funeral Id", "Name", "Family Name", "Date Of Death", "Place Of Death", "Cause Of Death", "Spouse Name", "Burial Date", "Burial Place", "Funeral Place", "Minister", "Book Number", "Book Page", "Entry Number" })
+            foreach (string header in new[] { "Funeral Code", "Name", "Family Name", "Date Of Death", "Place Of Death", "Cause Of Death", "Spouse Name", "Burial Date", "Burial Place", "Funeral Place", "Minister", "Book Number", "Book Page", "Entry Number" })
             {
                 Assert.Contains(header, texts);
             }

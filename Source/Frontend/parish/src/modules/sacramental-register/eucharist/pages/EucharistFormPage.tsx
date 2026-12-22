@@ -130,7 +130,7 @@ export default function EucharistFormPage() {
               </FormSpan>
             </Show>
             <Show when={codeShown}>
-              <FormTextField control={control} id="txtEucharistCode" name="code" label="Eucharist Id" required={codeRequired} disabled={isEdit} placeholder="Enter eucharist id" maxLength={EUCHARIST_FIELD_LIMITS.code} />
+              <FormTextField control={control} id="txtEucharistCode" name="code" label="Eucharist Code" required={codeRequired} disabled={isEdit} placeholder="Enter eucharist code" maxLength={EUCHARIST_FIELD_LIMITS.code} />
             </Show>
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={EUCHARIST_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={EUCHARIST_FIELD_LIMITS.name} />

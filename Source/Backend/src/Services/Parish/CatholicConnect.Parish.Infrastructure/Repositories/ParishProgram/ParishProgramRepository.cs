@@ -122,13 +122,13 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProgram
         #region DELETE Methods
 
         /// <summary>
-        /// Deletes (soft delete) a program of the signed-in user's parish.
+        /// Deletes (soft delete) a program of the signed-in user's parish with its activities.
         /// </summary>
         /// <remarks>
         /// Purpose: The delete action of the grid.
         /// Request Flow: IParishProgramService.DeleteProgramAsync() -> IParishProgramRepository.DeleteAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy (the legacy deleted by bare id).
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy (the legacy deleted by bare id); the activities of the program are deleted in the same transaction (script 944).
         /// Repository Interaction: Runs StoredProcedure.ParishProgramManage with ActionId DefaultNumber.Three (delete) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a ParishProgramSaveStatus.
         /// </remarks>

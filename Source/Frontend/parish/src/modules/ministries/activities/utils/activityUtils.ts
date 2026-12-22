@@ -2,7 +2,7 @@ import type { TableState } from '@app/components/dataTable'
 import { isoDatePart, toInputDateTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  Activity, ActivityBaseInput, ActivityFormValues, ActivityInput, ActivityKind, ActivityQuery, ActivityRouteState, ActivityUpdateInput,
+  Activity, ActivityBaseInput, ActivityFormValues, ActivityInput, ActivityKind, ActivityQuery, ActivityRouteState, ActivityTabKey, ActivityTabTarget, ActivityUpdateInput,
 } from '../types/Activity.types'
 
 /** What a parent kind fixes: the API controller, its number in the API and the page whose right applies (P44). */
@@ -11,15 +11,19 @@ export interface ActivityParentConfig {
   apiKind: number
   /** The menu route of the parent page: its right governs the activities (and its list is where the parent is chosen). */
   menuPath: string
+  /** The edit route of the parent: the Details tab (owner request 2026-12-22); none for the church. */
+  editPath: string | null
+  /** The parent has minutes of meeting, so its tab strip shows Meetings (councils, associations and communities). */
+  hasMeetings: boolean
 }
 
 /** The five parents (legacy activity types -1, 2, 1, 4, 6; commission, institute and institution are not offered, decision P43; base community removed 2026-12-08, script 851). */
 export const ACTIVITY_PARENTS: Readonly<Record<ActivityKind, ActivityParentConfig>> = Object.freeze({
-  church: { controller: 'Activity', apiKind: 0, menuPath: '/activities' },
-  association: { controller: 'AssociationActivity', apiKind: 1, menuPath: '/associations' },
-  council: { controller: 'CouncilActivity', apiKind: 2, menuPath: '/councils' },
-  community: { controller: 'CommunityActivity', apiKind: 4, menuPath: '/communities' },
-  program: { controller: 'ProgramActivity', apiKind: 6, menuPath: '/programs' },
+  church: { controller: 'Activity', apiKind: 0, menuPath: '/activities', editPath: null, hasMeetings: false },
+  association: { controller: 'AssociationActivity', apiKind: 1, menuPath: '/associations', editPath: '/edit-association', hasMeetings: true },
+  council: { controller: 'CouncilActivity', apiKind: 2, menuPath: '/councils', editPath: '/edit-council', hasMeetings: true },
+  community: { controller: 'CommunityActivity', apiKind: 4, menuPath: '/communities', editPath: '/edit-community', hasMeetings: true },
+  program: { controller: 'ProgramActivity', apiKind: 6, menuPath: '/programs', editPath: '/edit-program', hasMeetings: false },
 })
 
 const KINDS = Object.keys(ACTIVITY_PARENTS) as ActivityKind[]
@@ -130,3 +134,18 @@ export const toActivityInput = (parentId: number | undefined, v: ActivityFormVal
 
 /** The JSON body of an update: the form and the id (the parent is the row's). */
 export const toActivityUpdateInput = (id: number, v: ActivityFormValues): ActivityUpdateInput => ({ ...toBaseInput(v), id })
+
+/** The tabs of one council, association, community or program, in their order; the same strip as on its edit page (owner request 2026-12-22). A program has no Meetings tab. */
+export const activityTabs = (kind: ActivityKind): { key: ActivityTabKey; id: string; label: string }[] => [
+  { key: 'details', id: 'tabDetails', label: 'Details' },
+  ...(ACTIVITY_PARENTS[kind].hasMeetings ? [{ key: 'meetings' as const, id: 'tabMeetings', label: 'Meetings' }] : []),
+  { key: 'activities', id: 'tabActivities', label: 'Activities' },
+]
+
+/** The route and state a tab of one parent opens: Details its edit form, Meetings `/ministry-meetings`, Activities `/parent-activities`; the church has no tabs. */
+export const activityTabTarget = (kind: ActivityKind, parentId: number, key: ActivityTabKey): ActivityTabTarget => {
+  const editPath = ACTIVITY_PARENTS[kind].editPath
+  if (key === 'details' && editPath !== null) return { path: editPath, state: { id: parentId } }
+  if (key === 'meetings') return { path: '/ministry-meetings', state: { kind, ministryId: parentId } }
+  return { path: '/parent-activities', state: { kind, parentId } }
+}

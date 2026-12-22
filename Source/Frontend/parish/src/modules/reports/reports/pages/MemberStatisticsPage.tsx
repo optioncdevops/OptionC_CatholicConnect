@@ -34,7 +34,7 @@ export default function MemberStatisticsPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<MemberListReportRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Member Name', accessorKey: 'fullName' },
     { id: 'familyName', header: 'Family Name', accessorKey: 'familyName' },
     { id: 'email', header: 'Email', accessorFn: (row) => row.email ?? '', enableSorting: false },

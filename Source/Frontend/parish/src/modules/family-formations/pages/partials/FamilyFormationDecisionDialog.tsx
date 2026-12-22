@@ -73,7 +73,7 @@ function FamilyFormationDecisionForm({ detail, approve, pageTitle, onClose }: Fa
         <Alert tone="info" title="Head Of Family">{`${leavingHeads.map((member) => `${member.fullName} heads ${member.previousFamilyName}`).join('; ')}. If that family keeps other members, change its head first.`}</Alert>
       </Show>
       <Show when={completes && detail.request.needsFamilyCode}>
-        <FormTextField control={control} id="txtFormationNewFamilyCode" name="newFamilyCode" label="Family Id" required placeholder="Enter family id" maxLength={FAMILY_FORMATION_LIMITS.familyCode} hint="This parish uses manual family ids." />
+        <FormTextField control={control} id="txtFormationNewFamilyCode" name="newFamilyCode" label="Family Code" required placeholder="Enter family code" maxLength={FAMILY_FORMATION_LIMITS.familyCode} hint="This parish uses manual family codes." />
       </Show>
       <Show when={completes}>
         <FormSelect control={control} id="ddlFormationHousehold" name="householdId" label="Household" placeholder="Select household" options={householdOptions} loading={households.isFetching} onSearch={setHouseholdSearch} hint="An active household of this parish the new family joins." />

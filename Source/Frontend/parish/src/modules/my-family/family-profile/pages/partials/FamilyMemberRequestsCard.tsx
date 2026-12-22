@@ -30,7 +30,7 @@ export function FamilyMemberRequestsCard() {
       cell: ({ row }) => <Badge tone={memberRequestStatus(row.original.status).tone} dot>{memberRequestStatus(row.original.status).label}</Badge>,
     },
     { id: 'reason', header: 'Reason', enableSorting: false, accessorFn: (row) => row.reason ?? '-' },
-    { id: 'memberCode', header: 'Member Id', enableSorting: false, accessorFn: (row) => row.memberCode ?? '-' },
+    { id: 'memberCode', header: 'Member Code', enableSorting: false, accessorFn: (row) => row.memberCode ?? '-' },
   ], [])
   //#endregion
 

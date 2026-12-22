@@ -53,7 +53,7 @@ export default function MatrimonyCertificatePage() {
         { id: 'txtCertificateMinister', label: 'Minister', value: entry.ministerName },
         { id: 'txtCertificateFirstWitness', label: 'Witness 1', value: entry.firstWitnessName },
         { id: 'txtCertificateSecondWitness', label: 'Witness 2', value: entry.secondWitnessName },
-        { id: 'txtCertificateCode', label: 'Matrimony Id', value: entry.code },
+        { id: 'txtCertificateCode', label: 'Matrimony Code', value: entry.code },
         { id: 'txtCertificateRegister', label: 'Register', value: matrimonyRegisterReference(entry) },
       ]}
       notes={entry.notations}

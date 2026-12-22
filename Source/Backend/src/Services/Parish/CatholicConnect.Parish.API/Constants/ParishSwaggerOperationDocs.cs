@@ -2559,7 +2559,7 @@ namespace CatholicConnect.Parish.API.Constants
             public const string DeleteMinistrySummary = "Delete a ministry";
 
             /// <summary>Description of DeleteMinistry.</summary>
-            public const string DeleteMinistryDescription = "Deletes (soft delete) a ministry of the controller's kind of the parish with its members.";
+            public const string DeleteMinistryDescription = "Deletes (soft delete) a ministry of the controller's kind of the parish with its members, meetings and activities.";
 
             /// <summary>Summary of GetMinistryMembers.</summary>
             public const string GetMinistryMembersSummary = "Get the members of a ministry";
@@ -2634,7 +2634,7 @@ namespace CatholicConnect.Parish.API.Constants
             public const string DeleteProgramSummary = "Delete a program";
 
             /// <summary>Description of DeleteProgram.</summary>
-            public const string DeleteProgramDescription = "Deletes (soft delete) a program of the parish.";
+            public const string DeleteProgramDescription = "Deletes (soft delete) a program of the parish with its activities.";
         }
 
         /// <summary>

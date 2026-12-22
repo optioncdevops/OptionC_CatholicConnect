@@ -50,9 +50,9 @@ export function ArchivedMembersTable({ canWrite, pageTitle }: ArchivedMembersTab
 
   //#region Columns
   const columns = useMemo<ColumnDef<ArchivedMemberRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Name', accessorFn: (row) => `${row.lastName}, ${row.firstName}` },
-    { id: 'familyCode', header: 'Family Id', accessorKey: 'familyCode' },
+    { id: 'familyCode', header: 'Family Code', accessorKey: 'familyCode' },
     { id: 'familyName', header: 'Family Name', accessorKey: 'familyName' },
     { id: 'roleName', header: 'Role', accessorKey: 'roleName', enableSorting: false },
     { id: 'dateOfBirth', header: 'Date Of Birth', accessorFn: (row) => formatDate(row.dateOfBirth), enableSorting: false },

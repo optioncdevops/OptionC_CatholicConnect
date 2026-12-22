@@ -457,7 +457,7 @@ namespace CatholicConnect.Parish.Application.Services.Ministry
         #region DELETE Methods
 
         /// <summary>
-        /// Deletes a ministry of a kind with its members.
+        /// Deletes a ministry of a kind with its members, meetings and activities.
         /// </summary>
         /// <remarks>
         /// Purpose: The delete action of the grid.

@@ -59,7 +59,7 @@ export default function BaptismListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<BaptismRow>[]>(() => [
-    { id: 'code', header: 'Baptism Id', accessorKey: 'code' },
+    { id: 'code', header: 'Baptism Code', accessorKey: 'code' },
     { id: 'family', header: 'Family Name', accessorFn: (row) => row.familyName ?? '-', enableSorting: false },
     { id: 'name', header: 'Member', accessorFn: (row) => personName(row) },
     { id: 'baptismDate', header: 'Date Of Baptism', accessorFn: (row) => formatDate(row.baptismDate) },

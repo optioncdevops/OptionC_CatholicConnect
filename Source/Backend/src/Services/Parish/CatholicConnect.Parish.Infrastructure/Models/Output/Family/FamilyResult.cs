@@ -255,7 +255,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
     }
 
     /// <summary>
-    /// An active household of the signed-in user's parish for the Add Family form (Parish.usp_Family_Manage ActionId 7, script 885).
+    /// An active household of the signed-in user's parish for the Add Family form (Parish.usp_Family_Manage ActionId 7, script 885), with its address,
+    /// which fills the new family's address when the household is chosen (script 945).
     /// </summary>
     public class FamilyHouseholdResult
     {
@@ -267,6 +268,24 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
 
         /// <summary>Gets or sets the household name.</summary>
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the first address line of the household.</summary>
+        public string AddressLine1 { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the second address line of the household.</summary>
+        public string? AddressLine2 { get; set; }
+
+        /// <summary>Gets or sets the city of the household.</summary>
+        public string City { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the state identifier of the household, or null when it has none.</summary>
+        public int? StateId { get; set; }
+
+        /// <summary>Gets or sets the zip code of the household.</summary>
+        public string ZipCode { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the country identifier of the household.</summary>
+        public int CountryId { get; set; }
     }
 
     /// <summary>

@@ -9,8 +9,8 @@ export const MEMBER_SEARCH_PAGE_SIZE = 20
 
 /** The texts of the form rules (the same as the API validators, `ParishMessages`). */
 export const BAPTISM_MESSAGES = Object.freeze({
-  codeRequired: 'Baptism Id Is Required.',
-  codeTooLong: 'Baptism Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Baptism Code Is Required.',
+  codeTooLong: 'Baptism Code Must Be 20 Characters Or Fewer.',
   firstNameRequired: 'First Name Is Required.',
   lastNameRequired: 'Last Name Is Required.',
   nameTooLong: 'A Name Must Be 100 Characters Or Fewer.',

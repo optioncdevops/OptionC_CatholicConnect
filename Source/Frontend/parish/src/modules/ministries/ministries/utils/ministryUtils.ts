@@ -3,6 +3,7 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Ministry, MinistryFormValues, MinistryInput, MinistryKind, MinistryMember, MinistryMemberFormValues, MinistryMemberInput, MinistryMemberQuery, MinistryMemberUpdateInput, MinistryQuery,
+  MinistryTabKey, MinistryTabTarget,
   MinistryUpdateInput,
 } from '../types/Ministry.types'
 import { MINISTRY_MEMBER_STATUS } from '../validators/Ministry.validator'
@@ -144,3 +145,17 @@ export const toMinistryMemberInput = (ministryId: number, v: MinistryMemberFormV
 
 /** The JSON body of an update: the dialog values and the id (the ministry of the row never changes). */
 export const toMinistryMemberUpdateInput = (id: number, v: MinistryMemberFormValues): MinistryMemberUpdateInput => ({ ...toMemberBase(v), id })
+
+/** The tabs of an edited council, association or community, in their order (owner request 2026-12-22); each tab is its own route (F-22). */
+export const MINISTRY_TABS: readonly { key: MinistryTabKey; id: string; label: string }[] = Object.freeze([
+  { key: 'details', id: 'tabDetails', label: 'Details' },
+  { key: 'meetings', id: 'tabMeetings', label: 'Meetings' },
+  { key: 'activities', id: 'tabActivities', label: 'Activities' },
+])
+
+/** The route and state a tab of one ministry opens: Details the edit form, Meetings `/ministry-meetings`, Activities `/parent-activities`. */
+export const ministryTabTarget = (kind: MinistryKind, id: number, key: MinistryTabKey): MinistryTabTarget => {
+  if (key === 'meetings') return { path: '/ministry-meetings', state: { kind, ministryId: id } }
+  if (key === 'activities') return { path: '/parent-activities', state: { kind, parentId: id } }
+  return { path: MINISTRY_KINDS[kind].editPath, state: { id } }
+}

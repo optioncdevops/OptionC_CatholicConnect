@@ -34,7 +34,7 @@ export default function BirthdayReportPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<MemberReportRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Member Name', accessorKey: 'fullName' },
     { id: 'familyName', header: 'Family Name', accessorKey: 'familyName' },
     { id: 'birthday', header: 'Date Of Birth', accessorFn: (row) => formatDate(row.dateOfBirth) },

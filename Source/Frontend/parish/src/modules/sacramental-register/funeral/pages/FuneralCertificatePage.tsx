@@ -49,7 +49,7 @@ export default function FuneralCertificatePage() {
         { id: 'txtCertificateBurialDate', label: 'Date Of Burial', value: formatDate(entry.burialDate) },
         { id: 'txtCertificateBurialPlace', label: 'Burial Place', value: entry.burialPlace },
         { id: 'txtCertificateMinister', label: 'Minister', value: entry.ministerName },
-        { id: 'txtCertificateCode', label: 'Funeral Id', value: entry.code },
+        { id: 'txtCertificateCode', label: 'Funeral Code', value: entry.code },
         { id: 'txtCertificateRegister', label: 'Register', value: funeralRegisterReference(entry) },
       ]}
       notes={entry.notations}

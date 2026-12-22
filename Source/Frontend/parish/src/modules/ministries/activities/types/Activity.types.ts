@@ -99,3 +99,12 @@ export interface ActivityInput extends ActivityBaseInput {
 export interface ActivityUpdateInput extends ActivityBaseInput {
   id: number
 }
+
+/** The tabs of one council, association, community or program (owner request 2026-12-22; the same strip as its edit page): Details, Meetings (not a program) and Activities. */
+export type ActivityTabKey = 'details' | 'meetings' | 'activities'
+
+/** Where a tab opens: its route and the `location.state` that names the parent (rule F-22). */
+export interface ActivityTabTarget {
+  path: string
+  state: { id: number } | { kind: ActivityKind; ministryId: number } | { kind: ActivityKind; parentId: number }
+}

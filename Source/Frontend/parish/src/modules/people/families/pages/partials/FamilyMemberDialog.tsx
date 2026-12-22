@@ -70,7 +70,7 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
         <FormRequiredNote id="txtFamilyMemberRequiredNote" placement="inline" />
         <FormGrid cols={2}>
           <Show when={codeRequired}>
-            <FormTextField control={control} id="txtMemberCode" name="code" label="Id" required placeholder="Enter id" maxLength={FAMILY_MEMBER_FIELD_LIMITS.code} />
+            <FormTextField control={control} id="txtMemberCode" name="code" label="Code" required placeholder="Enter code" maxLength={FAMILY_MEMBER_FIELD_LIMITS.code} />
           </Show>
           <FormSelect control={control} id="ddlPrefix" name="prefixId" label="Prefix" placeholder="Select prefix" options={options.prefixes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
           <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus={!codeRequired} placeholder="Enter first name" maxLength={FAMILY_MEMBER_FIELD_LIMITS.name} />

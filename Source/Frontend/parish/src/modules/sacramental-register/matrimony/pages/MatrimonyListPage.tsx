@@ -59,7 +59,7 @@ export default function MatrimonyListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<MatrimonyRow>[]>(() => [
-    { id: 'code', header: 'Matrimony Id', accessorKey: 'code' },
+    { id: 'code', header: 'Matrimony Code', accessorKey: 'code' },
     { id: 'groomName', header: 'Bridegroom', accessorFn: (row) => matrimonySpouseName(row, 'groom') },
     { id: 'brideName', header: 'Bride', accessorFn: (row) => matrimonySpouseName(row, 'bride') },
     { id: 'marriageDate', header: 'Date Of Marriage', accessorFn: (row) => formatDate(row.marriageDate) },
