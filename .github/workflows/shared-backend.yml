@@ -15,8 +15,8 @@ on:
       # ============================================================================================
       # WHERE THE TEST AND BUILD RUN (one place): a JSON list of runner labels.
       # Default: your own Windows runner (the labels of the deploy job), so GitHub bills no runner minutes.
-      # '["windows-latest"]' or '["ubuntu-latest"]' would use a GitHub-hosted machine again, billed per minute
-      # on a private repository (Windows at twice the Linux rate).
+      # '["windows-latest"]' would use a GitHub-hosted machine again, billed per minute
+      # on a private repository (Windows at twice the Linux rate). Windows only: the steps run in Windows PowerShell.
       # ============================================================================================
       runner:
         description: 'JSON list of runner labels for the test and build job: ["self-hosted","windows"] (default) or a GitHub-hosted one such as ["windows-latest"]'
@@ -64,13 +64,19 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        shell: bash          # Git Bash on Windows, bash on Linux: the steps below are written once
+        # Windows PowerShell 5.1: part of every Windows machine, so the self-hosted server needs no Git Bash.
+        # A native command (dotnet, npm) does not stop the script when it fails: every one is followed by a $LASTEXITCODE check.
+        shell: powershell
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
 
       - uses: actions/setup-dotnet@v4
+        env:
+          # the runner's own tool folder: the runner service cannot write to the default C:\Program Files\dotnet.
+          # The SDK is downloaded on the first run and reused after that.
+          DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}\dotnet
         with:
           dotnet-version: '10.0.x'
 
@@ -80,20 +86,22 @@ jobs:
         env:
           TEST_PATHS: ${{ inputs.test-paths }}
         run: |
-          set -euo pipefail
-          found=0
-          for dir in $TEST_PATHS; do
-            while IFS= read -r proj; do
-              found=1
-              echo "::group::Test $proj"
-              dotnet test "$proj" -c Release --logger trx --results-directory "$GITHUB_WORKSPACE/test-results/$(basename "$proj" .csproj)"
-              echo "::endgroup::"
-            done < <(/usr/bin/find "$dir" -name '*.csproj' | /usr/bin/sort)
-          done
-          if [ "$found" -eq 0 ]; then
-            echo "::error::No test project found under: $TEST_PATHS"
+          $found = $false
+          foreach ($dir in ($env:TEST_PATHS -split '\s+' | Where-Object { $_ })) {
+            foreach ($proj in (Get-ChildItem -Path $dir -Recurse -File -Filter '*.csproj' | Sort-Object FullName)) {
+              $found = $true
+              Write-Host "::group::Test $($proj.FullName)"
+              dotnet test $proj.FullName -c Release --logger trx --results-directory (Join-Path $env:GITHUB_WORKSPACE "test-results\$($proj.BaseName)")
+              $code = $LASTEXITCODE
+              Write-Host '::endgroup::'
+              if ($code -ne 0) { throw "dotnet test failed ($code): $($proj.FullName)" }
+            }
+          }
+          if (-not $found) {
+            Write-Host "::error::No test project found under: $env:TEST_PATHS"
             exit 1
-          fi
+          }
+          exit 0
 
       - name: Upload test results
         if: always()
@@ -110,13 +118,18 @@ jobs:
         env:
           PROJECT: ${{ inputs.project }}
         run: |
-          set -euo pipefail
-          out="$GITHUB_WORKSPACE/publish"
-          dotnet publish "$PROJECT" -c Release -o "$out" -p:DebugType=None -p:DebugSymbols=false
+          $out = Join-Path $env:GITHUB_WORKSPACE 'publish'
+          dotnet publish $env:PROJECT -c Release -o $out -p:DebugType=None -p:DebugSymbols=false
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE): $env:PROJECT" }
           # skipped files: debug symbols, web.config and appsettings*.json (server-owned)
-          /usr/bin/find "$out" -type f -name '*.pdb' -print -delete
-          /usr/bin/find "$out" -maxdepth 1 -type f \( -name 'web.config' -o -name 'appsettings*.json' \) -print -delete
-          test -n "$(ls -A "$out")"
+          $skipped = @(Get-ChildItem -Path $out -Recurse -File -Filter '*.pdb') +
+                     @(Get-ChildItem -Path $out -File | Where-Object { $_.Name -eq 'web.config' -or $_.Name -like 'appsettings*.json' })
+          foreach ($file in $skipped) {
+            Write-Host "removed $($file.FullName)"
+            Remove-Item -LiteralPath $file.FullName -Force
+          }
+          if (-not (Get-ChildItem -Path $out -Force | Select-Object -First 1)) { throw "The publish folder is empty: $out" }
+          exit 0
 
       - uses: actions/upload-artifact@v4
         with:
