@@ -3,6 +3,7 @@ import { richTextLength } from '@app/utilities/richText'
 import { shiftIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { EventFile } from '../types/Event.types'
+import { dayOfMonthText, weekdayOfMonthText } from '../utils/eventRecurrence'
 
 /** The column sizes of dbo.ChurchEvent and the rules of the ChurchEvent validators (DPCommon, Events contract section 1); the API is authoritative. */
 export const EVENT_FIELD_LIMITS = Object.freeze({
@@ -22,8 +23,8 @@ export const EVENT_FILE_NAME_MAX_LENGTH = 255
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Archived. */
 export const EVENT_STATUS = Object.freeze({ draft: '1', published: '2', archived: '3' } as const)
 
-/** The recurrences (`Recurrence`): 0 None, 1 Weekly (the weekday of the start date), 2 Monthly (the day of the month of the start date). */
-export const EVENT_RECURRENCE = Object.freeze({ none: '0', weekly: '1', monthly: '2' } as const)
+/** The recurrences (`Recurrence`): 0 None, 1 Weekly (the weekday of the start date), 2 Monthly (the day of the month of the start date), 3 Monthly (the weekday of the start date: every first Friday). */
+export const EVENT_RECURRENCE = Object.freeze({ none: '0', weekly: '1', monthly: '2', monthlyWeekday: '3' } as const)
 
 /** The kinds of an event file (`Kind`): 1 a gallery image, 2 the flyer. */
 export const EVENT_FILE_KIND = Object.freeze({ image: 1, flyer: 2 } as const)
@@ -31,8 +32,17 @@ export const EVENT_FILE_KIND = Object.freeze({ image: 1, flyer: 2 } as const)
 /** The statuses of the form and the Status filter. */
 export const EVENT_STATUS_OPTIONS = Object.freeze([{ value: EVENT_STATUS.draft, label: 'Draft' }, { value: EVENT_STATUS.published, label: 'Published' }, { value: EVENT_STATUS.archived, label: 'Archived' }] as const)
 
-/** The recurrences of the form. */
-export const EVENT_RECURRENCE_OPTIONS = Object.freeze([{ value: EVENT_RECURRENCE.none, label: 'None' }, { value: EVENT_RECURRENCE.weekly, label: 'Weekly' }, { value: EVENT_RECURRENCE.monthly, label: 'Monthly' }] as const)
+/** The recurrences of the form; the two monthly ones say what the start date makes of them (`Monthly On Day 4`, `Monthly On The First Friday`). */
+export const eventRecurrenceOptions = (startDate: string) => {
+  const day = dayOfMonthText(startDate)
+  const weekday = weekdayOfMonthText(startDate)
+  return [
+    { value: EVENT_RECURRENCE.none, label: 'None' },
+    { value: EVENT_RECURRENCE.weekly, label: 'Weekly' },
+    { value: EVENT_RECURRENCE.monthly, label: day === '' ? 'Monthly On The Same Date' : `Monthly On Day ${day}` },
+    { value: EVENT_RECURRENCE.monthlyWeekday, label: weekday === '' ? 'Monthly On The Same Weekday' : `Monthly On The ${weekday}` },
+  ]
+}
 
 /** The Source filter of the Parish portal (`@Source`: 0 all, 1 the parish's own, 2 the diocese's). */
 export const EVENT_SOURCE_OPTIONS = Object.freeze([{ value: '0', label: 'All' }, { value: '1', label: 'Parish' }, { value: '2', label: 'Diocese' }] as const)

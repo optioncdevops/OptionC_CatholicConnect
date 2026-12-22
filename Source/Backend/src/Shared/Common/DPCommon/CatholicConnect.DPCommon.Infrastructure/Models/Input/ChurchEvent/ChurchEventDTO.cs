@@ -43,7 +43,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.ChurchEvent
         /// <summary>Gets or sets the absolute http or https online meeting link, or null.</summary>
         public string? OnlineMeetingUrl { get; set; }
 
-        /// <summary>Gets or sets the recurrence: 0 none, 1 weekly, 2 monthly.</summary>
+        /// <summary>Gets or sets the recurrence: 0 none, 1 weekly, 2 monthly on the day of the month, 3 monthly on the weekday (the first Friday).</summary>
         public int Recurrence { get; set; }
 
         /// <summary>Gets or sets the last day a repeating event may occur on as yyyy-MM-dd (required when Recurrence is above 0: after StartDate, at most one year after it).</summary>

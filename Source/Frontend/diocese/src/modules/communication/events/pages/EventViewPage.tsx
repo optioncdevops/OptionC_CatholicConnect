@@ -56,7 +56,7 @@ export default function EventViewPage() {
   const flyer = filesOfKind(files, EVENT_FILE_KIND.flyer)[0]
   const dateText = eventDateText(item.startDate, item.endDate)
   const timeText = eventTimeText(item.isAllDay, item.timeFrom, item.timeTo)
-  const recurrenceText = eventRecurrenceText(item.recurrence, item.recurrenceUntil)
+  const recurrenceText = eventRecurrenceText(item.recurrence, item.startDate, item.recurrenceUntil)
 
   return (
     <Stack gap={6}>

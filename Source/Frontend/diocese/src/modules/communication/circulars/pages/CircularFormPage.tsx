@@ -21,7 +21,7 @@ import {
   toCircularFormValues, toCircularInput, toCircularUpdateInput,
 } from '../utils/circularUtils'
 import {
-  CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, CIRCULAR_SUPPORT_FIELD_LIMITS, CIRCULAR_SUPPORT_LIST, circularCategorySchema, circularIssuerSchema, circularPublishFileError, circularSchema,
+  CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, CIRCULAR_STATUS, CIRCULAR_SUPPORT_FIELD_LIMITS, CIRCULAR_SUPPORT_LIST, circularCategorySchema, circularIssuerSchema, circularPublishFileError, circularSchema,
 } from '../validators/Circular.validator'
 import { CircularFileCard } from './partials/CircularFileCard'
 import { CircularSupersedesSelect } from './partials/CircularSupersedesSelect'
@@ -42,7 +42,7 @@ export default function CircularFormPage() {
 
 /**
  * The form of one diocese circular, four short fields to a row: Details (Number (empty: numbered by the server), Issue Date, Effective Date, Language, Issued By,
- * Category, Supersedes), Content (Title, Short Description, Content (rich text), Read-Out Instruction), Acknowledgment (Required, Due Date), Publishing (Status (Draft or
+ * Category, Supersedes), Content (Title, Short Description, Content (rich text), Read-Out Instruction), Acknowledgment (Required, Due Date; shown only while Status is Published), Publishing (Status (Draft or
  * Published), Publish At, Expires At, Featured), Audience (All Parishes or the chosen Parishes, and the Roles; none means every user) and Files (the circular file and the
  * attachments). Save creates or updates the circular, then uploads the picked circular file and attachments one by one; a circular saved as Published without a stored
  * file is saved as a Draft first and published by a second update once its file is uploaded (the server's rule). Keyed by the circular, so another starts fresh.
@@ -73,7 +73,8 @@ function CircularForm({ id }: { id: number | undefined }) {
   //#region Form
   const values = useMemo(() => (existing.data ? toCircularFormValues(existing.data) : undefined), [existing.data])
   // A removed file refetches the circular; `keepDirtyValues` keeps what was typed and not saved yet.
-  const { control, handleSubmit, reset, setError, setValue, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, reset, setValue, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
+  const status = useWatch({ control, name: 'status' })
   const isAcknowledgmentRequired = useWatch({ control, name: 'isAcknowledgmentRequired' })
   const allParishes = useWatch({ control, name: 'allParishes' })
   const parishes = useMemo(() => lookupOptions(options.data?.parishes ?? []), [options.data])
@@ -88,6 +89,8 @@ function CircularForm({ id }: { id: number | undefined }) {
   const supersedes = useMemo(() => (item?.supersedesId ? { id: item.supersedesId, circularNumber: item.supersedesNumber ?? '' } : undefined), [item])
   const files = existing.data?.files ?? []
   const storedFile = circularFileOf(files)
+  const isPublishing = status === CIRCULAR_STATUS.published
+  const isFileRequired = isPublishing && storedFile === undefined
   //#endregion
 
   //#region Functions
@@ -119,7 +122,6 @@ function CircularForm({ id }: { id: number | undefined }) {
     setFileError(undefined)
     const publishError = circularPublishFileError(v.status, storedFile !== undefined || queuedFile.length > 0)
     if (publishError) {
-      setError('status', { type: 'custom', message: publishError })
       setFileError(publishError)
       notify.error(PAGE_TITLE, [publishError])
       return
@@ -221,14 +223,16 @@ function CircularForm({ id }: { id: number | undefined }) {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormSection id="sectionCircularAcknowledgment" title="Acknowledgment">
-          <FormGrid cols={4}>
-            <FormSwitch control={control} id="chkCircularAcknowledgmentRequired" fieldAligned name="isAcknowledgmentRequired" label="Acknowledgment Required" description="Each target parish acknowledges the circular once for the whole parish." disabled={!canWrite} />
-            <Show when={isAcknowledgmentRequired}>
-              <FormTextField control={control} id="dtpCircularAcknowledgmentDueDate" name="acknowledgmentDueDate" label="Acknowledgment Due Date" type="date" clearable={false} required placeholder="Select acknowledgment due date" disabled={!canWrite} />
-            </Show>
-          </FormGrid>
-        </FormSection>
+        <Show when={isPublishing}>
+          <FormSection id="sectionCircularAcknowledgment" title="Acknowledgment">
+            <FormGrid cols={4}>
+              <FormSwitch control={control} id="chkCircularAcknowledgmentRequired" fieldAligned name="isAcknowledgmentRequired" label="Acknowledgment Required" description="Each target parish acknowledges the circular once for the whole parish." disabled={!canWrite} />
+              <Show when={isAcknowledgmentRequired}>
+                <FormTextField control={control} id="dtpCircularAcknowledgmentDueDate" name="acknowledgmentDueDate" label="Acknowledgment Due Date" type="date" clearable={false} required placeholder="Select acknowledgment due date" disabled={!canWrite} />
+              </Show>
+            </FormGrid>
+          </FormSection>
+        </Show>
         <FormSection id="sectionCircularPublishing" title="Publishing">
           <FormGrid cols={4}>
             <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={CIRCULAR_FORM_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
@@ -249,7 +253,7 @@ function CircularForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionCircularFiles" title="Files">
           <Grid cols={2}>
-          <CircularFileCard circularId={id} circularFile={storedFile} canWrite={canWrite} isPublished={item !== undefined && isPublishedCircular(item.status)} queued={queuedFile} onQueue={queueFile} error={fileError} busy={isSubmitting} pageTitle={PAGE_TITLE} />
+          <CircularFileCard circularId={id} circularFile={storedFile} canWrite={canWrite} isPublished={item !== undefined && isPublishedCircular(item.status)} queued={queuedFile} onQueue={queueFile} required={isFileRequired} error={isPublishing ? fileError : undefined} busy={isSubmitting} pageTitle={PAGE_TITLE} />
           <CircularAttachmentsCard circularId={id} attachments={attachmentsOf(files)} canWrite={canWrite} pageTitle={PAGE_TITLE} level="secondary" queued={queuedAttachments} onQueue={setQueuedAttachments} busy={isSubmitting} />
           </Grid>
         </FormSection>

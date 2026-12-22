@@ -84,7 +84,7 @@ export default function EventListPage() {
     { id: 'startDate', header: 'Start', accessorFn: (row) => formatDate(row.startDate) },
     { id: 'endDate', header: 'End', accessorFn: (row) => formatDate(row.endDate), enableSorting: false },
     { id: 'time', header: 'Time', accessorFn: (row) => eventTimeText(row.isAllDay, row.timeFrom, row.timeTo), enableSorting: false },
-    { id: 'recurrence', header: 'Recurrence', accessorFn: (row) => eventRecurrenceName(row.recurrence), enableSorting: false },
+    { id: 'recurrence', header: 'Recurrence', accessorFn: (row) => eventRecurrenceName(row.recurrence, row.startDate), enableSorting: false },
     { id: 'venue', header: 'Venue', accessorFn: (row) => row.venueName ?? '-', enableSorting: false },
     {
       id: 'status',
