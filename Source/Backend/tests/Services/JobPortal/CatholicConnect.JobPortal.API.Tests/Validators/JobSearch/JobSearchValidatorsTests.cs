@@ -25,7 +25,7 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.JobSearch
                 CategoryId = 4,
                 EmploymentTypeIds = [1, 2, 3, 4, 5, 6],
                 WorkplaceTypeIds = [1, 2, 3],
-                HiringKind = (int)HiringKind.Institution,
+                HiringKind = (int)HiringKind.Organization,
                 DioceseId = 9,
                 PostedWithinDays = 30,
                 ClosingWithinDays = 7,
@@ -76,7 +76,7 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.JobSearch
         public void EmployerKey_ValidAndInvalid()
         {
             Assert.True(new EmployerKeyDTOValidator().Validate(new EmployerKeyDTO { UnitKind = (int)HiringKind.Organization, UnitId = 3 }).IsValid);
-            Assert.Equal(JobPortalMessages.EmployerKeyInvalid, Assert.Single(new EmployerKeyDTOValidator().Validate(new EmployerKeyDTO { UnitKind = (int)HiringKind.Institution, UnitId = 3 }).Errors).ErrorMessage);
+            Assert.Equal(JobPortalMessages.EmployerKeyInvalid, Assert.Single(new EmployerKeyDTOValidator().Validate(new EmployerKeyDTO { UnitKind = (int)HiringKind.Organization + 1, UnitId = 3 }).Errors).ErrorMessage);
             Assert.Equal(JobPortalMessages.EmployerKeyInvalid, Assert.Single(new EmployerKeyDTOValidator().Validate(new EmployerKeyDTO { UnitKind = 1, UnitId = 0 }).Errors).ErrorMessage);
         }
 

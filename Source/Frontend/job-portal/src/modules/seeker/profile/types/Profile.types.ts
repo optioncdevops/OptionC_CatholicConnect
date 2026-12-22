@@ -69,7 +69,6 @@ export interface ProfileAccount {
   lastName: string
   email: string
   dioceseName: string | null
-  vicariateName: string | null
   parishName: string | null
   organizationName: string | null
   isAdult: boolean

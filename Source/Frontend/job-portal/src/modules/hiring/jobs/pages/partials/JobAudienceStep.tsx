@@ -25,8 +25,8 @@ export interface JobAudienceStepProps {
 }
 
 /**
- * Step 7, Who Can See It, in two sections. **Where**: Everyone (every person in the ecosystem) or chosen places. A Parish Poster ticks the own parish, deanery or
- * diocese; a Diocese or Organization Poster searches dioceses, deaneries and parishes and adds them. Also Open To People Who Want To Work Here sets the
+ * Step 7, Who Can See It, in two sections. **Where**: Everyone (every person in the ecosystem) or chosen places. A Parish or School Poster ticks the own school,
+ * parish or diocese; a Diocese Poster searches dioceses, parishes and schools and adds them. Also Open To People Who Want To Work Here sets the
  * open-to-movers flag. With Everyone the chosen places stay (switching back keeps them) but only the Everyone row is sent: the two are never combined.
  * **Who** (JP8 D8-16): Limit To Groups; the role kinds (`hasChoices` false) as ticks and, for each kind with choices, a server-searched picker; the kinds come from
  * `GetJobAudience`'s `groupKinds`, never from a constant, and the section is hidden when the API offers none and the job holds none. Turning the switch off keeps

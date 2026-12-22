@@ -82,7 +82,7 @@ export default function AnnouncementFormPage() {
             <FormTextField id="dtpAnnouncementDateFrom" control={control} name="dateFrom" label="Date From" type="date" clearable={false} required placeholder="Select date from" />
             <FormTextField id="dtpAnnouncementDateTo" control={control} name="dateTo" label="Date To" type="date" clearable={false} placeholder="Select date to" min={dateFrom || undefined} />
             <FormSpan>
-              <FormRichTextEditor id="txtaAnnouncementContent" control={control} name="content" label="Announcement" required placeholder="Enter announcement" minHeight={260} disabled={!access.canWrite} />
+              <FormRichTextEditor id="txtaAnnouncementContent" control={control} name="content" label="Announcement" required placeholder="Enter announcement" minHeight={260} maxLength={ANNOUNCEMENT_FIELD_LIMITS.contentText} disabled={!access.canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>

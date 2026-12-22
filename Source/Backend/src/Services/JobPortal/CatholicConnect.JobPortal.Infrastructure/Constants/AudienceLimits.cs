@@ -6,6 +6,10 @@ namespace CatholicConnect.JobPortal.Infrastructure.Constants
     /// </summary>
     public static class AudienceLimits
     {
+        /// <summary>The kinds of a named place (JP11): a diocese, a parish or a school. Everyone (0) is the job audience's own kind; 2, the deanery, is retired.
+        /// Also the kinds of a Place I Would Work and of the Talent Search place filter.</summary>
+        public static readonly IReadOnlyList<int> PlaceKinds = [(int)AudienceKind.Diocese, (int)AudienceKind.Parish, (int)AudienceKind.School];
+
         /// <summary>The most places of one job's audience (@PlacesMax of usp_JobAudience_Manage).</summary>
         public const int PlacesMax = 50;
 

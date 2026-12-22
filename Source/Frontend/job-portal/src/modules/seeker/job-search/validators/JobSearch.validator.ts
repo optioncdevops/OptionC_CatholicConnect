@@ -11,12 +11,11 @@ export const JOB_SORT_OPTIONS = Object.freeze([
 /** The default sort: newest first. */
 export const DEFAULT_JOB_SORT = '1'
 
-/** The Hiring For filter (`hiringKind`): 1 diocese, 2 parish, 3 organization, 4 institution. */
+/** The Hiring For filter (`hiringKind`, JP11): 1 diocese, 2 parish, 3 school. */
 export const HIRING_KIND_OPTIONS = Object.freeze([
   { value: '1', label: 'Diocese' },
   { value: '2', label: 'Parish' },
-  { value: '3', label: 'Organization' },
-  { value: '4', label: 'Institution' },
+  { value: '3', label: 'School' },
 ] as const)
 
 /** The Posted Within filter (`postedWithinDays`: 1, 7 or 30). */
@@ -66,13 +65,13 @@ export const isSafeExternalLink = (url: string): boolean => {
   }
 }
 
-/** The place match of a Jobs for You row (`reasons.place`, PHASE.md JP6 D6-11): 0 none, 1 own parish, 2 own deanery (vicariate), 3 own diocese, 4 a place the seeker would work. */
-export const JOB_PLACE_MATCH = Object.freeze({ none: 0, parish: 1, deanery: 2, diocese: 3, placeYouWouldWork: 4 } as const)
+/** The place match of a Jobs for You row (`reasons.place`, PHASE.md JP6 D6-11): 0 none, 1 own parish, 2 own school, 3 own diocese, 4 a place the seeker would work. */
+export const JOB_PLACE_MATCH = Object.freeze({ none: 0, parish: 1, school: 2, diocese: 3, placeYouWouldWork: 4 } as const)
 
 /** The chip words of the reasons of Jobs for You (the codes come from the API, the words from here; Title Case, F-12). */
 export const JOB_REASON_LABELS = Object.freeze({
   skills: 'Of Your Skills',
-  place: Object.freeze({ 1: 'Your Parish', 2: 'Your Deanery', 3: 'Your Diocese', 4: 'A Place You Would Work' } as Readonly<Record<number, string>>),
+  place: Object.freeze({ 1: 'Your Parish', 2: 'Your School', 3: 'Your Diocese', 4: 'A Place You Would Work' } as Readonly<Record<number, string>>),
   isNew: 'New',
 } as const)
 

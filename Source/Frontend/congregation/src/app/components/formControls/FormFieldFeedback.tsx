@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@app/utilities/cn";
+import { useFilterBarTight } from "@app/components/layout/filterBarFit";
 import {
   themeFieldFeedbackErrorClass,
   themeFieldFeedbackHelperClass,
@@ -13,6 +14,8 @@ export interface FormFieldFeedbackProps {
   errorId?: string;
   className?: string;
   helperClassName?: string;
+  /** Keep one line free for the message while there is none, so the fields and buttons below do not move when an error appears (a labelled form field). */
+  reserve?: boolean;
 }
 
 export function FormFieldFeedback({
@@ -22,17 +25,19 @@ export function FormFieldFeedback({
   errorId,
   className,
   helperClassName,
+  reserve = false,
 }: FormFieldFeedbackProps) {
+  const tight = useFilterBarTight();
   const hasHelper = Boolean(helperText) && !error;
   const hasError = Boolean(error);
   const hasContent = hasHelper || hasError;
 
-  if (!hasContent) {
+  if (!hasContent && !reserve) {
     return null;
   }
 
   return (
-    <div className={cn(themeFieldFeedbackSlotClass, className)}>
+    <div className={cn(themeFieldFeedbackSlotClass, reserve && (tight ? "min-h-2" : "min-h-5"), className)}>
       {hasError ? (
         <p id={errorId} className={themeFieldFeedbackErrorClass} role="alert">
           {error}

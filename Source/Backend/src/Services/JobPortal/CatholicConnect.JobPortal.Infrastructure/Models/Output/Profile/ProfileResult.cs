@@ -34,9 +34,6 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.Profile
         /// <summary>Gets or sets the name of the account's diocese, or null.</summary>
         public string? DioceseName { get; set; }
 
-        /// <summary>Gets or sets the name of the account's vicariate (deanery), or null.</summary>
-        public string? VicariateName { get; set; }
-
         /// <summary>Gets or sets the name of the account's parish, or null.</summary>
         public string? ParishName { get; set; }
 

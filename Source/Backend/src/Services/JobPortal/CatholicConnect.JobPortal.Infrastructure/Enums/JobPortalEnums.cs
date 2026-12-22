@@ -18,23 +18,8 @@ namespace CatholicConnect.JobPortal.Infrastructure.Enums
         /// <summary>Posts jobs for a parish.</summary>
         ParishPoster = 3,
 
-        /// <summary>Posts jobs for an organization of the Donor and Event database.</summary>
+        /// <summary>Posts jobs for a school (an OptionC SMS organization of CFR, JP11).</summary>
         OrganizationPoster = 4
-    }
-
-    /// <summary>
-    /// Where a Job Portal account comes from (column JobPortal.Account.SourceKind; values fixed once stored).
-    /// </summary>
-    public enum AccountSource
-    {
-        /// <summary>A sign-in row of dbo.UserDetails in optionccom_parish.</summary>
-        ParishUser = 1,
-
-        /// <summary>A parishioner of Parish.Member with no sign-in row.</summary>
-        Parishioner = 2,
-
-        /// <summary>A user of dbo.UserDetails in optionccom_ed (Donor and Event organizations).</summary>
-        OrganizationUser = 3
     }
 
     /// <summary>
@@ -49,7 +34,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Enums
         /// <summary>The account is not a current Poster (a Job Seeker, or a source account locked or changed since the sign-in).</summary>
         NotPoster = -2,
 
-        /// <summary>The hiring unit is not the poster's unit or an active institution it sponsors.</summary>
+        /// <summary>The hiring unit is not the poster's own diocese, parish or school.</summary>
         HiringNotAllowed = -3,
 
         /// <summary>The job is not in a state that allows the action.</summary>
@@ -88,22 +73,22 @@ namespace CatholicConnect.JobPortal.Infrastructure.Enums
     }
 
     /// <summary>
-    /// The kind of a place of a job's audience (column JobPortal.JobAudience.PlaceKind, script 696, decisions JP-D2 to JP-D4; values fixed once stored). The UI
-    /// calls a vicariate a deanery.
+    /// The kind of a place of a job's audience (column JobPortal.JobAudience.PlaceKind, script 696, decisions JP-D2 to JP-D4; values fixed once stored). JP11: a
+    /// school (4) replaces the deanery (2).
     /// </summary>
     public enum AudienceKind
     {
         /// <summary>Everyone inside the ecosystem (PlaceId 0); never combined with another place.</summary>
         Everyone = 0,
 
-        /// <summary>The people of a diocese (dbo.Diocese).</summary>
+        /// <summary>The people of a diocese (CFR core.Diocese).</summary>
         Diocese = 1,
 
-        /// <summary>The people of a vicariate, shown as a deanery (dbo.Vicariate).</summary>
-        Vicariate = 2,
+        /// <summary>The people of a parish (CFR core.Parish). Value 2, the deanery of the parish database, is retired (JP11).</summary>
+        Parish = 3,
 
-        /// <summary>The people of a parish (dbo.Parish).</summary>
-        Parish = 3
+        /// <summary>The people of a school (CFR core.Organization of OptionC SMS, JP11).</summary>
+        School = 4
     }
 
     /// <summary>
@@ -174,45 +159,25 @@ namespace CatholicConnect.JobPortal.Infrastructure.Enums
     /// </summary>
     public enum HiringKind
     {
-        /// <summary>A diocese (dbo.Diocese).</summary>
+        /// <summary>A diocese (CFR core.Diocese).</summary>
         Diocese = 1,
 
-        /// <summary>A parish (dbo.Parish).</summary>
+        /// <summary>A parish (CFR core.Parish).</summary>
         Parish = 2,
 
-        /// <summary>An organization of the Donor and Event database (optionccom_ed).</summary>
-        Organization = 3,
-
-        /// <summary>An institution sponsored by the posting diocese or parish (dbo.Institution, JP-Q3).</summary>
-        Institution = 4
+        /// <summary>A school (CFR core.Organization of OptionC SMS, JP11).</summary>
+        Organization = 3
     }
 
     /// <summary>
-    /// The outcome of the password check of the password sign-in (JobPortal.usp_Authentication_SignIn, script 699).
-    /// </summary>
-    public enum PasswordSignInOutcome
-    {
-        /// <summary>The e-mail is locked: too many wrong passwords within the window (also the answer of the failure that locks it).</summary>
-        Locked = -1,
-
-        /// <summary>A wrong password, an unknown e-mail, or a user that may not sign in; counted toward the lockout.</summary>
-        Refused = 0,
-
-        /// <summary>The password matches a live dbo.UserDetails row of the e-mail.</summary>
-        Matched = 1
-    }
-
-    /// <summary>
-    /// How a Job Portal session was opened (the SignInMethod claim of the token, security review of JP0b): a CFR launch proves the e-mail to the ecosystem and
-    /// reaches every account of the e-mail; a password proves only the dbo.UserDetails user it belongs to and reaches only that user's account.
+    /// How a Job Portal session was opened (the SignInMethod claim of the token, security review of JP0b): a CFR launch proves the CFR user and reaches every
+    /// account (CFR place) of that person.
     /// </summary>
     public enum JobPortalSignInMethod
     {
-        /// <summary>The CFR app hub launch (phase JP0): Choose Your Account offers every account of the e-mail.</summary>
-        CfrLaunch = 1,
-
-        /// <summary>The e-mail and the password of the parish site (phase JP0b): the session reaches only its own account.</summary>
-        Password = 2
+        /// <summary>The CFR app hub launch (phase JP0): Choose Your Account offers every account of the person. The only sign-in since JP11 (value 2, the
+        /// password sign-in, is retired).</summary>
+        CfrLaunch = 1
     }
 
     /// <summary>
@@ -244,30 +209,30 @@ namespace CatholicConnect.JobPortal.Infrastructure.Enums
     }
 
     /// <summary>
-    /// The kinds of Verified badge of a profile (phase JP3, D3-3), computed live by JobPortal.fn_AccountBadge (script 704) and shown only when the seeker chooses.
+    /// The kinds of Verified badge of a profile (phase JP3, D3-3), computed live by JobPortal.fn_AccountBadge (CFRSaaSApps script 011: one per audience group of the person at each place, JobPortal.AudienceGroupKind) and shown only when the seeker chooses.
     /// </summary>
     public enum ProfileBadgeKind
     {
-        /// <summary>Parishioner of a parish (Parish.Member; the source id is the member).</summary>
-        Parishioner = 1,
+        /// <summary>Parent at a school (OptionC SMS role 2; the source id is the school).</summary>
+        Parent = 1,
 
-        /// <summary>A clergy role at a parish (dbo.Parish.PastorId or dbo.ParishClergy; the source id is the parish).</summary>
-        ParishClergy = 2,
+        /// <summary>Student at a school (OptionC SMS role 3; the source id is the school).</summary>
+        Student = 2,
 
-        /// <summary>The clergy, religious or staff role of the user (dbo.UserDetails.PrimaryRoleId; the source id is the user).</summary>
-        Role = 3,
+        /// <summary>Staff at a school (OptionC SMS role 4; the source id is the school).</summary>
+        SchoolStaff = 3,
 
-        /// <summary>Member of a ministry (Diocese.MinistryMember; the source id is the ministry).</summary>
-        Ministry = 4,
+        /// <summary>Volunteer at a school (OptionC SMS role 5; the source id is the school).</summary>
+        Volunteer = 4,
 
-        /// <summary>Member of a congregation (dbo.CongregationMember; the source id is the congregation).</summary>
-        Congregation = 5,
+        /// <summary>Administrator of a school (OptionC SMS role 9; the source id is the school).</summary>
+        SchoolAdministrator = 5,
 
-        /// <summary>Staff of an institution (dbo.InstitutionStaff; the source id is the institution).</summary>
-        Institution = 6,
+        /// <summary>Staff of a diocese (OptionC Diocese role 9; the source id is the diocese).</summary>
+        DioceseStaff = 6,
 
-        /// <summary>User of an organization of the Donor and Event database (the source id is the organization).</summary>
-        Organization = 7
+        /// <summary>Staff of a parish (OptionC Parish role 9; the source id is the parish).</summary>
+        ParishStaff = 7
     }
 
     /// <summary>
@@ -467,8 +432,8 @@ namespace CatholicConnect.JobPortal.Infrastructure.Enums
         None = 0,
         /// <summary>The audience names the seeker's own parish.</summary>
         OwnParish = 1,
-        /// <summary>The audience names the seeker's own deanery (vicariate).</summary>
-        OwnDeanery = 2,
+        /// <summary>The audience names the seeker's own school (JP11; the deanery before).</summary>
+        OwnSchool = 2,
         /// <summary>The audience names the seeker's own diocese.</summary>
         OwnDiocese = 3,
         /// <summary>An audience place overlaps a Place I Would Work of the seeker.</summary>

@@ -19,7 +19,7 @@ import { useCloseJob, useDeleteJob, useDuplicateJob, useJob, useJobApplicantCoun
 import {
   JOB_PATHS, activeApplicantCountText, jobActions, jobDescriptionFileName, jobIdFromState, jobStateName, jobStateTone, jobStepIndex, toAudienceFormValues, toAudienceView, toJobViewFromDetail,
 } from '../utils/jobUtils'
-import { JOB_APPLY_METHOD } from '../validators/Job.validator'
+import { JOB_APPLY_METHOD, JOB_STATE } from '../validators/Job.validator'
 
 const PAGE_TITLE = 'Job Details'
 
@@ -151,7 +151,7 @@ export default function JobDetailsPage() {
               <Grid cols={3}>
                 <Fact id="txtJobPostedBy" label="Posted By" value={detail.postedByName} />
                 <Fact id="txtJobCreatedAt" label="Created" value={formatUtcDateTime(detail.createdAt)} />
-                <Fact id="txtJobPublishAt" label="Published" value={detail.publishAt ? formatUtcDateTime(detail.publishAt) : ''} />
+                <Fact id="txtJobPublishAt" label={detail.state === JOB_STATE.scheduled ? 'Publishes On' : 'Published'} value={detail.publishAt ? formatUtcDateTime(detail.publishAt) : ''} />
                 <Fact id="txtJobUpdatedAt" label="Last Changed" value={detail.updatedAt ? formatUtcDateTime(detail.updatedAt) : ''} />
                 <Show when={detail.closedAt}>
                   <Fact id="txtJobClosedAt" label="Closed" value={formatUtcDateTime(detail.closedAt)} />

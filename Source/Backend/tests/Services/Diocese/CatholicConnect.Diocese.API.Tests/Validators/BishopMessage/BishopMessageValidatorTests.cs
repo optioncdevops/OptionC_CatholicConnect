@@ -38,7 +38,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.BishopMessage
         [Fact]
         public void Message_HtmlWithinTheLimit_Passes()
         {
-            string html = "<p>" + new string('m', BishopMessageLimits.MessageMaxLength - "<p></p>".Length) + "</p>";
+            string html = "<p>" + new string('m', 997) + string.Concat(Enumerable.Repeat("<br>", 4749)) + "</p>";
 
             Assert.Equal(BishopMessageLimits.MessageMaxLength, html.Length);
             Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = html }));
@@ -49,14 +49,21 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.BishopMessage
         public void Message_AboveTheFourThousandCharactersOfTheOldColumn_Passes()
         {
             Assert.True(BishopMessageLimits.MessageMaxLength > 4000);
-            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "<p>" + new string('m', 5000) + "</p>" }));
+            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "<p>" + new string('m', 1000) + string.Concat(Enumerable.Repeat("<br>", 1250)) + "</p>" }));
         }
 
         [Fact]
         public void Message_AtTheLimit_PassesAndOneOverFails()
         {
-            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = new string('m', BishopMessageLimits.MessageMaxLength) }));
-            Assert.Equal([DioceseMessages.BishopMessageTooLong], Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = new string('m', BishopMessageLimits.MessageMaxLength + 1) }));
+            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "<p>" + new string('m', 997) + string.Concat(Enumerable.Repeat("<br>", 4749)) + "</p>" }));
+            Assert.Equal([DioceseMessages.BishopMessageTooLong], Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "<p>" + new string('m', 998) + string.Concat(Enumerable.Repeat("<br>", 4749)) + "</p>" }));
+        }
+
+        [Fact]
+        public void Message_TextLength_AtTheLimitPassesAndOneOverFails()
+        {
+            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "<p>" + new string('m', BishopMessageLimits.MessageTextMaxLength) + "</p>" }));
+            Assert.Equal([DioceseMessages.BishopMessageTextTooLong], Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "<p>" + new string('m', BishopMessageLimits.MessageTextMaxLength + 1) + "</p>" }));
         }
     }
 }

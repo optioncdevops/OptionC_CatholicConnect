@@ -12,7 +12,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Job
         /// </summary>
         public JobDTOValidator()
         {
-            RuleFor(input => input.HiringKind).InclusiveBetween((int)HiringKind.Diocese, (int)HiringKind.Institution).WithMessage(JobPortalMessages.HiringUnitRequired);
+            RuleFor(input => input.HiringKind).InclusiveBetween((int)HiringKind.Diocese, (int)HiringKind.Organization).WithMessage(JobPortalMessages.HiringUnitRequired);
             RuleFor(input => input.HiringId).GreaterThan(0).WithMessage(JobPortalMessages.HiringUnitRequired);
             RuleFor(input => input.Title).Must(title => title is not null && title.Trim().Length is > 0 and <= JobLimits.TitleMaxLength).WithMessage(JobPortalMessages.TitleRequired);
             RuleFor(input => input.CuriaOffice).MaximumLength(JobLimits.CuriaOfficeMaxLength).WithMessage(JobPortalMessages.CuriaOfficeTooLong);

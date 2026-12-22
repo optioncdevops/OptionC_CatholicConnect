@@ -19,7 +19,7 @@ export interface JobAudienceGroupPickerProps {
   setValue: UseFormSetValue<JobFormValues>
   /** The kind whose groups are picked (a kind with choices of `GetJobAudience`'s `groupKinds`: ministry body, congregation). */
   kind: AudienceGroupKind
-  /** The poster may choose any diocese (Diocese or Organization Poster): the Diocese filter is offered; a Parish Poster gets the groups of its own diocese. */
+  /** The poster may choose any diocese (Diocese Poster): the Diocese filter is offered; a Parish Poster gets the groups of its own diocese. */
   anyPlace: boolean
   pageTitle: string
   /** The form is being saved: the picker waits. */
@@ -27,7 +27,7 @@ export interface JobAudienceGroupPickerProps {
 }
 
 /**
- * The chosen groups of one kind with choices (JP8 D8-6, D8-16): optionally narrow to a diocese (Diocese or Organization Poster, the dioceses read from
+ * The chosen groups of one kind with choices (JP8 D8-6, D8-16): optionally narrow to a diocese (Diocese Poster, the dioceses read from
  * `GetAudiencePlaces` kind 1), search the groups on the server by name (`GetAudienceGroups`, debounced) and add one; the chosen groups of the kind are listed with
  * Remove. Up to `AUDIENCE_LIMITS.groupsMax` groups in all kinds. A stored group the server no longer offers stays listed so it can be removed.
  */

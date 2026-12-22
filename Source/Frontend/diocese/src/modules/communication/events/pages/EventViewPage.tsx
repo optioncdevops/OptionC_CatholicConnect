@@ -103,7 +103,7 @@ export default function EventViewPage() {
           <RichTextView id="txtEventDescription" value={item.description} />
         </RecordSection>
         <Show when={item.scheduleNote}>
-          <Text id="txtEventScheduleNote" tone="muted">{item.scheduleNote}</Text>
+          <Text id="txtEventScheduleNote" tone="muted" breakWords>{item.scheduleNote}</Text>
         </Show>
         <Show when={recurrenceText}>
           <Row gap={2}><Icon as={Repeat} /><Text id="txtEventRecurrence">{recurrenceText}</Text></Row>

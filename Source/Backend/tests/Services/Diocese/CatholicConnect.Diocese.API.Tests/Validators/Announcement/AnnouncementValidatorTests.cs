@@ -91,10 +91,10 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Announcement
         public void Content_AtTheLimit_PassesAndOneOverFails()
         {
             var input = Valid();
-            input.Content = new string('c', AnnouncementLimits.ContentMaxLength);
+            input.Content = "<p>" + new string('c', 997) + string.Concat(Enumerable.Repeat("<br>", 4749)) + "</p>";
             Assert.Empty(Messages(input));
 
-            input.Content = new string('c', AnnouncementLimits.ContentMaxLength + 1);
+            input.Content = "<p>" + new string('c', 998) + string.Concat(Enumerable.Repeat("<br>", 4749)) + "</p>";
             Assert.Equal([DioceseMessages.AnnouncementContentTooLong], Messages(input));
         }
 
@@ -222,6 +222,17 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Announcement
             string[] messages = [.. new AnnouncementQueryDTOValidator().Validate(query).Errors.Select(error => error.ErrorMessage)];
 
             Assert.Equal([DioceseMessages.AnnouncementRangeInverted], messages);
+        }
+
+        [Fact]
+        public void Content_TextLength_AtTheLimitPassesAndOneOverFails()
+        {
+            var input = Valid();
+            input.Content = "<p>" + new string('c', AnnouncementLimits.ContentTextMaxLength) + "</p>";
+            Assert.Empty(Messages(input));
+
+            input.Content = "<p>" + new string('c', AnnouncementLimits.ContentTextMaxLength + 1) + "</p>";
+            Assert.Equal([DioceseMessages.AnnouncementContentTextTooLong], Messages(input));
         }
     }
 }

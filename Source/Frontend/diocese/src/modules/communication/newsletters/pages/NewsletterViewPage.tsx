@@ -68,7 +68,7 @@ export default function NewsletterViewPage() {
       >
         <Show when={item.shortDescription}>
           <RecordSection id="sectionNewsletterAbout" title="About The Newsletter">
-            <Text id="txtNewsletterShortDescription" size="md">{item.shortDescription}</Text>
+            <Text id="txtNewsletterShortDescription" size="md" breakWords>{item.shortDescription}</Text>
           </RecordSection>
         </Show>
         <Row gap={2} wrap>

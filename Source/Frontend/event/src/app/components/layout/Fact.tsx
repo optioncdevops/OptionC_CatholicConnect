@@ -21,7 +21,7 @@ export function Fact({ id, label, value, multiline, compact, strongLabel }: Fact
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <span className={cn(strongLabel ? 'text-base font-bold text-fg' : cn('text-xs text-fg-muted', compact ? 'font-bold' : 'font-medium'))}>{label}</span>
-      <span id={id} className={cn(compact ? 'text-xs' : 'text-sm', 'break-words text-fg', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
+      <span id={id} className={cn(compact ? 'text-xs' : 'text-sm', 'text-fg [overflow-wrap:anywhere]', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
     </div>
   )
 }
