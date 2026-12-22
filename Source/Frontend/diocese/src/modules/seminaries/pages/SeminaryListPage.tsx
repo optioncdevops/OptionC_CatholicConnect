@@ -44,7 +44,7 @@ export default function SeminaryListPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<SeminaryListRow>[]>(() => [
     { id: 'Name', header: 'Seminary Name', accessorKey: 'name' },
-    { id: 'Type', header: 'Type', accessorFn: (seminary) => seminaryTypeLabel(seminary.seminaryType) },
+    { id: 'Type', header: 'Seminary Type', accessorFn: (seminary) => seminaryTypeLabel(seminary.seminaryType) },
     { id: 'City', header: 'City', accessorKey: 'city' },
     { id: 'locatedIn', header: 'Located In Diocese', accessorFn: (seminary) => seminary.locatedInDioceseName ?? '', enableSorting: false },
     { id: 'owner', header: 'Owner', accessorKey: 'ownerName', enableSorting: false },

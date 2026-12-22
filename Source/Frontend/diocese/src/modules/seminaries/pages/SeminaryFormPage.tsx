@@ -40,6 +40,7 @@ export default function SeminaryFormPage() {
   //#region Form
   const schema = useMemo(() => seminarySchema(!isEdit), [isEdit])
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<SeminaryFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(schema),
     defaultValues: emptySeminary(ownerDioceseId),
     values: existing.data ? toFormValues(existing.data) : undefined,
@@ -101,7 +102,6 @@ export default function SeminaryFormPage() {
             <FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" placeholder="Enter address line 1" maxLength={SEMINARY_FIELD_LIMITS.address} />
             <FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={SEMINARY_FIELD_LIMITS.address} />
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={SEMINARY_FIELD_LIMITS.city} />
-            <FormTextField id="txtCounty" control={control} name="county" label="County" placeholder="Enter county" maxLength={SEMINARY_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={countryOptions} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" placeholder="Select state" options={stateOptions} />
             <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" inputFormat="zip" placeholder="Enter zip code" maxLength={SEMINARY_FIELD_LIMITS.zip} />

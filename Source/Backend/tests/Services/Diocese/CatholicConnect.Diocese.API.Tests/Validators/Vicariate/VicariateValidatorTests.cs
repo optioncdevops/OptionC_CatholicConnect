@@ -17,6 +17,35 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
             Assert.True(new VicariateDTOValidator().Validate(Valid()).IsValid);
         }
 
+        /// <summary>A mobile that fits the mask but cannot exist, and a landline that cannot exist, are refused; real numbers pass.</summary>
+        /// <param name="number">The typed number.</param>
+        /// <param name="valid">Whether it is accepted.</param>
+        [Theory]
+        [InlineData("(000) 000-0000", false)]
+        [InlineData("(123) 456-7890", false)]
+        [InlineData("(415) 555-2671", true)]
+        public void Add_MobileAndLandline_FollowTheUsNumberRule(string number, bool valid)
+        {
+            var input = Valid();
+            input.Mobile = number;
+            input.Landline = number;
+
+            var messages = new VicariateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage).ToList();
+
+            Assert.Equal(valid, !messages.Contains(DioceseMessages.PhoneNumberImpossible.Replace("{PropertyName}", "Mobile")));
+            Assert.Equal(valid, !messages.Contains(DioceseMessages.PhoneNumberImpossible.Replace("{PropertyName}", "Landline")));
+        }
+
+        /// <summary>The name refuses an HTML tag.</summary>
+        [Fact]
+        public void Add_NameWithHtml_Fails()
+        {
+            var input = Valid();
+            input.Name = "<b>North</b>";
+
+            Assert.Contains(new VicariateDTOValidator().Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"));
+        }
+
         [Fact]
         public void Add_EmptyForm_ListsEveryRequiredField()
         {
