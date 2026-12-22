@@ -79,7 +79,7 @@ export function MeetingActionItemDialog({ owner, ownerId, row, meetingDay, onSav
       <Stack gap={3}>
         <FormTextField id="txtActionItem" control={control} name="item" label="Action Item" required autoFocus placeholder="Enter action item" maxLength={MEETING_FIELD_LIMITS.item} />
         <FormSelect id="ddlActionItemResponsible" control={control} name="responsibleUserId" label="Responsible Person" required placeholder="Select responsible person" options={responsibleOptions} onSearch={setSearch} loading={people.isFetching} />
-        <FormTextField id="dtpActionItemDeadline" control={control} name="deadline" label="Deadline" type="date" required placeholder="Select deadline" min={meetingDay || undefined} />
+        <FormTextField id="dtpActionItemDeadline" control={control} name="deadline" label="Deadline" type="date" explainYearRange required placeholder="Select deadline" min={meetingDay || undefined} />
       </Stack>
     </Modal>
   )

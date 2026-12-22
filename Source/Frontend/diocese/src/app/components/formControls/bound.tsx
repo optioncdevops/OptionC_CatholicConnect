@@ -82,6 +82,8 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
   max?: string | number
   /** A date field (`type="date"`) without its clear button; true by default. */
   clearable?: boolean
+  /** A date field (`type="date"`) that explains a typed year outside 1900 to 2100 and shows the picker's message before the form's error; false by default. */
+  explainYearRange?: boolean
 }
 
 /**
@@ -89,7 +91,7 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
  * time picker (the form keeps `yyyy-MM-ddTHH:mm`), `type="number"` stores a number
  * (or `undefined` when empty); every other type is the single-line input with the type's icon.
  */
-export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, clearable = true, ...rest }: FormTextFieldProps<T>) {
+export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, clearable = true, explainYearRange = false, ...rest }: FormTextFieldProps<T>) {
   const readOnly = useFormReadOnly()
   return (
     <>
@@ -100,7 +102,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       const disabled = Boolean(rest.disabled) || readOnly
       if (type === 'date') {
         return (
-          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} clearable={clearable} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
+          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} clearable={clearable} explainYearRange={explainYearRange} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
             minDate={typeof min === 'string' ? min : undefined} maxDate={typeof max === 'string' ? max : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
         )
       }

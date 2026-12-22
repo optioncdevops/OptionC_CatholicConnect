@@ -87,7 +87,7 @@ function InstitutionForm({ existing }: { existing?: InstitutionDetail }) {
           <FormRadioGroup id="rdoInstitutionOwnedBy" control={control} name="sponsorKind" legend="Owned By" options={[...OWNED_BY_OPTIONS]} inline required />
           <Show when={sponsorKind === OWNER_INDEPENDENT}>
             <FormGrid cols={3}>
-              <FormTextField id="dtpInstitutionRecognitionOn" control={control} name="catholicRecognitionOn" label="Catholic Recognition On" type="date" required placeholder="Select catholic recognition on" max={today} />
+              <FormTextField id="dtpInstitutionRecognitionOn" control={control} name="catholicRecognitionOn" label="Catholic Recognition On" type="date" explainYearRange required placeholder="Select catholic recognition on" max={today} />
             </FormGrid>
           </Show>
         </FormSection>
@@ -98,7 +98,7 @@ function InstitutionForm({ existing }: { existing?: InstitutionDetail }) {
             <FormTextField id="txtInstitutionCode" control={control} name="code" label="Code" placeholder="Enter code" maxLength={INSTITUTION_FIELD_LIMITS.code} />
             <FormSelect id="ddlInstitutionType" control={control} name="institutionTypeId" label="Type" required placeholder="Select type" options={toLookupOptions(options.data?.types ?? [])} loading={options.isFetching} />
             <FormSelect id="ddlInstitutionParish" control={control} name="locatedInParishId" label="Parish It Lies In" placeholder="Select parish it lies in" clearable options={toParishOptions(options.data?.parishes ?? [])} loading={options.isFetching} />
-            <FormTextField id="dtpInstitutionEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" placeholder="Select established on" max={today} />
+            <FormTextField id="dtpInstitutionEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" explainYearRange placeholder="Select established on" max={today} />
           </FormGrid>
         </FormSection>
 

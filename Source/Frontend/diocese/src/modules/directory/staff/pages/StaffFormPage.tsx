@@ -182,7 +182,7 @@ export default function StaffFormPage() {
             <FormTextField id="txtMiddleName" control={control} name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={STAFF_FIELD_LIMITS.middleName} />
             <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={STAFF_FIELD_LIMITS.name} />
             <FormRadioGroup id="rdoGender" control={control} name="gender" legend="Gender" required inline options={[...STAFF_GENDER_OPTIONS]} />
-            <FormTextField id="dtpBirthDate" control={control} name="birthDate" label="Date Of Birth" type="date" placeholder="Select date of birth" max={today} />
+            <FormTextField id="dtpBirthDate" control={control} name="birthDate" label="Date Of Birth" type="date" explainYearRange placeholder="Select date of birth" max={today} />
             <FormSelect id="ddlBloodGroup" control={control} name="bloodGroupId" label="Blood Group" required placeholder="Select blood group" options={toSelectOptions(o?.bloodGroups ?? [])} />
             <FormSelect id="ddlParish" control={control} name="parishId" label="Parish" placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} />
             <FormMultiSelect id="ddlRoles" control={control} name="roleIds" label="Roles" required placeholder="Select roles" options={toSelectOptions(o?.roles ?? [])} />

@@ -97,7 +97,7 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
         <FormSection id={`section${kind.label}Information`} title="Basic Information">
           <FormGrid>
             <FormTextField id={`txt${kind.label}Name`} control={control} name="name" label={`${kind.label} Name`} required autoFocus placeholder={`Enter ${kind.noun} name`} maxLength={MINISTRY_FIELD_LIMITS.name} />
-            <FormTextField id="dtpEstablishedOn" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
+            <FormTextField id="dtpEstablishedOn" control={control} name="establishedOn" label="Establishment Date" type="date" explainYearRange required placeholder="Select establishment date" max={today} />
             <FormSelect id="ddlStatus" control={control} name="isActive" label="Status" required placeholder="Select status" options={[...MINISTRY_STATUS_OPTIONS]} />
             <Show when={kind.isAssociation}>
               <FormSpan>

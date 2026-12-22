@@ -14,6 +14,26 @@ export const toLandlineView = (code: string | null | undefined, phone: string | 
   return number === '' || !code ? number : `${code} ${number}`
 }
 
+/** The `tel:` address that dials a phone number as the view shows it: its digits, with the leading plus kept; nothing when the text holds no digit. */
+export const toTelHref = (phone: string | null | undefined): string | undefined => {
+  const digits = digitsOnly(phone)
+  return digits === '' ? undefined : `tel:${(phone ?? '').trim().startsWith('+') ? '+' : ''}${digits}`
+}
+
+/** Whether the person asked for less motion, so a scroll or a jump happens at once and does not animate. */
+const prefersCalm = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Moves the person to a control: scrolls it into view and focuses it (no animation when reduced motion is asked for). */
+export const goToControl = (controlId: string) => {
+  const target = document.getElementById(controlId)
+  if (!target) return
+  target.scrollIntoView({ behavior: prefersCalm() ? 'auto' : 'smooth', block: 'center' })
+  target.focus({ preventScroll: true })
+}
+
+/** Scrolls the page back to its top, so the title and the page buttons are visible (no animation when reduced motion is asked for). */
+export const scrollPageToTop = () => { window.scrollTo({ top: 0, behavior: prefersCalm() ? 'auto' : 'smooth' }) }
+
 /** The routes of the diocese screen (rule F-22): one page, the diocese is the signed-in user's own. */
 export const DIOCESE_PATHS = Object.freeze({ details: '/diocese', home: '/' } as const)
 

@@ -2,6 +2,7 @@ import { Check, CircleDashed, ListChecks } from '@app/components/icons/fontAweso
 import { Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon, MenuDropdown, ProgressBar, type MenuItemDef } from '@app/components/ui'
 import type { DioceseFormValues } from '../../types/Diocese.types'
+import { goToControl } from '../../utils/dioceseUtils'
 
 /** The details that make a diocese profile complete: the form key, the label, and the id of the control that holds it. */
 const CHECKS: readonly { key: keyof DioceseFormValues; label: string; controlId: string }[] = [
@@ -20,15 +21,6 @@ const CHECKS: readonly { key: keyof DioceseFormValues; label: string; controlId:
 /** A rich-text value is empty when it holds no text once its tags are removed. */
 const hasText = (value: string | undefined): boolean => (value ?? '').replace(/<[^>]*>/g, '').trim().length > 0
 
-/** Moves the person to a control: scrolls it into view and focuses it (no animation when reduced motion is asked for). */
-const goTo = (controlId: string) => {
-  const target = document.getElementById(controlId)
-  if (!target) return
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' })
-  target.focus({ preventScroll: true })
-}
-
 export interface ProfileCompletenessProps {
   /** What the form holds now. */
   values: Partial<DioceseFormValues>
@@ -44,7 +36,7 @@ export function ProfileCompleteness({ values }: ProfileCompletenessProps) {
   const done = CHECKS.length - missing.length
   const percent = Math.round((done / CHECKS.length) * 100)
   if (missing.length === 0) return <Badge tone="success"><Icon as={Check} size="xs" />Profile Complete</Badge>
-  const items: MenuItemDef[] = missing.map((check) => ({ key: check.key, id: `menuItemFill${check.controlId}`, label: check.label, icon: <Icon as={CircleDashed} size="sm" />, onSelect: () => { goTo(check.controlId) } }))
+  const items: MenuItemDef[] = missing.map((check) => ({ key: check.key, id: `menuItemFill${check.controlId}`, label: check.label, icon: <Icon as={CircleDashed} size="sm" />, onSelect: () => { goToControl(check.controlId) } }))
   const header = (
     <Stack gap={1}>
       <Text weight="semibold">Add These To Complete Your Profile</Text>

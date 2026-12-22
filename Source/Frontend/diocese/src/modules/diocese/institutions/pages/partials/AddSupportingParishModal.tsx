@@ -61,7 +61,7 @@ export function AddSupportingParishModal({ institutionId, pageTitle, onClose }: 
     >
       <Stack gap={3}>
         <FormSelect id="ddlSupportingParish" control={control} name="parishId" label="Parish" required placeholder="Select parish" options={toParishOptions(options.data?.parishes ?? [])} loading={options.isFetching} />
-        <FormTextField id="dtpSupportStartedOn" control={control} name="startedOn" label="Started On" type="date" required placeholder="Select started on" max={todayIsoDate()} />
+        <FormTextField id="dtpSupportStartedOn" control={control} name="startedOn" label="Started On" type="date" explainYearRange required placeholder="Select started on" max={todayIsoDate()} />
         <FormTextarea id="txtaSupportNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={INSTITUTION_FIELD_LIMITS.notes} />
       </Stack>
     </Modal>

@@ -56,8 +56,8 @@ function FormationDialog({ row, stages, pageTitle, onSave, onClose }: FormationD
         <FormTextField id="txtFormationInstitution" control={control} name="institution" label="Institution" required autoFocus placeholder="Enter institution" maxLength={PRIEST_FIELD_LIMITS.institution} />
         <FormSelect id="ddlFormationStage" control={control} name="formationStageId" label="Stage" required placeholder="Select stage" options={toSelectOptions(stages)} />
         <FormTextField id="txtFormationHead" control={control} name="head" label="Head of Institution" required placeholder="Enter head of institution" maxLength={PRIEST_FIELD_LIMITS.head} />
-        <FormTextField id="dtpFormationDateFrom" control={control} name="dateFrom" label="Date From" type="date" required placeholder="Select date from" max={today} />
-        <FormTextField id="dtpFormationDateTo" control={control} name="dateTo" label="Date To" type="date" required placeholder="Select date to" max={today} />
+        <FormTextField id="dtpFormationDateFrom" control={control} name="dateFrom" label="Date From" type="date" explainYearRange required placeholder="Select date from" max={today} />
+        <FormTextField id="dtpFormationDateTo" control={control} name="dateTo" label="Date To" type="date" explainYearRange required placeholder="Select date to" max={today} />
         <FormTextField id="txtFormationPlace" control={control} name="place" label="Name of The Place" placeholder="Enter name of the place" maxLength={PRIEST_FIELD_LIMITS.formationPlace} />
       </Stack>
     </Modal>

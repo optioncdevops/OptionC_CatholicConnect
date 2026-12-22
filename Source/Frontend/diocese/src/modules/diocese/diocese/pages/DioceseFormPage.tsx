@@ -1,12 +1,12 @@
-import { useCallback, useMemo, useState } from 'react'
-import { BookOpen, Landmark, MapPin, Pencil, Save, X } from '@app/components/icons/fontAwesome'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BookOpen, Landmark, MapPin, Pencil, Save, Users, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select, PrefixedFieldGroup } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, UnsavedChangesDialog } from '@app/components/ui'
 import { DioceseDetailsView } from './partials/DioceseDetailsView'
 import { ProfileCompleteness } from './partials/ProfileCompleteness'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -16,7 +16,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useDioceseOptions, useDioceseProfile, useUpdateDiocese } from '../hooks/useDiocese'
 import type { DioceseFormValues } from '../types/Diocese.types'
-import { DIOCESE_PATHS, toFormValues, toInput, toSelectOptions } from '../utils/dioceseUtils'
+import { DIOCESE_PATHS, goToControl, scrollPageToTop, toFormValues, toInput, toSelectOptions } from '../utils/dioceseUtils'
 import { DIOCESE_FIELD_LIMITS, LANDLINE_COUNTRY_CODES, LANDLINE_DEFAULT_COUNTRY_CODE, dioceseSchema } from '../validators/Diocese.validator'
 
 const PAGE_TITLE = 'Diocese Details'
@@ -36,6 +36,11 @@ export default function DioceseFormPage() {
   //#region States
   const [formError, setFormError] = useState<string>()
   const [isEditing, setIsEditing] = useState(false)
+  const [confirmingCancel, setConfirmingCancel] = useState(false)
+  /** The control the form should focus once it opens (the Add button of a value that is not added); none when Edit opened it. */
+  const focusAfterOpen = useRef<string>(undefined)
+  /** Whether the form was open, so closing it scrolls the page back to its top once and the first render does not. */
+  const wasEditing = useRef(false)
   //#endregion
 
   //#region Form
@@ -64,6 +69,17 @@ export default function DioceseFormPage() {
   //#region Effects
   // A state belongs to one country: when the country changes, a state of another country is cleared.
   useClearStaleValue(stateIsStale, stateId !== undefined && stateId !== '', clearState)
+  // The form is much taller than the cards: when it closes (Save or Cancel) the page goes back to its top, where the title and Edit are; when it opens from an Add button, its field is focused.
+  useEffect(() => {
+    if (isEditing) {
+      wasEditing.current = true
+      if (focusAfterOpen.current) goToControl(focusAfterOpen.current)
+      focusAfterOpen.current = undefined
+    } else if (wasEditing.current) {
+      wasEditing.current = false
+      scrollPageToTop()
+    }
+  }, [isEditing])
   //#endregion
 
   //#region Handlers
@@ -84,13 +100,23 @@ export default function DioceseFormPage() {
   const submit = handleSubmit(handleValid, handleInvalid)
 
   /** Leaves the form without saving: what was typed is dropped and the cards show the saved record again. */
-  const handleCancel = () => {
+  const discardChanges = () => {
+    setConfirmingCancel(false)
     setFormError(undefined)
     if (profile.data) reset(toFormValues(profile.data))
     setIsEditing(false)
   }
 
-  const openEdit = () => { setIsEditing(true) }
+  /** Cancel: a form with changes asks first (the router guard of `Form` cannot, because Cancel does not leave the page); a form with none closes at once. */
+  const handleCancel = () => {
+    if (isDirty) setConfirmingCancel(true)
+    else discardChanges()
+  }
+
+  const openEdit = (controlId?: string) => {
+    focusAfterOpen.current = controlId
+    setIsEditing(true)
+  }
   //#endregion
 
   //#region Render
@@ -110,29 +136,34 @@ export default function DioceseFormPage() {
             <Text id="txtRequiredNote" tone="muted"><Text as="span" tone="danger" weight="bold">*</Text> Indicates a required field</Text>
           </Show>
           <Show when={access.canWrite && !isEditing}>
-            <Button id="btnEditDiocese" variant="outline" startIcon={<Icon as={Pencil} />} onClick={openEdit}>Edit</Button>
+            <Button id="btnEditDiocese" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { openEdit() }}>Edit</Button>
           </Show>
         </Row>
       )} />
       <Show when={!isEditing && profile.data !== undefined}>
-        {profile.data && options.data ? <DioceseDetailsView profile={profile.data} options={options.data} /> : null}
+        {profile.data && options.data ? <DioceseDetailsView profile={profile.data} options={options.data} canWrite={access.canWrite} onAdd={openEdit} /> : null}
       </Show>
       <Show when={isEditing}>
       <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormPanel>
-          <FormPanelSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />}>
+          <FormPanelSection id="sectionBasicInformation" title="Basic Information" description="Name, dates and motto of the diocese." icon={<Icon as={Landmark} />}>
             <FormGrid cols={4}>
               <FormTextField id="txtCode" control={control} name="code" label="Diocese Id" placeholder="Assigned By The System" disabled />
               <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter Diocese Name" maxLength={DIOCESE_FIELD_LIMITS.name} />
-              <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} />
-              <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" explainYearRange required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" explainYearRange required placeholder="Select Establishment Date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormSpan>
+                <FormTextarea id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter Motto" rows={3} maxLength={DIOCESE_FIELD_LIMITS.motto} showCount />
+              </FormSpan>
+            </FormGrid>
+          </FormPanelSection>
+
+          <FormPanelSection id="sectionLeadership" title="Leadership" description="The bishop and the people who help lead the diocese." icon={<Icon as={Users} />}>
+            <FormGrid cols={4}>
               <FormSelect id="ddlBishop" control={control} name="bishopId" label="Bishop" required placeholder="Select Bishop" options={toSelectOptions(bishops)} />
               <FormSelect id="ddlBishopSecretary" control={control} name="bishopSecretaryId" required label="Bishop's Secretary" placeholder="Select Bishop's Secretary" options={toSelectOptions(priests)} />
               <FormSelect id="ddlVicarGeneral" control={control} name="vicarGeneralId" required label="Vicar General" placeholder="Select Vicar General" options={toSelectOptions(priests)} />
               <FormSelect id="ddlAdministrator" control={control} name="administratorId" required label="Administrator" placeholder="Select Administrator" options={toSelectOptions(bishops)} />
-              <FormSpan>
-                <FormTextarea id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter Motto" rows={3} maxLength={DIOCESE_FIELD_LIMITS.motto} showCount />
-              </FormSpan>
             </FormGrid>
           </FormPanelSection>
 
@@ -174,6 +205,7 @@ export default function DioceseFormPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
+      <UnsavedChangesDialog id="dlgDiscardChanges" open={confirmingCancel} onConfirm={discardChanges} onCancel={() => { setConfirmingCancel(false) }} />
       </Show>
     </Stack>
   )

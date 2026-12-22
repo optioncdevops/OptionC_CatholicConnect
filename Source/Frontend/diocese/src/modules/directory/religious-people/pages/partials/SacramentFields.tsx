@@ -55,7 +55,7 @@ export function SacramentFields({ control }: SacramentFieldsProps) {
           <FormGrid>
             {block.fields.map((field) => (
               field.date
-                ? <FormTextField key={field.name} control={control} id={`dtp${toPascalCase(field.name)}`} name={field.name} label={field.label} type="date" placeholder={field.placeholder} max={today} />
+                ? <FormTextField key={field.name} control={control} id={`dtp${toPascalCase(field.name)}`} name={field.name} label={field.label} type="date" explainYearRange placeholder={field.placeholder} max={today} />
                 : <FormTextField key={field.name} control={control} id={`txt${toPascalCase(field.name)}`} name={field.name} label={field.label} placeholder={field.placeholder} maxLength={sacramentMaxLength(field.name)} />
             ))}
           </FormGrid>

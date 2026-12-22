@@ -90,9 +90,9 @@ function MeetingForm({ target }: { target: ActivityLocationState }) {
             </FormSpan>
             <FormTextField id="txtMeetingVenue" control={control} name="venue" label="Venue" placeholder="Enter venue" maxLength={MEETING_FIELD_LIMITS.venue} />
             <FormTextField id="txtMeetingAttendees" control={control} name="attendees" label="Attendees" type="number" required placeholder="Enter number of attendees" min={0} max={MEETING_FIELD_LIMITS.attendeesMax} />
-            <FormTextField id="dtpMeetingStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={establishedOn || undefined} />
+            <FormTextField id="dtpMeetingStartDate" control={control} name="startDate" label="Start Date" type="date" explainYearRange required placeholder="Select start date" min={establishedOn || undefined} />
             <FormTextField id="dtpMeetingStartTime" control={control} name="startTime" label="Start Time" type="time" required placeholder="Select start time" />
-            <FormTextField id="dtpMeetingEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} />
+            <FormTextField id="dtpMeetingEndDate" control={control} name="endDate" label="End Date" type="date" explainYearRange required placeholder="Select end date" min={startDate || undefined} />
             <FormTextField id="dtpMeetingEndTime" control={control} name="endTime" label="End Time" type="time" required placeholder="Select end time" />
           </FormGrid>
         </FormSection>
