@@ -85,7 +85,8 @@ export const seminarySchema = (isNew: boolean) => z.object({
   addressLine1: optionalText(SEMINARY_FIELD_LIMITS.address),
   addressLine2: optionalText(SEMINARY_FIELD_LIMITS.address),
   city: z.string().trim().min(1, SEMINARY_MESSAGES.cityRequired).max(SEMINARY_FIELD_LIMITS.city, SEMINARY_MESSAGES.fieldTooLong),
-  county: optionalText(SEMINARY_FIELD_LIMITS.city),
+  // No control edits the county any more; the stored value stays in the form so an edit sends it back unchanged (the update procedure overwrites the column).
+  county: z.string(),
   stateId: z.string(),
   zipCode: optionalText(SEMINARY_FIELD_LIMITS.zip),
   countryId: z.string().min(1, SEMINARY_MESSAGES.countryRequired),
