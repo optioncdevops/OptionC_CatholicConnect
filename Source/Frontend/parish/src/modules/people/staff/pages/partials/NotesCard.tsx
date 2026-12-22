@@ -4,8 +4,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
+import { Row, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteStaffNote, useStaffNotes } from '../../hooks/useStaffNotes'
 import type { StaffNote } from '../../types/Staff.types'
@@ -63,11 +63,13 @@ export function NotesCard({ staffId, canWrite, pageTitle }: NotesCardProps) {
       <Show when={notes.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(notes.error)}</Alert>
       </Show>
-      <SecondaryCard
-        title="Notes"
-        actions={canWrite ? <Button size="sm" id="btnAddStaffNote" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Note</Button> : undefined}
-      >
-        <DataTable level="tertiary"
+      <Show when={canWrite}>
+        <Row justify="end">
+          <Button size="sm" id="btnAddStaffNote" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Note</Button>
+        </Row>
+      </Show>
+        <DataTable
+          embedded
           id="tblStaffNotes"
           columns={columns}
           data={notes.data ?? []}
@@ -78,7 +80,6 @@ export function NotesCard({ staffId, canWrite, pageTitle }: NotesCardProps) {
           emptyTitle="No Notes Found"
           emptyDescription={canWrite ? 'Add the first note of the staff member.' : 'The staff member has no notes.'}
         />
-      </SecondaryCard>
       <Show when={dialogOpen}>
         <StaffNoteDialog staffId={staffId} open={dialogOpen} editId={editId} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditId(undefined) }} />
       </Show>

@@ -7,9 +7,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { CommonCheckbox, Form, FormActions, FormAddressLines, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
+import { CommonCheckbox, Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -164,56 +164,10 @@ export default function HouseholdFormPage() {
       <Form id="formHousehold" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canSave}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionHouseholdInformation" title="Household Information">
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="txtHouseholdName" name="name" label="Household Name" required autoFocus placeholder="Enter household name" maxLength={HOUSEHOLD_FIELD_LIMITS.name} />
-          </FormGrid>
-        </FormSection>
-
-        <Show when={!isEdit}>
-          <FormSection id="sectionHouseholdFamilies" title="Families">
-            <SecondaryCard title="Select Families" actions={<Badge tone={families.length > 0 ? 'success' : 'neutral'}>{`${String(families.length)} Selected`}</Badge>}>
-              <Stack gap={4}>
-                <Show when={atLimit}>
-                  <Alert tone="info" title="Select Families">{`A new household can have at most ${String(HOUSEHOLD_FIELD_LIMITS.newHouseholdMaxFamilies)} families.`}</Alert>
-                </Show>
-                <DataTable level="tertiary"
-                  id="tblHouseholdFamilyChoices"
-                  columns={choiceColumns}
-                  data={choices.data?.items ?? []}
-                  getRowId={(row) => String(row.id)}
-                  loading={choices.isFetching}
-                  columnMenu={false}
-                  server={{ total: choices.data?.totalCount ?? 0, state: familyTable, onStateChange: setFamilyTable }}
-                  emptyTitle="No Families Found"
-                  emptyDescription="Only active families that belong to no household are listed; search by reference, name or head."
-                />
-              </Stack>
-            </SecondaryCard>
-            <Show when={families.length > 0}>
-              <SecondaryCard title="Selected Families">
-                <DataTable level="tertiary"
-                  id="tblChosenFamilies"
-                  columns={familyColumns}
-                  data={families}
-                  getRowId={(row) => String(row.id)}
-                  searchable={false}
-                  columnMenu={false}
-                  emptyTitle="No Families Selected"
-                  emptyDescription="Tick at least one family that lives in the household."
-                />
-              </SecondaryCard>
-            </Show>
-          </FormSection>
-          <FormSection id="sectionHeadOfHousehold" title="Head Of Household">
-            <FormGrid>
-              <FormSelect control={control} id="ddlHeadOfHousehold" name="headMemberId" label="Head Of Household" required clearable={false} placeholder={families.length === 0 ? 'Select a family first' : 'Select head of household'} options={headOptions} loading={candidates.isFetching} disabled={families.length === 0} hint="An active member, 18 or older, whose relationship allows being a head (for example Father, Mother or Legal Guardian)." />
-            </FormGrid>
-          </FormSection>
-        </Show>
-
-        <FormSection id="sectionHouseholdAddress" title="Household Address">
-          <FormGrid>
-            <FormAddressLines control={control} id="txtaHouseholdAddress" name1="addressLine1" name2="addressLine2" label="Street Address" required maxLength={HOUSEHOLD_FIELD_LIMITS.address} />
+            <FormTextField control={control} id="txtaHouseholdAddressLine1" name="addressLine1" label="Street Address Line 1" required placeholder="Enter address line 1" maxLength={HOUSEHOLD_FIELD_LIMITS.address} />
+            <FormTextField control={control} id="txtaHouseholdAddressLine2" name="addressLine2" label="Street Address Line 2" placeholder="Enter address line 2" maxLength={HOUSEHOLD_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtHouseholdCity" name="city" label="City" required placeholder="Enter city" maxLength={HOUSEHOLD_FIELD_LIMITS.city} />
             <FormSelect control={control} id="ddlHouseholdCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={countryOptions} />
             <Show when={hasStates}>
@@ -222,6 +176,49 @@ export default function HouseholdFormPage() {
             <FormTextField control={control} id="txtHouseholdZipCode" name="zipCode" label="Zip Code" required inputFormat="zip" placeholder="Enter zip code" />
           </FormGrid>
         </FormSection>
+
+        <Show when={!isEdit}>
+          <FormSection id="sectionHouseholdFamilies" title="Families">
+            <Row gap={3} justify="between" wrap>
+              <Text size="sm" tone="muted">Tick the families that live in this household, then choose its head.</Text>
+              <Badge tone={families.length > 0 ? 'success' : 'neutral'}>{`${String(families.length)} Selected`}</Badge>
+            </Row>
+            <Show when={atLimit}>
+              <Alert tone="info" title="Families">{`A new household can have at most ${String(HOUSEHOLD_FIELD_LIMITS.newHouseholdMaxFamilies)} families.`}</Alert>
+            </Show>
+            <DataTable
+              embedded
+              id="tblHouseholdFamilyChoices"
+              columns={choiceColumns}
+              data={choices.data?.items ?? []}
+              getRowId={(row) => String(row.id)}
+              loading={choices.isFetching}
+              columnMenu={false}
+              server={{ total: choices.data?.totalCount ?? 0, state: familyTable, onStateChange: setFamilyTable }}
+              emptyTitle="No Families Found"
+              emptyDescription="Only active families that belong to no household are listed; search by reference, name or head."
+            />
+            <Show when={families.length > 0}>
+              <Text weight="semibold">Selected Families</Text>
+              <DataTable
+                embedded
+                id="tblChosenFamilies"
+                columns={familyColumns}
+                data={families}
+                getRowId={(row) => String(row.id)}
+                searchable={false}
+                columnMenu={false}
+                emptyTitle="No Families Selected"
+                emptyDescription="Tick at least one family that lives in the household."
+              />
+            </Show>
+            <FormGrid cols={4} compact>
+              <FormSpan span={2}>
+                <FormSelect control={control} id="ddlHeadOfHousehold" name="headMemberId" label="Head Of Household" required clearable={false} placeholder={families.length === 0 ? 'Select a family first' : 'Select head of household'} options={headOptions} loading={candidates.isFetching} disabled={families.length === 0} hint="An active member, 18 or older, whose relationship allows being a head (for example Father, Mother or Legal Guardian)." />
+              </FormSpan>
+            </FormGrid>
+          </FormSection>
+        </Show>
 
         <FormActions>
           <Show when={canSave}>

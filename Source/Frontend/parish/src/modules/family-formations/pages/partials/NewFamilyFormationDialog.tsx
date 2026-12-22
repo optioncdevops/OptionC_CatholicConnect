@@ -6,8 +6,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormAddressLines, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
-import { Show } from '@app/components/layout'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
+import { FilterAction, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -151,32 +151,36 @@ function NewFamilyFormationForm({ options, pageTitle, onClose }: NewFamilyFormat
   return (
     <Form id="formNewFamilyFormation" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormSection id="sectionFormationMembers" title="Members">
-        <FormGrid>
+        <FormGrid cols={4} compact>
           <FormSelect control={control} id="ddlFormationPartnerParish" name="partnerParishId" label="Other Parish" placeholder="Select parish" options={parishOptions}
             loading={parishes.isFetching} onSearch={setParishSearch} hint="Only when a member belongs to another parish; a new family can take members from this parish and one other parish." />
           <Show when={partnerParishId !== ''}>
-            <FormRadioGroup control={control} id="rdoFormationPickPlace" name="pickPlace" legend="Member Of" inline options={placeOptions} />
+            <FormRadioGroup fieldAligned control={control} id="rdoFormationPickPlace" name="pickPlace" legend="Member Of" inline options={placeOptions} />
           </Show>
           <FormSelect control={control} id="ddlFormationMember" name="pickMemberId" label="Member" placeholder="Select member" options={memberOptions}
             loading={candidates.isFetching} onSearch={setMemberSearch} hint="An active member of any age; only a member aged 18 or above can head the new family." />
           <FormSelect control={control} id="ddlFormationMemberRelationship" name="pickRelationshipTypeId" label="Relationship In The New Family" placeholder="Select relationship" options={relationshipOptions} />
+          <Stack justify="end">
+            <FilterAction flush>
+              <Button id="btnAddFormationMember" variant="outline" startIcon={<Icon as={Plus} />} onClick={addMember} disabled={fields.length >= FAMILY_FORMATION_LIMITS.membersMax}>Add Member</Button>
+            </FilterAction>
+          </Stack>
         </FormGrid>
-        <FormActions variant="inline">
-          <Button id="btnAddFormationMember" variant="outline" startIcon={<Icon as={Plus} />} onClick={addMember} disabled={fields.length >= FAMILY_FORMATION_LIMITS.membersMax}>Add Member</Button>
-        </FormActions>
-        <DataTable id="tblFormationMembers" embedded columns={columns} data={rows} getRowId={(row) => row.key} searchable={false} columnMenu={false}
-          emptyTitle="No Members Added" emptyDescription="Add one or more members to the new family." />
+        <Show when={rows.length > 0} fallback={<Text size="sm" tone="muted">No members added yet. Add one or more members to the new family.</Text>}>
+          <DataTable id="tblFormationMembers" embedded columns={columns} data={rows} getRowId={(row) => row.key} searchable={false} columnMenu={false}
+            emptyTitle="No Members Added" emptyDescription="Add one or more members to the new family." />
+        </Show>
         <Show when={membersError}>
           <Alert tone="danger" title={pageTitle}>{membersError}</Alert>
         </Show>
       </FormSection>
 
       <FormSection id="sectionFormationRoles" title="The New Family">
-        <FormGrid>
+        <FormGrid cols={4} compact>
           <FormSelect control={control} id="ddlFormationHead" name="headMemberId" label="Head Of Family" required clearable={false} placeholder="Select head of family" options={headOptions}
             hint="An added member aged 18 or above whose relationship can head a family." />
           <Show when={withPartner}>
-            <FormRadioGroup control={control} id="rdoFormationDestination" name="destination" legend="Parish Of The New Family" inline options={destinationOptions} />
+            <FormRadioGroup fieldAligned control={control} id="rdoFormationDestination" name="destination" legend="Parish Of The New Family" inline options={destinationOptions} />
           </Show>
           <FormTextField control={control} id="txtFormationFamilyName" name="familyName" label="Family Name" required placeholder="Enter family name" maxLength={FAMILY_FORMATION_LIMITS.name} />
           <FormTextField control={control} id="txtFormationHomePhone" name="homePhone" label="Home Phone" type="tel" required inputFormat="phone" placeholder="Enter home phone" />
@@ -186,8 +190,9 @@ function NewFamilyFormationForm({ options, pageTitle, onClose }: NewFamilyFormat
       </FormSection>
 
       <FormSection id="sectionFormationAddress" title="Address Of The New Family">
-        <FormGrid>
-          <FormAddressLines control={control} id="txtaFormationAddress" name1="addressLine1" name2="addressLine2" label="Street Address" required maxLength={FAMILY_FORMATION_LIMITS.address} />
+        <FormGrid cols={4} compact>
+          <FormTextField control={control} id="txtaFormationAddressLine1" name="addressLine1" label="Street Address Line 1" required placeholder="Enter address line 1" maxLength={FAMILY_FORMATION_LIMITS.address} />
+          <FormTextField control={control} id="txtaFormationAddressLine2" name="addressLine2" label="Street Address Line 2" placeholder="Enter address line 2" maxLength={FAMILY_FORMATION_LIMITS.address} />
           <FormTextField control={control} id="txtFormationCity" name="city" label="City" required placeholder="Enter city" maxLength={FAMILY_FORMATION_LIMITS.city} />
           <FormSelect control={control} id="ddlFormationCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={countryOptions} />
           <Show when={hasStates}>

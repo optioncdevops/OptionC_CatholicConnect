@@ -72,11 +72,12 @@ export function PhotoCard({ kind, id, name, pending, onPendingChange, hasPhoto: 
   //#endregion
 
   //#region Render
+  const avatar = <Avatar name={name.trim()} src={id === undefined ? (pending ? savedUrl : undefined) : hasPhoto ? savedUrl : undefined} size="lg" />
+
   return (
     <Stack gap={4}>
-      <Avatar name={name || pageTitle} src={id === undefined ? (pending ? savedUrl : undefined) : hasPhoto ? savedUrl : undefined} size="lg" />
-      <Show when={canWrite}>
-        <FileDropzone id="filePhoto" label="Upload Photo" value={files} onChange={choose} extensions={RELIGIOUS_FILE_LIMITS.extensions} maxSizeMb={RELIGIOUS_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.error(pageTitle, message) }} />
+      <Show when={canWrite} fallback={avatar}>
+        <FileDropzone id="filePhoto" label="Upload Photo" value={files} onChange={choose} extensions={RELIGIOUS_FILE_LIMITS.extensions} maxSizeMb={RELIGIOUS_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.error(pageTitle, message) }} preview={avatar} />
         <Row gap={2}>
           <Show when={id !== undefined}>
           <Button id="btnUploadPhoto" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={send}>Upload Photo</Button>

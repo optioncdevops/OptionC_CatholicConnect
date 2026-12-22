@@ -116,7 +116,7 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
           </FormGrid>
         </FormSection>
 
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id={`btnSave${config.idPart}`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>

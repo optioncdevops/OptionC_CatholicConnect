@@ -23,14 +23,14 @@ export interface SacramentApplicationsTableProps {
 
 /**
  * The Sacrament Applications tab of New Registrations (script 902): the applications of the Heads of Family for Baptism, First Holy Communion or Confirmation
- * of a family member, newest first, paged and searched on the server, filtered by sacrament and status. A Read/Write role approves or rejects a pending
+ * of a family member, newest first, paged and searched on the server, filtered by sacrament and status (the pending ones by default). A Read/Write role approves or rejects a pending
  * application; the head is told the decision in a notification. Recorded shows whether the sacrament is in a register by now.
  */
 export function SacramentApplicationsTable({ canWrite, pageTitle }: SacramentApplicationsTableProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [kind, setKind] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>('1')
   const [toDecide, setToDecide] = useState<{ application: SacramentApplicationRow; decision: SacramentDecision } | null>(null)
   const { data, isLoading, isFetching, error } = useSacramentApplications(toSacramentApplicationQuery(state, kind, status))
   //#endregion

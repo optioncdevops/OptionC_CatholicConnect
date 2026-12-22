@@ -20,14 +20,14 @@ export interface SacramentRequestsTableProps {
 
 /**
  * The Sacramental Requests tab of Registrations (legacy "Sacramental Requests"): the requests for a certificate or a correction of a register entry, newest
- * first, paged and searched (prefix of the entry id or of the requester's name) on the server, filtered by register and status. A Read/Write role approves
+ * first, paged and searched (prefix of the entry id or of the requester's name) on the server, filtered by register and status (the open ones by default). A Read/Write role approves
  * or rejects a request that is still open; the requester is told the decision in a notification.
  */
 export function SacramentRequestsTable({ canWrite, pageTitle }: SacramentRequestsTableProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [kind, setKind] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>('1')
   const [toDecide, setToDecide] = useState<{ request: SacramentRequestRow; decision: SacramentDecision } | null>(null)
   const { data, isLoading, isFetching, error } = useSacramentRequests(toSacramentRequestQuery(state, kind, status))
   //#endregion

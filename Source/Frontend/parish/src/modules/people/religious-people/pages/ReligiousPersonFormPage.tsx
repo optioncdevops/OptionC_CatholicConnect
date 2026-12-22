@@ -189,7 +189,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
           />
         </FormSection>
 
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSavePerson" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>

@@ -20,6 +20,8 @@ import { CATEGORY_OPTIONS, INITIAL_PRAYER_FILTERS, PRAYER_STATUS, STATUS_OPTIONS
 interface PrayerRequestsTabProps {
   pageTitle: string
   canWrite: boolean
+  /** The status the Status filter starts on (all when omitted). */
+  initialStatus?: string
 }
 
 /** The first page of the list and how much Show More adds; the API maximum is 100, so the list stops at 50 requests. */
@@ -37,7 +39,7 @@ const statusTone = (status: number): BadgeTone => (status === PRAYER_STATUS.pend
  * A request for the parish wall waits here as Pending Approval: the notice above the cards counts them and opens them, and each card has Approve (it goes on the wall) and Decline (the member sees Declined).
  * An active request can also be hidden or deleted. The requester's name and contact details stay out of the cards.
  */
-export function PrayerRequestsTab({ pageTitle, canWrite }: PrayerRequestsTabProps) {
+export function PrayerRequestsTab({ pageTitle, canWrite, initialStatus = '' }: PrayerRequestsTabProps) {
   //#region Hooks
   const remove = useDeletePrayerRequest()
   const setStatus = useUpdatePrayerRequestStatus()
@@ -47,7 +49,7 @@ export function PrayerRequestsTab({ pageTitle, canWrite }: PrayerRequestsTabProp
 
   //#region States
   const [pageSize, setPageSize] = useState(PAGE_STEP)
-  const [filters, setFilters] = useState<PrayerRequestFilters>(INITIAL_PRAYER_FILTERS)
+  const [filters, setFilters] = useState<PrayerRequestFilters>({ ...INITIAL_PRAYER_FILTERS, status: initialStatus })
   const [searchText, setSearchText] = useState('')
   const search = useDebounce(searchText, appConfig.searchDebounceMs)
   const [toDelete, setToDelete] = useState<PrayerRequestRow | null>(null)
