@@ -60,6 +60,7 @@ export default function StaffFormPage() {
   const isAutoCode = options.data?.codeSetting.isAutoCode ?? false
   const schema = useMemo(() => staffSchema(!isEdit, !isAutoCode), [isEdit, isAutoCode])
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<StaffFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(schema),
     defaultValues: emptyStaff(),
     values: existing.data ? toFormValues(existing.data) : undefined,

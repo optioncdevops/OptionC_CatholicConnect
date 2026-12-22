@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
+import { containsHtmlTag, isCityName, isPossibleZipCode, isUsPhoneNumber, isWebsiteAddress } from '@app/utilities/textRules'
 
 /*
  * Form rules of the Religious Men / Women Congregations screens: a preview of the DPCommon validators (`CongregationPresenceDTOValidator`, `CongregationRequestDTOValidator`, both
@@ -24,14 +25,19 @@ export const CONGREGATION_MESSAGES = Object.freeze({
   nameTooLong: 'Congregation name must be 250 characters or fewer.',
   abbreviationTooLong: 'Abbreviation must be 20 characters or fewer.',
   provinceNameTooLong: 'Province name must be 150 characters or fewer.',
-  websiteInvalid: 'Enter a valid website address starting with http or https.',
+  websiteInvalid: 'Enter A Full Website Address, For Example https://www.example.org.',
+  nameHtml: 'Congregation Name Must Not Contain HTML Tags.',
+  abbreviationHtml: 'Abbreviation Must Not Contain HTML Tags.',
+  provinceNameHtml: 'Province Name Must Not Contain HTML Tags.',
   notesTooLong: 'Notes must be 500 characters or fewer.',
   rightRequired: 'Canonical right is required.',
   formRequired: 'Form is required.',
   clericalRequired: "Clerical or lay is required for a men's congregation.",
 } as const)
 
-const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
+/** A plain-text rule: the text carries no HTML tag (never used on a rich-text field). */
+const hasNoHtmlTag = (value: string) => !containsHtmlTag(value)
+
 /** The values the right, form and clerical controls of the request may hold (the API's stored values). */
 const REQUEST_RIGHT_VALUES: readonly string[] = ['1', '2']
 const REQUEST_FORM_VALUES: readonly string[] = ['1', '2']
@@ -51,10 +57,10 @@ export const congregationPresenceSchema = z.object({
  * form are required; Clerical or Lay is required on the Men menu (`isMen`) and not asked on the Women menu (the server checks it against the menu's type).
  */
 export const congregationRequestSchema = (isMen: boolean) => z.object({
-  name: z.string().trim().min(1, CONGREGATION_MESSAGES.nameRequired).max(CONGREGATION_FIELD_LIMITS.name, CONGREGATION_MESSAGES.nameTooLong),
-  abbreviation: z.string().trim().max(CONGREGATION_FIELD_LIMITS.abbreviation, CONGREGATION_MESSAGES.abbreviationTooLong),
-  provinceName: z.string().trim().max(CONGREGATION_FIELD_LIMITS.provinceName, CONGREGATION_MESSAGES.provinceNameTooLong),
-  website: z.string().trim().max(CONGREGATION_FIELD_LIMITS.website, CONGREGATION_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), CONGREGATION_MESSAGES.websiteInvalid),
+  name: z.string().trim().min(1, CONGREGATION_MESSAGES.nameRequired).max(CONGREGATION_FIELD_LIMITS.name, CONGREGATION_MESSAGES.nameTooLong).refine(hasNoHtmlTag, CONGREGATION_MESSAGES.nameHtml),
+  abbreviation: z.string().trim().max(CONGREGATION_FIELD_LIMITS.abbreviation, CONGREGATION_MESSAGES.abbreviationTooLong).refine(hasNoHtmlTag, CONGREGATION_MESSAGES.abbreviationHtml),
+  provinceName: z.string().trim().max(CONGREGATION_FIELD_LIMITS.provinceName, CONGREGATION_MESSAGES.provinceNameTooLong).refine(hasNoHtmlTag, CONGREGATION_MESSAGES.provinceNameHtml),
+  website: z.string().trim().max(CONGREGATION_FIELD_LIMITS.website, CONGREGATION_MESSAGES.websiteInvalid).refine(isWebsiteAddress, CONGREGATION_MESSAGES.websiteInvalid),
   notes: z.string().trim().max(CONGREGATION_FIELD_LIMITS.notes, CONGREGATION_MESSAGES.notesTooLong),
   canonicalRight: z.string().refine((value) => REQUEST_RIGHT_VALUES.includes(value), CONGREGATION_MESSAGES.rightRequired),
   instituteForm: z.string().refine((value) => REQUEST_FORM_VALUES.includes(value), CONGREGATION_MESSAGES.formRequired),
@@ -94,7 +100,13 @@ export const CONGREGATION_DETAIL_MESSAGES = Object.freeze({
   emailInvalid: 'Enter A Valid Email Address.',
   phoneTooLong: 'Phone Must Be 20 Characters Or Fewer.',
   phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
+  contactNameHtml: 'Contact Name Must Not Contain HTML Tags.',
+  houseNameHtml: 'House Name Must Not Contain HTML Tags.',
+  addressHtml: 'An Address Line Must Not Contain HTML Tags.',
+  cityInvalid: 'City Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.',
+  titleHtml: 'Title Must Not Contain HTML Tags.',
   zipInvalid: 'Enter A Valid Zip Code.',
+  zipImpossible: 'Enter A Valid Zip Code, For Example 45202.',
   presenceNotesTooLong: 'Notes must be 500 characters or fewer.',
   houseNameRequired: 'House Name Is Required.',
   houseNameTooLong: 'House Name Must Be 200 Characters Or Fewer.',
@@ -136,19 +148,16 @@ const optionalEmail = z
   .max(CONGREGATION_DETAIL_LIMITS.email, CONGREGATION_DETAIL_MESSAGES.emailInvalid)
   .refine((value) => value === '' || z.email().safeParse(value).success, CONGREGATION_DETAIL_MESSAGES.emailInvalid)
 
-/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
-const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
-
 /** A US zip code as the form shapes it while it is typed: `12345` or `12345-6789`. */
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 
-/** An optional phone: at most `maxLength` characters, and shaped as `(999) 999-9999` when filled. */
+/** An optional phone: at most `maxLength` characters, and a possible US number when filled. */
 const optionalPhone = (maxLength: number, tooLongMessage: string) =>
   z
     .string()
     .trim()
     .max(maxLength, tooLongMessage)
-    .refine((value) => value === '' || PHONE_PATTERN.test(value), CONGREGATION_DETAIL_MESSAGES.phoneInvalid)
+    .refine(isUsPhoneNumber, CONGREGATION_DETAIL_MESSAGES.phoneInvalid)
 
 /** `later` is not before `earlier` when both are filled (`yyyy-MM-dd` compares as text). */
 const inOrder = (earlier: string, later: string) => earlier === '' || later === '' || later >= earlier
@@ -162,7 +171,7 @@ export const congregationPresenceEditSchema = z
     withdrawnOn: notFuture(CONGREGATION_DETAIL_MESSAGES.withdrawnOnInFuture),
     agreementSignedOn: z.string(),
     agreementValidTo: z.string(),
-    contactName: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.contactName, CONGREGATION_DETAIL_MESSAGES.contactNameTooLong),
+    contactName: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.contactName, CONGREGATION_DETAIL_MESSAGES.contactNameTooLong).refine(hasNoHtmlTag, CONGREGATION_DETAIL_MESSAGES.contactNameHtml),
     contactEmail: optionalEmail,
     contactPhone: optionalPhone(CONGREGATION_DETAIL_LIMITS.phone, CONGREGATION_DETAIL_MESSAGES.phoneTooLong),
     notes: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.presenceNotes, CONGREGATION_DETAIL_MESSAGES.presenceNotesTooLong),
@@ -173,16 +182,16 @@ export const congregationPresenceEditSchema = z
 /** The house dialog. */
 export const congregationHouseSchema = z
   .object({
-    name: z.string().trim().min(1, CONGREGATION_DETAIL_MESSAGES.houseNameRequired).max(CONGREGATION_DETAIL_LIMITS.houseName, CONGREGATION_DETAIL_MESSAGES.houseNameTooLong),
+    name: z.string().trim().min(1, CONGREGATION_DETAIL_MESSAGES.houseNameRequired).max(CONGREGATION_DETAIL_LIMITS.houseName, CONGREGATION_DETAIL_MESSAGES.houseNameTooLong).refine(hasNoHtmlTag, CONGREGATION_DETAIL_MESSAGES.houseNameHtml),
     houseTypeId: z.string().min(1, CONGREGATION_DETAIL_MESSAGES.houseTypeRequired),
     parishId: z.string(),
     bishopConsentOn: notFuture(CONGREGATION_DETAIL_MESSAGES.bishopConsentOnInFuture),
     establishedOn: notFuture(CONGREGATION_DETAIL_MESSAGES.establishedOnInFuture),
     closedOn: z.string(),
-    addressLine1: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
-    addressLine2: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
-    city: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.city, CONGREGATION_DETAIL_MESSAGES.cityTooLong),
-    zipCode: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.zip, CONGREGATION_DETAIL_MESSAGES.zipTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), CONGREGATION_DETAIL_MESSAGES.zipInvalid),
+    addressLine1: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong).refine(hasNoHtmlTag, CONGREGATION_DETAIL_MESSAGES.addressHtml),
+    addressLine2: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong).refine(hasNoHtmlTag, CONGREGATION_DETAIL_MESSAGES.addressHtml),
+    city: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.city, CONGREGATION_DETAIL_MESSAGES.cityTooLong).refine(isCityName, CONGREGATION_DETAIL_MESSAGES.cityInvalid),
+    zipCode: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.zip, CONGREGATION_DETAIL_MESSAGES.zipTooLong).refine((value) => value === '' || ZIP_PATTERN.test(value), CONGREGATION_DETAIL_MESSAGES.zipInvalid).refine(isPossibleZipCode, CONGREGATION_DETAIL_MESSAGES.zipImpossible),
     phone: optionalPhone(CONGREGATION_DETAIL_LIMITS.phone, CONGREGATION_DETAIL_MESSAGES.phoneTooLong),
     email: optionalEmail,
     notes: z.string().trim().max(CONGREGATION_DETAIL_LIMITS.notes, CONGREGATION_DETAIL_MESSAGES.notesTooLong),
@@ -192,7 +201,7 @@ export const congregationHouseSchema = z
 
 /** Add House (the + beside House on Upload Document and Add Assignment): the name and the type, with the rules of the house dialog. */
 export const congregationHouseQuickAddSchema = z.object({
-  name: z.string().trim().min(1, CONGREGATION_DETAIL_MESSAGES.houseNameRequired).max(CONGREGATION_DETAIL_LIMITS.houseName, CONGREGATION_DETAIL_MESSAGES.houseNameTooLong),
+  name: z.string().trim().min(1, CONGREGATION_DETAIL_MESSAGES.houseNameRequired).max(CONGREGATION_DETAIL_LIMITS.houseName, CONGREGATION_DETAIL_MESSAGES.houseNameTooLong).refine(hasNoHtmlTag, CONGREGATION_DETAIL_MESSAGES.houseNameHtml),
   houseTypeId: z.string().min(1, CONGREGATION_DETAIL_MESSAGES.houseTypeRequired),
 })
 
@@ -221,7 +230,7 @@ export const congregationParishEndSchema = (startedOn: string) =>
 export const congregationDocumentSchema = z
   .object({
     documentTypeId: z.string().min(1, CONGREGATION_DETAIL_MESSAGES.documentTypeRequired),
-    title: z.string().trim().min(1, CONGREGATION_DETAIL_MESSAGES.titleRequired).max(CONGREGATION_DETAIL_LIMITS.documentTitle, CONGREGATION_DETAIL_MESSAGES.titleTooLong),
+    title: z.string().trim().min(1, CONGREGATION_DETAIL_MESSAGES.titleRequired).max(CONGREGATION_DETAIL_LIMITS.documentTitle, CONGREGATION_DETAIL_MESSAGES.titleTooLong).refine(hasNoHtmlTag, CONGREGATION_DETAIL_MESSAGES.titleHtml),
     houseId: z.string(),
     documentDate: z.string(),
     validTo: z.string(),
@@ -299,6 +308,11 @@ export const CONGREGATION_ASSIGNMENT_MESSAGES = Object.freeze({
   placeRequired: 'Place Is Required.',
   placeNameTooLong: 'Place Name Must Be 200 Characters Or Fewer.',
   cityTooLong: 'City Must Be 100 Characters Or Fewer.',
+  cityInvalid: 'City Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.',
+  placeNameHtml: 'Place Name Must Not Contain HTML Tags.',
+  roleNoteHtml: 'Role Note Must Not Contain HTML Tags.',
+  hostInstitutionHtml: 'Host Institution Must Not Contain HTML Tags.',
+  addressHtml: 'Address Must Not Contain HTML Tags.',
   roleRequired: 'Role Is Required.',
   jobRoleRequired: 'Job Role Is Required.',
   roleNoteRequired: 'Role Note Is Required For The Role Other.',
@@ -334,11 +348,11 @@ export const congregationAssignmentSchema = (needsMember: boolean) =>
       memberId: z.string(),
       assignmentKind: z.string().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.kindRequired).refine((value) => [...LIST_KINDS, ...PLACE_KINDS].includes(value), CONGREGATION_ASSIGNMENT_MESSAGES.kindInvalid),
       targetId: z.string(),
-      placeName: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.placeName, CONGREGATION_ASSIGNMENT_MESSAGES.placeNameTooLong),
-      placeCity: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.city, CONGREGATION_ASSIGNMENT_MESSAGES.cityTooLong),
+      placeName: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.placeName, CONGREGATION_ASSIGNMENT_MESSAGES.placeNameTooLong).refine(hasNoHtmlTag, CONGREGATION_ASSIGNMENT_MESSAGES.placeNameHtml),
+      placeCity: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.city, CONGREGATION_ASSIGNMENT_MESSAGES.cityTooLong).refine(isCityName, CONGREGATION_ASSIGNMENT_MESSAGES.cityInvalid),
       placeCountryId: z.string(),
       roleId: z.string(),
-      roleNote: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.roleNote, CONGREGATION_ASSIGNMENT_MESSAGES.roleNoteTooLong),
+      roleNote: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.roleNote, CONGREGATION_ASSIGNMENT_MESSAGES.roleNoteTooLong).refine(hasNoHtmlTag, CONGREGATION_ASSIGNMENT_MESSAGES.roleNoteHtml),
       isTemporary: z.boolean(),
       expectedEndDate: z.string(),
       startDate: z.string().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.startDateRequired),
@@ -370,9 +384,9 @@ export const congregationAbsenceSchema = (needsMember: boolean) =>
       memberId: z.string(),
       absencePurposeId: z.string().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.purposeRequired),
       countryId: z.string().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.countryRequired),
-      city: z.string().trim().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.cityRequired).max(CONGREGATION_ASSIGNMENT_LIMITS.city, CONGREGATION_ASSIGNMENT_MESSAGES.cityTooLong),
-      hostInstitution: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.hostInstitution, CONGREGATION_ASSIGNMENT_MESSAGES.hostInstitutionTooLong),
-      addressAbroad: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.address, CONGREGATION_ASSIGNMENT_MESSAGES.addressTooLong),
+      city: z.string().trim().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.cityRequired).max(CONGREGATION_ASSIGNMENT_LIMITS.city, CONGREGATION_ASSIGNMENT_MESSAGES.cityTooLong).refine(isCityName, CONGREGATION_ASSIGNMENT_MESSAGES.cityInvalid),
+      hostInstitution: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.hostInstitution, CONGREGATION_ASSIGNMENT_MESSAGES.hostInstitutionTooLong).refine(hasNoHtmlTag, CONGREGATION_ASSIGNMENT_MESSAGES.hostInstitutionHtml),
+      addressAbroad: z.string().trim().max(CONGREGATION_ASSIGNMENT_LIMITS.address, CONGREGATION_ASSIGNMENT_MESSAGES.addressTooLong).refine(hasNoHtmlTag, CONGREGATION_ASSIGNMENT_MESSAGES.addressHtml),
       contactPhone: optionalPhone(CONGREGATION_ASSIGNMENT_LIMITS.phone, CONGREGATION_ASSIGNMENT_MESSAGES.phoneTooLong),
       contactEmail: optionalEmail,
       startDate: z.string().min(1, CONGREGATION_ASSIGNMENT_MESSAGES.startDateRequired),
@@ -401,6 +415,7 @@ export const CONGREGATION_APPROVAL_LIMITS = Object.freeze({ approvalNote: 1000 }
 export const CONGREGATION_APPROVAL_MESSAGES = Object.freeze({
   noteRequired: 'Enter A Note To Decline This Item.',
   noteTooLong: 'The Note Must Not Exceed 1000 Characters.',
+  noteHtml: 'Note Must Not Contain HTML Tags.',
 })
 
 /** The Approve (`required` false) and Decline (`required` true) dialog. */
@@ -410,5 +425,6 @@ export const congregationApprovalSchema = (required: boolean) =>
       .string()
       .trim()
       .max(CONGREGATION_APPROVAL_LIMITS.approvalNote, CONGREGATION_APPROVAL_MESSAGES.noteTooLong)
+      .refine(hasNoHtmlTag, CONGREGATION_APPROVAL_MESSAGES.noteHtml)
       .refine((value) => !required || value.length > 0, CONGREGATION_APPROVAL_MESSAGES.noteRequired),
   })

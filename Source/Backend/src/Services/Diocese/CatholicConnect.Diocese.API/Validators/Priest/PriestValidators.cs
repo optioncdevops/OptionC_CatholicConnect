@@ -22,25 +22,25 @@ namespace CatholicConnect.Diocese.API.Validators.Priest
                 var given = new[] { input.BaptismDate, input.EucharistDate, input.ConfirmationDate, input.OrdinationDate }.Where(date => date.HasValue).Select(date => date!.Value.Date).ToList();
                 return given.Zip(given.Skip(1)).All(pair => pair.First <= pair.Second);
             }).WithMessage(DioceseMessages.PriestSacramentDateOrder);
-            RuleFor(input => input.BaptismGodFather).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.BaptismGodMother).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.BaptismPastor).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.EucharistPastor).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.ConfirmationPastor).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.OrdinationBishop).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.AnointingPastor).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.BaptismParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.BaptismPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.EucharistParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.EucharistPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.ConfirmationParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.ConfirmationPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.OrdinationParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.OrdinationPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.AnointingPlace).MaximumLength(PriestLimits.AnointingPlaceMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.AnointingParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.BurialPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
-            RuleFor(input => input.BurialRites).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong);
+            RuleFor(input => input.BaptismGodFather).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.BaptismGodMother).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.BaptismPastor).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.EucharistPastor).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.ConfirmationPastor).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.OrdinationBishop).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.AnointingPastor).MaximumLength(PriestLimits.SacramentPersonMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.BaptismParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.BaptismPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.EucharistParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.EucharistPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.ConfirmationParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.ConfirmationPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.OrdinationParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.OrdinationPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.AnointingPlace).MaximumLength(PriestLimits.AnointingPlaceMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.AnointingParish).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.BurialPlace).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.BurialRites).MaximumLength(PriestLimits.SacramentTextMaxLength).WithMessage(DioceseMessages.PriestSacramentTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
         }
     }
 
@@ -59,7 +59,7 @@ namespace CatholicConnect.Diocese.API.Validators.Priest
             RuleFor(input => input.EducationLevelId).GreaterThan(0).WithMessage(DioceseMessages.PriestEducationLevelRequired);
             RuleFor(input => input.EducationProgramId).Must(program => program is > 0).WithMessage(DioceseMessages.PriestEducationProgramRequired).When(input => input.EducationLevelId > PriestLimits.LastLevelWithoutPrograms);
             RuleFor(input => input.EducationProgramId).Null().WithMessage(DioceseMessages.PriestEducationInvalid).When(input => input.EducationLevelId is > 0 and <= PriestLimits.LastLevelWithoutPrograms);
-            RuleFor(input => input.Institution).NotEmpty().WithMessage(DioceseMessages.PriestEducationInstitutionRequired).MaximumLength(PriestLimits.InstitutionMaxLength).WithMessage(DioceseMessages.PriestInstitutionTooLong);
+            RuleFor(input => input.Institution).NotEmpty().WithMessage(DioceseMessages.PriestEducationInstitutionRequired).MaximumLength(PriestLimits.InstitutionMaxLength).WithMessage(DioceseMessages.PriestInstitutionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.YearOfPassing).InclusiveBetween(PriestLimits.EarliestEducationYear, DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Year).WithMessage(DioceseMessages.PriestEducationYearInvalid);
         }
     }
@@ -77,12 +77,12 @@ namespace CatholicConnect.Diocese.API.Validators.Priest
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.FormationStageId).GreaterThan(0).WithMessage(DioceseMessages.PriestFormationStageRequired);
-            RuleFor(input => input.Institution).NotEmpty().WithMessage(DioceseMessages.PriestEducationInstitutionRequired).MaximumLength(PriestLimits.InstitutionMaxLength).WithMessage(DioceseMessages.PriestInstitutionTooLong);
-            RuleFor(input => input.Head).NotEmpty().WithMessage(DioceseMessages.PriestFormationHeadRequired).MaximumLength(PriestLimits.FormationHeadMaxLength).WithMessage(DioceseMessages.PriestFormationHeadTooLong);
+            RuleFor(input => input.Institution).NotEmpty().WithMessage(DioceseMessages.PriestEducationInstitutionRequired).MaximumLength(PriestLimits.InstitutionMaxLength).WithMessage(DioceseMessages.PriestInstitutionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Head).NotEmpty().WithMessage(DioceseMessages.PriestFormationHeadRequired).MaximumLength(PriestLimits.FormationHeadMaxLength).WithMessage(DioceseMessages.PriestFormationHeadTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.DateFrom).NotNull().WithMessage(DioceseMessages.PriestFormationDateFromRequired).Must(date => date!.Value.Date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.PriestFormationDateInFuture);
             RuleFor(input => input.DateTo).NotNull().WithMessage(DioceseMessages.PriestFormationDateToRequired).Must(date => date!.Value.Date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.PriestFormationDateInFuture);
             RuleFor(input => input).Must(input => input.DateFrom is null || input.DateTo is null || input.DateTo.Value.Date >= input.DateFrom.Value.Date).WithMessage(DioceseMessages.PriestFormationDatesOrder);
-            RuleFor(input => input.Place).MaximumLength(PriestLimits.FormationPlaceMaxLength).WithMessage(DioceseMessages.PriestFormationPlaceTooLong);
+            RuleFor(input => input.Place).MaximumLength(PriestLimits.FormationPlaceMaxLength).WithMessage(DioceseMessages.PriestFormationPlaceTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
         }
     }
 
@@ -100,29 +100,29 @@ namespace CatholicConnect.Diocese.API.Validators.Priest
         public PriestBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.FirstName).NotEmpty().WithMessage(DioceseMessages.PriestFirstNameRequired).MaximumLength(PriestLimits.NameMaxLength).WithMessage(DioceseMessages.PriestFirstNameTooLong);
-            RuleFor(input => input.LastName).NotEmpty().WithMessage(DioceseMessages.PriestLastNameRequired).MaximumLength(PriestLimits.NameMaxLength).WithMessage(DioceseMessages.PriestLastNameTooLong);
-            RuleFor(input => input.MiddleName).MaximumLength(PriestLimits.MiddleNameMaxLength).WithMessage(DioceseMessages.PriestMiddleNameTooLong);
+            RuleFor(input => input.FirstName).NotEmpty().WithMessage(DioceseMessages.PriestFirstNameRequired).MaximumLength(PriestLimits.NameMaxLength).WithMessage(DioceseMessages.PriestFirstNameTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.LastName).NotEmpty().WithMessage(DioceseMessages.PriestLastNameRequired).MaximumLength(PriestLimits.NameMaxLength).WithMessage(DioceseMessages.PriestLastNameTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.MiddleName).MaximumLength(PriestLimits.MiddleNameMaxLength).WithMessage(DioceseMessages.PriestMiddleNameTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.BirthDate).NotNull().WithMessage(DioceseMessages.PriestBirthDateRequired).Must(date => date!.Value.Date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.PriestBirthDateInFuture);
             RuleFor(input => input.BloodGroupId).Must(id => id is > 0).WithMessage(DioceseMessages.PriestBloodGroupRequired);
             RuleFor(input => input.DesignationId).Must(id => id is > 0).WithMessage(DioceseMessages.PriestDesignationRequired);
             RuleFor(input => input.ContactEmail).NotEmpty().WithMessage(DioceseMessages.EmailRequired).MaximumLength(PriestLimits.EmailMaxLength).WithMessage(DioceseMessages.EmailTooLong).EmailAddress().WithMessage(DioceseMessages.EmailInvalid);
-            RuleFor(input => input.Mobile).NotEmpty().WithMessage(DioceseMessages.MobileRequired).Matches(VicariateLimits.MobilePattern).WithMessage(DioceseMessages.MobileInvalid);
-            RuleFor(input => input.Consecrators).MaximumLength(PriestLimits.ConsecratorsMaxLength).WithMessage(DioceseMessages.PriestConsecratorsTooLong);
-            RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(DioceseMessages.AddressLine1Required).MaximumLength(PriestLimits.AddressMaxLength).WithMessage(DioceseMessages.PriestAddressLine1TooLong);
-            RuleFor(input => input.AddressLine2).MaximumLength(PriestLimits.AddressMaxLength).WithMessage(DioceseMessages.PriestAddressLine2TooLong);
-            RuleFor(input => input.City).NotEmpty().WithMessage(DioceseMessages.CityRequired).MaximumLength(PriestLimits.CityMaxLength).WithMessage(DioceseMessages.PriestCityTooLong);
+            RuleFor(input => input.Mobile).NotEmpty().WithMessage(DioceseMessages.MobileRequired).Matches(VicariateLimits.MobilePattern).WithMessage(DioceseMessages.MobileInvalid).MustBeUsPhoneNumber(DioceseMessages.PhoneNumberImpossible);
+            RuleFor(input => input.Consecrators).MaximumLength(PriestLimits.ConsecratorsMaxLength).WithMessage(DioceseMessages.PriestConsecratorsTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(DioceseMessages.AddressLine1Required).MaximumLength(PriestLimits.AddressMaxLength).WithMessage(DioceseMessages.PriestAddressLine1TooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.AddressLine2).MaximumLength(PriestLimits.AddressMaxLength).WithMessage(DioceseMessages.PriestAddressLine2TooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.City).NotEmpty().WithMessage(DioceseMessages.CityRequired).MaximumLength(PriestLimits.CityMaxLength).WithMessage(DioceseMessages.PriestCityTooLong).MustBeCityName(DioceseMessages.CityNameInvalid);
             RuleFor(input => input.StateId).Must(id => id is > 0).WithMessage(DioceseMessages.StateRequired);
             RuleFor(input => input.CountryId).Must(id => id is > 0).WithMessage(DioceseMessages.CountryRequired);
-            RuleFor(input => input.ZipCode).NotEmpty().WithMessage(DioceseMessages.ZipCodeRequired).MaximumLength(PriestLimits.ZipCodeMaxLength).WithMessage(DioceseMessages.ZipCodeInvalid).Matches(DioceseLimits.ZipCodePattern).WithMessage(DioceseMessages.ZipCodeInvalid);
+            RuleFor(input => input.ZipCode).NotEmpty().WithMessage(DioceseMessages.ZipCodeRequired).MaximumLength(PriestLimits.ZipCodeMaxLength).WithMessage(DioceseMessages.ZipCodeInvalid).Matches(DioceseLimits.ZipCodePattern).WithMessage(DioceseMessages.ZipCodeInvalid).MustBePossibleZipCode(DioceseMessages.ZipCodeImpossible);
             When(input => !input.MailingSameAsAddress, () =>
             {
-                RuleFor(input => input.MailingAddressLine1).NotEmpty().WithMessage(DioceseMessages.PriestMailingAddressLine1Required).MaximumLength(PriestLimits.AddressMaxLength).WithMessage(DioceseMessages.PriestAddressLine1TooLong);
-                RuleFor(input => input.MailingAddressLine2).MaximumLength(PriestLimits.AddressMaxLength).WithMessage(DioceseMessages.PriestAddressLine2TooLong);
-                RuleFor(input => input.MailingCity).NotEmpty().WithMessage(DioceseMessages.PriestMailingCityRequired).MaximumLength(PriestLimits.CityMaxLength).WithMessage(DioceseMessages.PriestCityTooLong);
+                RuleFor(input => input.MailingAddressLine1).NotEmpty().WithMessage(DioceseMessages.PriestMailingAddressLine1Required).MaximumLength(PriestLimits.AddressMaxLength).WithMessage(DioceseMessages.PriestAddressLine1TooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+                RuleFor(input => input.MailingAddressLine2).MaximumLength(PriestLimits.AddressMaxLength).WithMessage(DioceseMessages.PriestAddressLine2TooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+                RuleFor(input => input.MailingCity).NotEmpty().WithMessage(DioceseMessages.PriestMailingCityRequired).MaximumLength(PriestLimits.CityMaxLength).WithMessage(DioceseMessages.PriestCityTooLong).MustBeCityName(DioceseMessages.CityNameInvalid);
                 RuleFor(input => input.MailingStateId).Must(id => id is > 0).WithMessage(DioceseMessages.PriestMailingStateRequired);
                 RuleFor(input => input.MailingCountryId).Must(id => id is > 0).WithMessage(DioceseMessages.PriestMailingCountryRequired);
-                RuleFor(input => input.MailingZipCode).NotEmpty().WithMessage(DioceseMessages.PriestMailingZipCodeRequired).MaximumLength(PriestLimits.ZipCodeMaxLength).WithMessage(DioceseMessages.ZipCodeInvalid).Matches(DioceseLimits.ZipCodePattern).WithMessage(DioceseMessages.ZipCodeInvalid);
+                RuleFor(input => input.MailingZipCode).NotEmpty().WithMessage(DioceseMessages.PriestMailingZipCodeRequired).MaximumLength(PriestLimits.ZipCodeMaxLength).WithMessage(DioceseMessages.ZipCodeInvalid).Matches(DioceseLimits.ZipCodePattern).WithMessage(DioceseMessages.ZipCodeInvalid).MustBePossibleZipCode(DioceseMessages.ZipCodeImpossible);
             });
             RuleFor(input => input.LoginEmail).NotEmpty().WithMessage(DioceseMessages.PriestLoginEmailRequired).When(input => input.HasPortalAccess);
             RuleFor(input => input.LoginEmail).MaximumLength(PriestLimits.EmailMaxLength).WithMessage(DioceseMessages.EmailTooLong).EmailAddress().WithMessage(DioceseMessages.EmailInvalid).When(input => !string.IsNullOrWhiteSpace(input.LoginEmail));

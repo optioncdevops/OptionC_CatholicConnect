@@ -80,9 +80,6 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// <summary>Maximum length of the fax number.</summary>
         public const int FaxMaxLength = 15;
 
-        /// <summary>The fax number holds digits only (the legacy rule).</summary>
-        public const string FaxPattern = @"^\d+$";
-
         /// <summary>Maximum length of the website address.</summary>
         public const int WebsiteMaxLength = 255;
     }

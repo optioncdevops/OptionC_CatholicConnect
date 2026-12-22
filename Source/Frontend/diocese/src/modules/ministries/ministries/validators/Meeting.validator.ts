@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
+import { containsHtmlTag } from '@app/utilities/textRules'
 
 /*
  * Form rules of the minutes of meeting screens (the Minutes Of Meeting tab of a council, commission, association or community): a preview of the API validators
@@ -26,7 +27,9 @@ export const MEETING_FILE_LIMITS = Object.freeze({ maxSizeMb: 3, maxBytes: 30000
 export const MEETING_MESSAGES = Object.freeze({
   nameRequired: 'Meeting Name Is Required.',
   nameTooLong: 'Meeting Name Is Too Long.',
+  nameHasHtml: 'Meeting Name Must Not Contain HTML Tags.',
   venueTooLong: 'Venue Is Too Long.',
+  venueHasHtml: 'Venue Must Not Contain HTML Tags.',
   attendeesRequired: 'Attendees Is Required.',
   attendeesInvalid: 'Attendees Must Be Between 0 And 9,999.',
   startRequired: 'Start Date And Time Are Required.',
@@ -36,9 +39,13 @@ export const MEETING_MESSAGES = Object.freeze({
   endInFuture: 'End Date And Time Cannot Be In The Future.',
   endNotAfterStart: 'End Date And Time Must Be After The Start.',
   textTooLong: 'Agenda, Proceedings And Remarks Must Be At Most 4,000 Characters.',
+  agendaHasHtml: 'Agenda Must Not Contain HTML Tags.',
+  proceedingsHasHtml: 'Proceedings Must Not Contain HTML Tags.',
+  remarksHasHtml: 'Remarks Must Not Contain HTML Tags.',
   itemsTooMany: 'Too Many Action Items.',
   itemRequired: 'Action Item Text Is Required.',
   itemTooLong: 'Action Item Is Too Long.',
+  itemHasHtml: 'Action Item Must Not Contain HTML Tags.',
   responsibleRequired: 'Responsible Person Is Required For Every Action Item.',
   deadlineRequired: 'Deadline Is Required For Every Action Item.',
   deadlineBeforeMeeting: 'Every Deadline Must Be On Or After The Meeting Day.',
@@ -46,7 +53,7 @@ export const MEETING_MESSAGES = Object.freeze({
   fileTooLarge: 'The File Must Be Smaller Than 3 MB.',
 } as const)
 
-const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
+const optionalText = (max: number, message: string, htmlMessage: string) => z.string().trim().max(max, message).refine((value) => !containsHtmlTag(value), htmlMessage)
 
 const itemRowShape = z.object({ key: z.string(), item: z.string(), responsibleUserId: z.string(), responsibleName: z.string(), deadline: z.string() })
 
@@ -57,8 +64,8 @@ const itemRowShape = z.object({ key: z.string(), item: z.string(), responsibleUs
 export const meetingSchema = (establishedOn: string) =>
   z
     .object({
-      name: z.string().trim().min(1, MEETING_MESSAGES.nameRequired).max(MEETING_FIELD_LIMITS.name, MEETING_MESSAGES.nameTooLong),
-      venue: optionalText(MEETING_FIELD_LIMITS.venue, MEETING_MESSAGES.venueTooLong),
+      name: z.string().trim().min(1, MEETING_MESSAGES.nameRequired).max(MEETING_FIELD_LIMITS.name, MEETING_MESSAGES.nameTooLong).refine((value) => !containsHtmlTag(value), MEETING_MESSAGES.nameHasHtml),
+      venue: optionalText(MEETING_FIELD_LIMITS.venue, MEETING_MESSAGES.venueTooLong, MEETING_MESSAGES.venueHasHtml),
       attendees: z.number().optional().superRefine((value, ctx) => {
         if (value === undefined) ctx.addIssue({ code: 'custom', message: MEETING_MESSAGES.attendeesRequired })
         else if (!Number.isInteger(value) || value < 0 || value > MEETING_FIELD_LIMITS.attendeesMax) ctx.addIssue({ code: 'custom', message: MEETING_MESSAGES.attendeesInvalid })
@@ -67,9 +74,9 @@ export const meetingSchema = (establishedOn: string) =>
       startTime: z.string().min(1, MEETING_MESSAGES.startRequired),
       endDate: z.string().min(1, MEETING_MESSAGES.endRequired).refine((value) => !isFutureIsoDate(value), MEETING_MESSAGES.endInFuture),
       endTime: z.string().min(1, MEETING_MESSAGES.endRequired),
-      agenda: optionalText(MEETING_FIELD_LIMITS.text, MEETING_MESSAGES.textTooLong),
-      proceedings: optionalText(MEETING_FIELD_LIMITS.text, MEETING_MESSAGES.textTooLong),
-      remarks: optionalText(MEETING_FIELD_LIMITS.text, MEETING_MESSAGES.textTooLong),
+      agenda: optionalText(MEETING_FIELD_LIMITS.text, MEETING_MESSAGES.textTooLong, MEETING_MESSAGES.agendaHasHtml),
+      proceedings: optionalText(MEETING_FIELD_LIMITS.text, MEETING_MESSAGES.textTooLong, MEETING_MESSAGES.proceedingsHasHtml),
+      remarks: optionalText(MEETING_FIELD_LIMITS.text, MEETING_MESSAGES.textTooLong, MEETING_MESSAGES.remarksHasHtml),
       actionItems: z.array(itemRowShape).max(MEETING_FIELD_LIMITS.maxActionItems, MEETING_MESSAGES.itemsTooMany),
     })
     .superRefine((values, ctx) => {
@@ -90,7 +97,7 @@ export const meetingSchema = (establishedOn: string) =>
 export const actionItemSchema = (meetingDay: string) =>
   z
     .object({
-      item: z.string().trim().min(1, MEETING_MESSAGES.itemRequired).max(MEETING_FIELD_LIMITS.item, MEETING_MESSAGES.itemTooLong),
+      item: z.string().trim().min(1, MEETING_MESSAGES.itemRequired).max(MEETING_FIELD_LIMITS.item, MEETING_MESSAGES.itemTooLong).refine((value) => !containsHtmlTag(value), MEETING_MESSAGES.itemHasHtml),
       responsibleUserId: z.string().min(1, MEETING_MESSAGES.responsibleRequired),
       deadline: z.string().min(1, MEETING_MESSAGES.deadlineRequired),
     })

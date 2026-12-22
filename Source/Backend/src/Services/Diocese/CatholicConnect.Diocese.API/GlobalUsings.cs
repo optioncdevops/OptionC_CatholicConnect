@@ -65,6 +65,7 @@ global using CatholicConnect.Diocese.API;
 global using CatholicConnect.Diocese.API.Constants;
 global using CatholicConnect.Diocese.API.Legacy;
 global using CatholicConnect.Diocese.API.Security;
+global using CatholicConnect.Diocese.API.Validators.Common;
 global using CatholicConnect.Diocese.API.Validators.DioceseSetting;
 global using CatholicConnect.Diocese.Application.Constants;
 global using CatholicConnect.Diocese.Application.Contracts.Activity;

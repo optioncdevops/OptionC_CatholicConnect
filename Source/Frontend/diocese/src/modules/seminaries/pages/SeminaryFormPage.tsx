@@ -40,6 +40,7 @@ export default function SeminaryFormPage() {
   //#region Form
   const schema = useMemo(() => seminarySchema(!isEdit), [isEdit])
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<SeminaryFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(schema),
     defaultValues: emptySeminary(ownerDioceseId),
     values: existing.data ? toFormValues(existing.data) : undefined,
