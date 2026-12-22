@@ -12,7 +12,7 @@ namespace CatholicConnect.Diocese.API.Validators.CustomReport
         public CustomReportBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.CustomReportNameRequired).MaximumLength(CustomReportLimits.NameMaxLength).WithMessage(DioceseMessages.CustomReportNameTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.CustomReportNameRequired).MaximumLength(CustomReportLimits.NameMaxLength).WithMessage(DioceseMessages.CustomReportNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.CustomReportNameHasMarkup);
             RuleFor(input => input.Description).MaximumLength(CustomReportLimits.DescriptionMaxLength).When(input => input.Description is not null).WithMessage(DioceseMessages.CustomReportDescriptionTooLong);
             RuleFor(input => input.ColumnIds).NotNull().WithMessage(DioceseMessages.CustomReportColumnsRequired).Must(ids => ids.Count > 0).WithMessage(DioceseMessages.CustomReportColumnsRequired)
                 .Must(ids => ids.Count <= CustomReportLimits.MaxColumns).WithMessage(DioceseMessages.CustomReportColumnsTooMany)

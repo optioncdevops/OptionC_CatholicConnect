@@ -147,5 +147,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Cluster
         {
             Assert.True(new ClusterQueryDTOValidator().Validate(new ClusterQueryDTO()).IsValid);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithTheHtmlMessage(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new ClusterDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
+        }
     }
 }

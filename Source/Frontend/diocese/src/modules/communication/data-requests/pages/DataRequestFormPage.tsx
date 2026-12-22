@@ -95,7 +95,7 @@ export default function DataRequestFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={DATA_REQUEST_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Data Request' : 'Add Data Request'} />
       <Form id="formDataRequest" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={DATA_REQUEST_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={options.error}>

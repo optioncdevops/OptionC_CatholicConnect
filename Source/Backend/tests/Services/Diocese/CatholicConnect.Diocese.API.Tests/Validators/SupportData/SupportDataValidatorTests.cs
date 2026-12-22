@@ -191,5 +191,18 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.SupportData
         {
             Assert.True(new SupportDataQueryDTOValidator().Validate(new SupportDataQueryDTO { SupportDataId = 4, SortBy = "educationLevel", Search = "Bach" }).IsValid);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithHasMarkup(string value)
+        {
+            var input = new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsCategory, Name = "St. Mary's" };
+            input.Name = value;
+
+            string[] messages = [.. new SupportDataDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(DioceseMessages.NameHasMarkup, messages);
+        }
     }
 }

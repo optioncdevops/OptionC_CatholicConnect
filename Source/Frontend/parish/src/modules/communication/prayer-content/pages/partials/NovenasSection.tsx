@@ -1,19 +1,17 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Eye, Flame, Pencil, Plus, Trash2, Users } from '@app/components/icons/fontAwesome'
-import type { ColumnDef } from '@tanstack/react-table'
+﻿import { useCallback, useMemo, useState } from 'react'
+import { Eye, Flame, Pencil, Plus, Trash2, CalendarClock, CircleCheck } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, RowActionsMenu, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
+import { RowActionsMenu, type RowActionItem } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
+import { Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, IconBadge, Skeleton, Tabs } from '@app/components/ui'
+import { Card, MetricGrid, RowList, type MetricItem, type RowListItem } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
-import { useDeleteNovena, useNovenaMembers, useNovenas } from '../../hooks/usePrayerContent'
+import { useDeleteNovena, useNovenas } from '../../hooks/usePrayerContent'
 import type { NovenaRow } from '../../types/PrayerContent.types'
-import { isAccessDenied, toPrayerContentQuery } from '../../utils/prayerContentUtils'
+import { NOVENA_STAGES, isAccessDenied, novenaStage, type NovenaStage } from '../../utils/prayerContentUtils'
 import { ContentDetailModal } from './ContentDetailModal'
-import { ContentPeopleModal } from './ContentPeopleModal'
 import { NovenaModal } from './NovenaModal'
 
 interface NovenasSectionProps {
@@ -21,20 +19,24 @@ interface NovenasSectionProps {
   canWrite: boolean
 }
 
-/** Novenas: Title, Start Date, End Date, clickable Members count opening the roster, Status badge, and View (full prayer) / Edit / Delete. */
+type NovenaFilter = 'all' | NovenaStage
+
+/** The most novenas one list call returns (the API page limit). */
+const NOVENA_LIST_SIZE = 100
+
+/** Novenas as summary tiles (Ongoing, Upcoming, Completed), filter tabs and the novenas grouped by stage; each row has the dates, the member count, a stage badge and a View / Edit / Delete menu. */
 export function NovenasSection({ pageTitle, canWrite }: NovenasSectionProps) {
   //#region Hooks
   const remove = useDeleteNovena()
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [filter, setFilter] = useState<NovenaFilter>('all')
   const [viewing, setViewing] = useState<NovenaRow | null>(null)
   const [editing, setEditing] = useState<NovenaRow | null>(null)
   const [adding, setAdding] = useState(false)
   const [toDelete, setToDelete] = useState<NovenaRow | null>(null)
-  const [membersOf, setMembersOf] = useState<NovenaRow | null>(null)
-  const { data, isLoading, isFetching, error } = useNovenas(toPrayerContentQuery(state))
+  const { data, isLoading, error } = useNovenas({ pageNumber: 1, pageSize: NOVENA_LIST_SIZE, sortBy: 'startDate', sortDescending: true })
   //#endregion
 
   //#region Functions
@@ -47,56 +49,45 @@ export function NovenasSection({ pageTitle, canWrite }: NovenasSectionProps) {
         ]
       : []),
   ], [canWrite])
+
+  const groups = useMemo(() => {
+    const items = data?.items ?? []
+    return NOVENA_STAGES.map((stage) => ({ ...stage, rows: items.filter((row) => novenaStage(row) === stage.key) }))
+  }, [data])
   //#endregion
 
   //#region Handlers
   const confirmDelete = () => {
     if (!toDelete) return
     remove.mutate(toDelete.id, {
-      onSuccess: (result) => {
-        notify.result(pageTitle, result)
-        setToDelete(null)
-        if (data?.items.length === 1 && state.pageIndex > 0) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
-      },
+      onSuccess: (result) => { notify.result(pageTitle, result); setToDelete(null) },
       onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
     })
   }
   //#endregion
 
-  //#region Columns
-  const columns = useMemo<ColumnDef<NovenaRow>[]>(() => [
-    { id: 'title', header: 'Title', accessorKey: 'title' },
-    { id: 'startDate', header: 'Start Date', accessorFn: (row) => formatDate(row.startDate) },
-    { id: 'endDate', header: 'End Date', accessorFn: (row) => formatDate(row.endDate), enableSorting: false },
-    {
-      id: 'memberCount',
-      header: 'Members',
-      accessorKey: 'memberCount',
-      enableSorting: false,
-      cell: ({ row }) => (
-        <Button
-          id={`btnNovenaMembersCount${intToText(row.original.id)}`}
-          size="xs"
-          variant="secondary"
-          startIcon={<Icon as={Users} size="xs" />}
-          onClick={() => { setMembersOf(row.original) }}
-        >
-          {intToText(row.original.memberCount)}
-        </Button>
-      ),
-    },
-    {
-      id: 'isActive',
-      header: 'Status',
-      accessorFn: (row) => (row.isActive ? 'Active' : 'Inactive'),
-      enableSorting: false,
-      cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'}>{row.original.isActive ? 'Active' : 'Inactive'}</Badge>,
-    },
-    actionsColumn<NovenaRow>(rowActions, (row) => row.title),
-  ], [rowActions])
-  //#endregion
-
   //#region Render
+  const count = (key: NovenaStage) => groups.find((group) => group.key === key)?.rows.length ?? 0
+  const tiles: MetricItem[] = [
+    { id: 'Ongoing', label: 'Ongoing', value: intToText(count('ongoing')), zero: count('ongoing') === 0, icon: <Icon as={Flame} /> },
+    { id: 'Upcoming', label: 'Upcoming', value: intToText(count('upcoming')), zero: count('upcoming') === 0, icon: <Icon as={CalendarClock} /> },
+    { id: 'Completed', label: 'Completed', value: intToText(count('completed')), zero: count('completed') === 0, icon: <Icon as={CircleCheck} /> },
+  ]
+  const visible = groups.filter((group) => (filter === 'all' || filter === group.key) && group.rows.length > 0)
+  const toItem = (row: NovenaRow, stage: (typeof NOVENA_STAGES)[number]): RowListItem => ({
+    id: intToText(row.id),
+    primary: row.title,
+    secondary: `${formatDate(row.startDate)} – ${formatDate(row.endDate)} · ${intToText(row.memberCount)} ${row.memberCount === 1 ? 'Member' : 'Members'}`,
+    leading: <IconBadge icon={<Icon as={stage.key === 'completed' ? CircleCheck : stage.key === 'upcoming' ? CalendarClock : Flame} />} tone={stage.key === 'completed' ? 'info' : 'primary'} size="md" />,
+    action: (
+      <>
+        <Show when={!row.isActive}><Badge tone="warning">Inactive</Badge></Show>
+        <Badge tone={stage.tone}>{stage.label}</Badge>
+        <RowActionsMenu rowDomId={`lstNovenasRow${intToText(row.id)}`} suffix={intToText(row.id)} rowLabel={row.title} items={rowActions(row)} />
+      </>
+    ),
+  })
+
   return (
     <Stack gap={4}>
       <Show when={error}>
@@ -107,54 +98,33 @@ export function NovenasSection({ pageTitle, canWrite }: NovenasSectionProps) {
           id="cardNovenas"
           title="Novenas"
           description="Create and manage parish novenas shown to members alongside church-wide novenas."
-          icon={<Icon as={Flame} />}
           header="band"
-          actions={canWrite ? <Button id="btnAddNovena" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
+          actions={canWrite ? <Button id="btnAddNovena" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Novena</Button> : undefined}
         >
-          <DataTable
-            id="tblNovenas"
-            embedded
-            columns={columns}
-            data={data?.items ?? []}
-            getRowId={(row) => String(row.id)}
-            onRowClick={(row) => { setViewing(row) }}
-            loading={isLoading || isFetching}
-            exportFileName="novenas"
-            emptyTitle="No Novenas"
-            emptyDescription="Add the novenas your parish prays together."
-            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-            mobileCard={(row) => (
-              <Stack gap={2}>
-                <Row justify="between" align="start" gap={2}>
-                  <Stack gap={0}>
-                    <Text weight="semibold">{row.title}</Text>
-                    <Text size="xs" tone="muted">{`${formatDate(row.startDate)} – ${formatDate(row.endDate)}`}</Text>
-                  </Stack>
-                  <Badge tone={row.isActive ? 'success' : 'neutral'}>{row.isActive ? 'Active' : 'Inactive'}</Badge>
-                </Row>
-                <Row justify="between" align="center" gap={2}>
-                  <Button
-                    id={`btnMobileNovenaMembersCount${intToText(row.id)}`}
-                    size="xs"
-                    variant="secondary"
-                    startIcon={<Icon as={Users} size="xs" />}
-                    onClick={() => { setMembersOf(row) }}
-                  >
-                    {`${intToText(row.memberCount)} members`}
-                  </Button>
-                  <RowActionsMenu
-                    rowDomId={`tblNovenasRow${intToText(row.id)}`}
-                    suffix={intToText(row.id)}
-                    rowLabel={row.title}
-                    items={rowActions(row)}
-                  />
-                </Row>
+          <Stack gap={4}>
+            <MetricGrid id="mtrNovenas" items={tiles} />
+            <Tabs
+              id="tabsNovenas"
+              value={filter}
+              onChange={setFilter}
+              items={[
+                { key: 'all', label: 'All Novenas' },
+                ...NOVENA_STAGES.map((stage) => ({ key: stage.key, label: stage.label })),
+              ]}
+            />
+            <Show when={isLoading}><Skeleton height="lg" /></Show>
+            <Show when={!isLoading && !error && visible.length === 0}>
+              <EmptyState title="No Novenas" description="Add the novenas your parish prays together." icon={<Icon as={Flame} />} />
+            </Show>
+            {visible.map((group) => (
+              <Stack key={group.key} gap={2}>
+                <Text id={`txtNovenaGroup${group.label}`} weight="semibold">{group.heading}</Text>
+                <RowList id={`lstNovenas${group.label}`} items={group.rows.map((row) => toItem(row, group))} />
               </Stack>
-            )}
-          />
+            ))}
+          </Stack>
         </Card>
-      </Show>
-      {viewing ? (
+      </Show>      {viewing ? (
         <ContentDetailModal
           id="dlgViewNovena"
           title={viewing.title}
@@ -174,7 +144,6 @@ export function NovenasSection({ pageTitle, canWrite }: NovenasSectionProps) {
       ) : null}
       {adding ? <NovenaModal pageTitle={pageTitle} row={null} onClose={() => { setAdding(false) }} /> : null}
       {editing ? <NovenaModal pageTitle={pageTitle} row={editing} onClose={() => { setEditing(null) }} /> : null}
-      {membersOf ? <ContentPeopleModal pageTitle={pageTitle} title="Novena Members" recordId={membersOf.id} usePeople={useNovenaMembers} onClose={() => { setMembersOf(null) }} /> : null}
       <ConfirmDialog
         id="dlgDeleteNovena"
         open={toDelete !== null}
@@ -191,3 +160,5 @@ export function NovenasSection({ pageTitle, canWrite }: NovenasSectionProps) {
   )
   //#endregion
 }
+
+

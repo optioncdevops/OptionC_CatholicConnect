@@ -311,6 +311,23 @@ namespace CatholicConnect.Diocese.Application.Services.Authentication
             return result;
         }
 
+        /// <summary>
+        /// Ends a cookie session of the Diocese app: answers the sign-out message; the controller's ClearAuthCookieAttribute removes the sign-in cookies on the answer.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Sign Out of the Diocese app.
+        /// Request Flow: AuthenticationController.EndSession() -> AuthenticationService.SignOutAsync().
+        /// Validation Details: None (no input).
+        /// Business Logic: Nothing is stored: the access token is not tracked server-side and ends with its expiry (two hours); the cookies that hold it are deleted.
+        /// Repository Interaction: None.
+        /// Response Details: Success with the signed-out message.
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public Task<ResultArgs> SignOutAsync()
+        {
+            return Task.FromResult(new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = DioceseMessages.SignedOutSuccessfully });
+        }
+
         #endregion POST Methods
     }
 }

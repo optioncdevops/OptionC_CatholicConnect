@@ -82,7 +82,7 @@ export default function SeminaryFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Seminary' : 'Add Seminary'} />
       <Form id="formSeminary" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canEdit}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionSeminaryDetails" title="Seminary Details">

@@ -666,5 +666,44 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Priest
 
             Assert.Contains(errors, error => error.ErrorMessage == DioceseMessages.PriestImageTooLarge);
         }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void FirstName_WithMarkup_FailsWithTheHtmlMessage(string value)
+        {
+            var input = Valid();
+            input.FirstName = value;
+
+            string[] messages = [.. new PriestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void MiddleName_WithMarkup_FailsWithTheHtmlMessage(string value)
+        {
+            var input = Valid();
+            input.MiddleName = value;
+
+            string[] messages = [.. new PriestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void LastName_WithMarkup_FailsWithTheHtmlMessage(string value)
+        {
+            var input = Valid();
+            input.LastName = value;
+
+            string[] messages = [.. new PriestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
+        }
     }
 }

@@ -13,7 +13,7 @@ namespace CatholicConnect.Diocese.API.Validators.CertificateTemplate
         public CertificateTemplateDetailsBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.CertificateTemplateNameRequired).MaximumLength(CertificateTemplateLimits.NameMaxLength).WithMessage(DioceseMessages.CertificateTemplateNameTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.CertificateTemplateNameRequired).MaximumLength(CertificateTemplateLimits.NameMaxLength).WithMessage(DioceseMessages.CertificateTemplateNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.CertificateTemplateNameHasMarkup);
             RuleFor(input => input.Description).MaximumLength(CertificateTemplateLimits.DescriptionMaxLength).WithMessage(DioceseMessages.CertificateTemplateDescriptionTooLong);
             RuleFor(input => input.Banner).Must(banner => banner is { Length: > 0 }).WithMessage(DioceseMessages.CertificateBannerRequired).Must(banner => banner is not null && banner.Length <= CertificateTemplateLimits.BannerMaxBytes).WithMessage(DioceseMessages.CertificateBannerTooLarge).Must(banner =>
             {
