@@ -110,7 +110,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
           <DatePicker clearable={false} name="dtpBishopMessageFrom" label="Updated From" placeholder="Select start date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { handleRange({ ...range, from: from ?? '' }) }} />
           <DatePicker clearable={false} name="dtpBishopMessageTo" label="Updated To" placeholder="Select end date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { handleRange({ ...range, to: to ?? '' }) }} />
           <Show when={range.from !== defaultBishopMessageRange().from || range.to !== defaultBishopMessageRange().to}>
-            <FilterAction flush><Button id="btnResetBishopMessageFilters" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { handleRange(defaultBishopMessageRange()) }}>Reset</Button></FilterAction>
+            <FilterAction><Button id="btnResetBishopMessageFilters" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { handleRange(defaultBishopMessageRange()) }}>Reset</Button></FilterAction>
           </Show>
         </FilterBar>
         <DataTable

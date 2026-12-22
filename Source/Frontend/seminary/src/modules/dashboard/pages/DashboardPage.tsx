@@ -1,7 +1,7 @@
 import { ClipboardCheck, Clock, Inbox, UserCheck, UserPlus, UsersRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BarChartCard, DonutChartCard } from '@app/components/charts'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack, MetricBar } from '@app/components/layout'
 import { CardLink, KpiCard } from '@app/components/workspace'
 import { Alert, Icon, PageSpinner } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
@@ -44,7 +44,7 @@ export default function DashboardPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
-        <Grid cols={3}>
+        <MetricBar>
           <Show when={seminarians}>
             <KpiCard id="crdStatActive" label="Active Seminarians" value={intToText(figures?.activeSeminarians)} zero={!figures?.activeSeminarians} tone="primary" icon={<Icon as={UsersRound} size="lg" />}
               actions={<CardLink id="lnkStatActive" to={DASHBOARD_PATHS.seminarians} arrow outline description="View all active seminarians">View All</CardLink>} />
@@ -63,7 +63,7 @@ export default function DashboardPage() {
             <KpiCard id="crdStatStaff" label="Active Staff" value={intToText(figures?.activeStaff)} zero={!figures?.activeStaff} tone="primary" icon={<Icon as={UserCheck} size="lg" />}
               actions={<CardLink id="lnkStatStaff" to={DASHBOARD_PATHS.staff} arrow outline description="View all active staff">View All</CardLink>} />
           </Show>
-        </Grid>
+        </MetricBar>
         <Grid cols={2}>
           <Show when={seminarians}>
             <BarChartCard title="Seminarians By Stage" description="Active seminarians in each formation stage." data={stagesChart(data?.stages ?? [])} emptyTitle="No Active Seminarians" />

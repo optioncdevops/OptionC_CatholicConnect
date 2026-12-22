@@ -1,8 +1,9 @@
+import { FigureBand } from '@app/components/portal'
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { ChartColumn, List } from '@app/components/icons/fontAwesome'
+import { ChartColumn, List, TrendingUp } from '@app/components/icons/fontAwesome'
 import { ALL_ROWS_PAGE_SIZE, DataTable } from '@app/components/dataTable'
-import { Grid, Heading, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { Heading, Row, Show, Stack, Text } from '@app/components/layout'
 import { Icon, ProgressBar, TabPanel, Tabs, TertiaryCard, type TabItem } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import type { AIVisualBar, AIVisualCard } from '../types/AIAssistant.types'
@@ -51,9 +52,10 @@ export function AIChatVisualCard({ messageKey, card }: AIChatVisualCardProps) {
     <TertiaryCard id={`cardAIVisual${messageKey}`} title={card.title} footer={card.source ? <Text size="xs" tone="muted">Source: {card.source}</Text> : undefined}>
       <Stack gap={4}>
         <Show when={card.kpis.length > 0}>
-          <Grid cols={2} gap={3}>
-            {card.kpis.map((kpi) => <StatCard key={kpi.label} label={kpi.label} value={intToText(kpi.value)} hint={kpi.hint === '' ? undefined : kpi.hint} muted={kpi.value === 0} />)}
-          </Grid>
+          <FigureBand
+            id="secAIChatVisualCardFigures"
+            items={card.kpis.map((kpi) => ({ id: `crdAIChatVisualCard${kpi.label}`, label: kpi.label, value: intToText(kpi.value), icon: <Icon as={TrendingUp} />, hint: kpi.hint === '' ? undefined : kpi.hint, zero: kpi.value === 0 }))}
+          />
         </Show>
         <Show when={card.charts.length > 0}>
           <Tabs id={tabsId} items={viewItems} value={view} onChange={setView} />

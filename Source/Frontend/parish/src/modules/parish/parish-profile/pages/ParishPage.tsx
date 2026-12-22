@@ -4,7 +4,7 @@ import { BookOpen, CalendarClock, Church, Clock, History, MapPin, NotebookPen, P
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Show, Stack, Text, MetricBar } from '@app/components/layout'
 import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
 import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, RichTextView } from '@app/components/ui'
 import { RowList, SectionPanel } from '@app/components/workspace'
@@ -108,12 +108,12 @@ export default function ParishPage() {
             </BentoCell>
             <BentoCell span={5}>
               <PortalCard id="cardParishGlance" title="Parish At A Glance" icon={<Icon as={Church} size="md" />}>
-                <Grid cols={4}>
+                <MetricBar>
                   <MetricCard id="crdParishMassTimes" label="Mass Times" value={intToText(massSchedule.length)} zero={massSchedule.length === 0} icon={<Icon as={CalendarClock} size="md" />} />
                   <MetricCard id="crdParishMinistries" label="Ministries" value={intToText(ministries.length)} zero={ministries.length === 0} icon={<Icon as={Users} size="md" />} />
                   <MetricCard id="crdParishClergy" label="Clergy" value={intToText(clergy.length)} zero={clergy.length === 0} icon={<Icon as={UserRound} size="md" />} />
                   <MetricCard id="crdParishStaff" label="Staff" value={intToText(staff.length)} zero={staff.length === 0} icon={<Icon as={BookOpen} size="md" />} />
-                </Grid>
+                </MetricBar>
               </PortalCard>
             </BentoCell>
 

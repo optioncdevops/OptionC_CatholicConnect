@@ -94,7 +94,7 @@ export default function SurveyFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormActions variant="inline">
+        <FormActions>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveSurvey" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>

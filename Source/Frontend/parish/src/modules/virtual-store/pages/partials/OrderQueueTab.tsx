@@ -1,11 +1,12 @@
+import { FigureBand } from '@app/components/portal'
 import { useMemo, useState } from 'react'
-import { Eye, FileSpreadsheet, Filter } from '@app/components/icons/fontAwesome'
+import { Eye, FileSpreadsheet, Filter, Layers, CircleCheck, TriangleAlert } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DateRangeField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -82,13 +83,16 @@ export function OrderQueueTab({ pageTitle, canWrite, canOpenDelivery = false, ca
       <Show when={error ?? summary.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? summary.error)}</Alert>
       </Show>
-      <Grid cols={4} gap={4}>
-        <StatCard label="New" value={String((cards?.newCount ?? 0) + (cards?.confirmedCount ?? 0))} tone="info" muted={(cards?.newCount ?? 0) + (cards?.confirmedCount ?? 0) === 0} />
-        <StatCard label="Ready For Pickup" value={String(cards?.readyCount ?? 0)} tone="warning" muted={(cards?.readyCount ?? 0) === 0} />
-        <StatCard label="Completed" value={String(cards?.completedCount ?? 0)} tone="primary" muted={(cards?.completedCount ?? 0) === 0} />
-        <StatCard label="Expiring Within A Day" value={String(cards?.expiringSoonCount ?? 0)} tone="danger" muted={(cards?.expiringSoonCount ?? 0) === 0} />
-      </Grid>
-      <FilterBar wide tight>
+      <FigureBand
+        id="secOrderQueueTabFigures"
+        items={[
+          { id: 'crdOrderQueueNew', label: 'New', value: String((cards?.newCount ?? 0) + (cards?.confirmedCount ?? 0)), icon: <Icon as={Layers} />, tone: 'info', zero: (cards?.newCount ?? 0) + (cards?.confirmedCount ?? 0) === 0 },
+          { id: 'crdOrderQueueReadyForPickup', label: 'Ready For Pickup', value: String(cards?.readyCount ?? 0), icon: <Icon as={CircleCheck} />, tone: 'warning', zero: (cards?.readyCount ?? 0) === 0 },
+          { id: 'crdOrderQueueCompleted', label: 'Completed', value: String(cards?.completedCount ?? 0), icon: <Icon as={CircleCheck} />, tone: 'primary', zero: (cards?.completedCount ?? 0) === 0 },
+          { id: 'crdOrderQueueExpiringWithinADay', label: 'Expiring Within A Day', value: String(cards?.expiringSoonCount ?? 0), icon: <Icon as={TriangleAlert} />, tone: 'danger', zero: (cards?.expiringSoonCount ?? 0) === 0 },
+        ]}
+      />
+      <FilterBar tight>
         <DateRangeField id="filterOrderDate" value={{ from: filters.dateFrom, to: filters.dateTo }} onChange={(range) => { changeFilters({ dateFrom: range.from, dateTo: range.to }) }} />
         <Select id="filterOrderStatus" label="Status" placeholder="All" value={filters.orderStatus} onChange={(value) => { changeFilters({ orderStatus: value ?? '' }) }} options={STORE_STAFF_ORDER_STATUS_OPTIONS} />
         <FilterAction>

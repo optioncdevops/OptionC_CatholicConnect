@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Show, StatCard } from '@app/components/layout'
+import { Show, StatCard, MetricBar } from '@app/components/layout'
 import { Alert, Button, Tabs, ConfirmDialog, Icon, SecondaryCard, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -101,14 +101,14 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
       <Tabs id="navDonations" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'donations'}>
         <Show when={data}>
-          <Grid cols={4} gap={3}>
+          <MetricBar>
             <StatCard label="Total Donations" value={amountText(data?.totalAmount ?? 0, currency)} />
             <StatCard label="Cash Sponsorships" value={amountText(data?.sponsorshipAmount ?? 0, currency)} />
             <StatCard label="Funds Raised" value={amountText(data?.fundsRaised ?? 0, currency)} />
             <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
               <StatCard label="Still To Raise" value={amountText(remainingToRaise(data?.targetAmount ?? 0, data?.fundsRaised ?? 0), currency)} />
             </Show>
-          </Grid>
+          </MetricBar>
         </Show>
         <SecondaryCard
           actions={

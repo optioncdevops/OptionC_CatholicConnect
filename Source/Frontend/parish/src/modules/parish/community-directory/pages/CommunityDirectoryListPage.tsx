@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { BookUser, Building2, Church, GraduationCap, HandHeart, Home, Landmark, Search, Users } from '@app/components/icons/fontAwesome'
+import { BookUser, Building2, Church, GraduationCap, HandHeart, Landmark, Users } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
-import { InputField } from '@app/components/formControls'
-import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { BentoCell, BentoGrid, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
-import { Alert, Badge, Icon, Skeleton, Tabs } from '@app/components/ui'
+import { PageHeader, SearchBanner, Show, Stack } from '@app/components/layout'
+import { PanelBody, TabbedPanel } from '@app/components/portal'
+import { Alert, Badge, Icon } from '@app/components/ui'
 import { SectionPanel } from '@app/components/workspace'
 import { intToText } from '@app/utilities/valueConvert'
 import { useCommunityDirectorySummary } from '../hooks/useCommunityDirectory'
@@ -54,10 +53,10 @@ export default function CommunityDirectoryListPage() {
   }))
   const stats = counts
     ? [
-        { id: 'crdDirectoryHouseholds', value: counts.familyCount, label: 'Households', icon: Home },
-        { id: 'crdDirectoryMinistries', value: counts.associationCount, label: 'Ministries', icon: HandHeart },
-        { id: 'crdDirectoryGroups', value: counts.communityCount, label: 'Groups', icon: Building2 },
-        { id: 'crdDirectoryStaff', value: counts.staffCount, label: 'Parish Staff', icon: BookUser },
+        { id: 'txtDirectoryStatHouseholds', value: intToText(counts.familyCount), label: 'Households' },
+        { id: 'txtDirectoryStatMinistries', value: intToText(counts.associationCount), label: 'Ministries' },
+        { id: 'txtDirectoryStatGroups', value: intToText(counts.communityCount), label: 'Groups' },
+        { id: 'txtDirectoryStatStaff', value: intToText(counts.staffCount), label: 'Parish Staff' },
       ]
     : undefined
 
@@ -67,34 +66,24 @@ export default function CommunityDirectoryListPage() {
       <SectionPanel>
         <PanelBody>
           <Stack gap={4}>
-          <BentoGrid>
-            <BentoCell span={12}>
-              <PortalCard id="cardDirectorySearch" title="Find People, Ministries And Groups" icon={<Icon as={Search} size="md" />}>
-                <Stack gap={2}>
-                  <InputField id="txtSearchDirectory" type="search" label="Search Directory" placeholder="Search by name, ministry or group" startIcon={<Icon as={Search} size="sm" />} value={search} onChange={(event) => { setSearch(event.target.value) }} />
-                  <Text tone="muted" size="sm">Visible only to registered parishioners who are signed in. Contact people through private portal messages.</Text>
-                </Stack>
-              </PortalCard>
-            </BentoCell>
-            <BentoCell span={12}>
-              <PortalCard id="cardDirectoryGlance" title="Directory At A Glance" icon={<Icon as={Users} size="md" />}>
-                {stats ? (
-                  <Grid cols={4}>
-                    {stats.map((stat) => <MetricCard key={stat.id} id={stat.id} label={stat.label} value={intToText(stat.value)} zero={stat.value === 0} icon={<Icon as={stat.icon} size="md" />} />)}
-                  </Grid>
-                ) : <Skeleton />}
-              </PortalCard>
-            </BentoCell>
-          </BentoGrid>
-          <Stack gap={4}>
+            <SearchBanner
+              id="secDirectorySearch"
+              title="Find People, Ministries And Groups"
+              description="Visible only to registered parishioners who are signed in. Contact people through private portal messages."
+              stats={stats}
+              searchId="txtSearchDirectory"
+              searchLabel="Search Directory"
+              searchPlaceholder="Search by name, ministry or group"
+              searchValue={search}
+              onSearchChange={setSearch}
+            />
             <Show when={summary.error}>
               <Alert tone="danger" title={COMMUNITY_DIRECTORY_PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
             </Show>
             <Show
               when={debouncedSearch !== ''}
               fallback={
-                <Stack gap={4}>
-                  <Tabs id="tabsCommunityDirectory" wrap items={tabItems} value={tab} onChange={setTab} />
+                <TabbedPanel id="tabsCommunityDirectory" items={tabItems} value={tab} onChange={setTab}>
                   <Show when={tab === 'parish'}><DirectoryParishTab /></Show>
                   <Show when={tab === 'members'}><DirectoryMembersTab /></Show>
                   <Show when={tab === 'ministries'}><DirectoryMinistriesTab kind={1} /></Show>
@@ -102,12 +91,11 @@ export default function CommunityDirectoryListPage() {
                   <Show when={tab === 'council'}><DirectoryCouncilTab /></Show>
                   <Show when={tab === 'school'}><DirectorySchoolTab /></Show>
                   <Show when={tab === 'groups'}><DirectoryMinistriesTab kind={4} /></Show>
-                </Stack>
+                </TabbedPanel>
               }
             >
               <DirectorySearchResults search={debouncedSearch} />
             </Show>
-          </Stack>
           </Stack>
         </PanelBody>
       </SectionPanel>

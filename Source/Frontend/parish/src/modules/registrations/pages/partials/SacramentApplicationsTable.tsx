@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Show, Stack } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDate, formatUtcDateTime } from '@app/utilities/dateFormat'
 import { useSacramentApplications } from '../../hooks/useSacramentApplications'
@@ -23,14 +23,14 @@ export interface SacramentApplicationsTableProps {
 
 /**
  * The Sacrament Applications tab of New Registrations (script 902): the applications of the Heads of Family for Baptism, First Holy Communion or Confirmation
- * of a family member, newest first, paged and searched on the server, filtered by sacrament and status. A Read/Write role approves or rejects a pending
+ * of a family member, newest first, paged and searched on the server, filtered by sacrament and status (the pending ones by default). A Read/Write role approves or rejects a pending
  * application; the head is told the decision in a notification. Recorded shows whether the sacrament is in a register by now.
  */
 export function SacramentApplicationsTable({ canWrite, pageTitle }: SacramentApplicationsTableProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [kind, setKind] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>('1')
   const [toDecide, setToDecide] = useState<{ application: SacramentApplicationRow; decision: SacramentDecision } | null>(null)
   const { data, isLoading, isFetching, error } = useSacramentApplications(toSacramentApplicationQuery(state, kind, status))
   //#endregion
@@ -71,13 +71,15 @@ export function SacramentApplicationsTable({ canWrite, pageTitle }: SacramentApp
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
-        <Select id="filterSacramentApplicationKind" label="Sacrament" placeholder="Select sacrament" options={SACRAMENT_APPLICATION_KIND_OPTIONS} value={kind} onChange={changeKind} />
-        <Select id="filterSacramentApplicationStatus" label="Status" placeholder="Select status" options={SACRAMENT_APPLICATION_STATUS_OPTIONS} value={status} onChange={changeStatus} />
-      </FilterBar>
       <DataTable
-        level="secondary"
+        embedded
         id="tblSacramentApplications"
+        filters={
+          <>
+          <Select id="filterSacramentApplicationKind" label="Sacrament" placeholder="Select sacrament" options={SACRAMENT_APPLICATION_KIND_OPTIONS} value={kind} onChange={changeKind} />
+          <Select id="filterSacramentApplicationStatus" label="Status" placeholder="Select status" options={SACRAMENT_APPLICATION_STATUS_OPTIONS} value={status} onChange={changeStatus} />
+          </>
+        }
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

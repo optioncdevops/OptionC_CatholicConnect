@@ -4,7 +4,7 @@ import { FormGrid, FormSelect, FormTextField, FormAddressLines } from '@app/comp
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { idToText } from '@app/utilities/valueConvert'
 import type { ReligiousPersonFormValues, ReligiousPersonOptions } from '../../types/ReligiousPerson.types'
-import { RELIGIOUS_FIELD_LIMITS, RELIGIOUS_UNITED_STATES_ID } from '../../validators/ReligiousPerson.validator'
+import { RELIGIOUS_FIELD_LIMITS } from '../../validators/ReligiousPerson.validator'
 
 /** The field names of one address of the form. */
 const NAMES = {
@@ -48,8 +48,8 @@ export function PersonAddressFields({ control, setValue, options, kind }: Person
       <FormSelect id={`ddl${prefix}Country`} control={control} name={names.country} label="Country" required placeholder="Select country" options={options.countries.map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
       <FormSelect id={`ddl${prefix}State`} control={control} name={names.state} label="State" required={hasStates} disabled={!hasStates} placeholder="Select state" options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
 
-      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={names.zip} label="Zip Code" required placeholder="Enter zip code" maxLength={RELIGIOUS_FIELD_LIMITS.zip} inputFormat={countryId === RELIGIOUS_UNITED_STATES_ID ? 'zip' : undefined} />
-      <FormTextField id={`txt${prefix}Fax`} control={control} name={kind === 'mailing' ? 'mailingFax' : 'fax'} label="Fax Number" type="tel" placeholder="Enter fax number" inputFormat="digits" maxLength={RELIGIOUS_FIELD_LIMITS.phone} />
+      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={names.zip} label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
+      <FormTextField id={`txt${prefix}Fax`} control={control} name={kind === 'mailing' ? 'mailingFax' : 'fax'} label="Fax Number" type="tel" placeholder="Enter fax number" inputFormat="phone" />
     </FormGrid>
   )
   //#endregion

@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Show, Stack } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useRegistrations } from '../../hooks/useRegistrations'
@@ -67,12 +67,12 @@ export function RegistrationsTable({ kind, canWrite, pageTitle }: RegistrationsT
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
-        <Select id={kind === 1 ? 'filterFamilyRegistrationStatus' : 'filterMemberRegistrationStatus'} label="Status" placeholder="Select status" options={REGISTRATION_STATUS_OPTIONS} value={status} onChange={changeStatus} />
-      </FilterBar>
       <DataTable
-        level="secondary"
+        embedded
         id={kind === 1 ? 'tblFamilyRegistrations' : 'tblMemberRegistrations'}
+        filters={
+          <Select id={kind === 1 ? 'filterFamilyRegistrationStatus' : 'filterMemberRegistrationStatus'} label="Status" placeholder="Select status" options={REGISTRATION_STATUS_OPTIONS} value={status} onChange={changeStatus} />
+        }
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

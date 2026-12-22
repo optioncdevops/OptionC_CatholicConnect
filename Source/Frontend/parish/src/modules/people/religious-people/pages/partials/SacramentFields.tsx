@@ -52,7 +52,7 @@ export function SacramentFields({ control }: SacramentFieldsProps) {
     <Stack gap={4}>
       {BLOCKS.map((block) => (
         <FormSection level="secondary" key={block.key} id={`section${toPascalCase(block.key)}`} title={block.title}>
-          <FormGrid cols={block.fields.length === 4 ? 4 : 3}>
+          <FormGrid cols={4} compact>
             {block.fields.map((field) => (
               field.date
                 ? <FormTextField key={field.name} control={control} id={`dtp${toPascalCase(field.name)}`} name={field.name} label={field.label} type="date" placeholder={field.placeholder} max={today} />

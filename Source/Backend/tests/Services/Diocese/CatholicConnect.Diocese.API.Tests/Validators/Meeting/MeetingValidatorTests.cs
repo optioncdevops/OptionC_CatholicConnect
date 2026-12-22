@@ -287,5 +287,49 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Meeting
         {
             Assert.Equal([DioceseMessages.MeetingIdRequired], FileMessages(Pdf(1024, "minutes.pdf"), meetingId: 0));
         }
+
+        /// <summary>
+        /// Every plain-text field of a meeting refuses an HTML tag with its own message.
+        /// </summary>
+        [Fact]
+        public void PlainTextFields_WithHtmlTag_EachFailsWithTheHtmlMessage()
+        {
+            var input = Valid();
+            input.Name = "<b>x</b>";
+            input.Venue = "<b>x</b>";
+            input.Agenda = "<b>x</b>";
+            input.Proceedings = "<b>x</b>";
+            input.Remarks = "<b>x</b>";
+
+            Assert.Equal(["Name Must Not Contain HTML Tags.", "Venue Must Not Contain HTML Tags.", "Agenda Must Not Contain HTML Tags.", "Proceedings Must Not Contain HTML Tags.", "Remarks Must Not Contain HTML Tags."], Messages(input));
+        }
+
+        /// <summary>
+        /// Plain text with punctuation passes the HTML check.
+        /// </summary>
+        [Fact]
+        public void PlainTextFields_WithPunctuation_Pass()
+        {
+            var input = Valid();
+            input.Name = "Faith & Light, St. Mary's";
+            input.Venue = "Hall B";
+            input.Agenda = "Under 5 < 6 people";
+
+            Assert.Empty(Messages(input));
+        }
+
+        /// <summary>
+        /// The text of an action item refuses an HTML tag and plain text passes.
+        /// </summary>
+        [Fact]
+        public void ActionItem_WithHtmlTag_FailsAndPlainTextPasses()
+        {
+            var item = new MeetingActionItemDTO { Item = "<b>x</b>", ResponsibleUserId = 3, Deadline = new DateTime(2024, 7, 1) };
+            string[] messages = [.. new MeetingActionItemDTOValidator().Validate(item).Errors.Select(error => error.ErrorMessage)];
+            Assert.Equal(["Item Must Not Contain HTML Tags."], messages);
+
+            item.Item = "Send the minutes, St. Mary's";
+            Assert.True(new MeetingActionItemDTOValidator().Validate(item).IsValid);
+        }
     }
 }

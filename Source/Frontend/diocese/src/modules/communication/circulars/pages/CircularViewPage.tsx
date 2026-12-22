@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Ban, ListChecks, Pencil, RotateCcw } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, PagePanel, Row, Show, StatCard, Stack, Text } from '@app/components/layout'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, StatCard, Stack, Text, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, RichTextView, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
@@ -116,12 +116,12 @@ export default function CircularViewPage() {
                 title="Acknowledgment"
                 actions={<Button id="btnViewCircularAcknowledgments" variant="outline" size="sm" startIcon={<Icon as={ListChecks} />} onClick={() => { void navigate('/circular-acknowledgments', { state: { id: item.id } }) }}>View Report</Button>}
               >
-                <Grid cols="kpi">
+                <MetricBar>
                   <StatCard id="txtCircularAcknowledgmentTotal" label="Total" value={intToText(acknowledgment.total)} />
                   <StatCard id="txtCircularAcknowledgmentAcknowledged" label="Acknowledged" value={intToText(acknowledgment.acknowledged)} tone="primary" />
                   <StatCard id="txtCircularAcknowledgmentPending" label="Pending" value={intToText(acknowledgment.pending)} tone="warning" />
                   <StatCard id="txtCircularAcknowledgmentOverdue" label="Overdue" value={intToText(acknowledgment.overdue)} tone="danger" />
-                </Grid>
+                </MetricBar>
               </SecondaryCard>
             )
           : null}

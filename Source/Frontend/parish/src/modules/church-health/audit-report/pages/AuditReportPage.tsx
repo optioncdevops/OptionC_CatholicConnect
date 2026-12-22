@@ -1,5 +1,6 @@
+import { FigureBand } from '@app/components/portal'
 import { useMemo, useState } from 'react'
-import { ChartColumn } from '@app/components/icons/fontAwesome'
+import { ChartColumn, TrendingUp } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -8,7 +9,7 @@ import { BarChartCard } from '@app/components/charts'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormSelect, FormRequiredNote, FormTextField } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { intToText } from '@app/utilities/valueConvert'
@@ -58,7 +59,7 @@ export default function AuditReportPage() {
           <FormTextField control={control} id="txtFromYear" name="fromYear" label="From Year" required autoFocus inputMode="numeric" placeholder="Enter from year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} />
           <FormTextField control={control} id="txtToYear" name="toYear" label="To Year" required inputMode="numeric" placeholder="Enter to year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} hint="At most 50 years in one report." />
           <FormSelect control={control} id="ddlAuditCategory" name="category" label="Category" required placeholder="Select category" options={[...AUDIT_REPORT_CATEGORY_OPTIONS]} />
-          <FilterAction flush>
+          <FilterAction>
             <Button startIcon={<Icon as={ChartColumn} />} id="btnShowAuditReport" type="submit" variant="primary" loading={report.isFetching}>Show Report</Button>
           </FilterAction>
         </FilterBar>
@@ -70,11 +71,10 @@ export default function AuditReportPage() {
         <Skeleton />
       </Show>
       <Show when={!report.isLoading && !report.error}>
-        <Grid cols={4}>
-          {series.map((item) => (
-            <StatCard key={item.key} label={item.label} value={intToText(seriesTotal(rows, item.key))} hint={`${intToText(query.fromYear)} To ${intToText(query.toYear)}`} />
-          ))}
-        </Grid>
+        <FigureBand
+          id="secAuditReportPageFigures"
+          items={series.map((item) => ({ id: `crdAuditReport${item.key}`, label: item.label, value: intToText(seriesTotal(rows, item.key)), icon: <Icon as={TrendingUp} />, hint: `${intToText(query.fromYear)} To ${intToText(query.toYear)}` }))}
+        />
         <Grid cols={2}>
           {series.map((item) => (
             <BarChartCard key={item.key} title={item.label} description="Per year" data={seriesBars(rows, item.key)} />

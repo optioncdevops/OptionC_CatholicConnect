@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DollarSign, HandCoins, Layers, Network, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/formControls'
-import { Grid, Show, Stack, StatCard } from '@app/components/layout'
+import { Grid, Show, Stack, StatCard, MetricBar } from '@app/components/layout'
 import { Alert, EmptyState, Icon, SecondaryCard, Skeleton, TreeView, TreeViewActions, useTreeView } from '@app/components/ui'
 import { formatMoney } from '@app/utilities/money'
 import { useEventTree, useTreeEvents } from '../hooks/useTrees'
@@ -35,10 +35,12 @@ export function EventTreeView({ kind, pageTitle }: EventTreeViewProps) {
       <Grid cols="picker-kpi" align="center">
         <Select id="ddlTreeEvent" label="Events" placeholder="Select event" options={treeEventOptions(events.data ?? [])} value={event} onChange={(value) => { setEvent(value ?? '') }} />
         <Show when={tree.data}>
-          <StatCard id="txtTreeRaised" label="Raised Amount" value={formatMoney(tree.data?.raisedAmount)} hint={tree.data?.eventName} icon={<Icon as={DollarSign} />} />
-          <StatCard id="txtTreePeople" label="People In Tree" value={String(summary.people)} icon={<Icon as={Users} />} tone="info" muted={summary.people === 0} />
-          <StatCard id="txtTreeGivers" label="Givers" value={String(summary.givers)} icon={<Icon as={HandCoins} />} tone="warning" muted={summary.givers === 0} />
-          <StatCard id="txtTreeLevels" label="Levels" value={String(summary.levels)} icon={<Icon as={Layers} />} tone="danger" muted={summary.levels === 0} />
+          <MetricBar>
+            <StatCard id="txtTreeRaised" label="Raised Amount" value={formatMoney(tree.data?.raisedAmount)} hint={tree.data?.eventName} icon={<Icon as={DollarSign} />} />
+            <StatCard id="txtTreePeople" label="People In Tree" value={String(summary.people)} icon={<Icon as={Users} />} tone="info" muted={summary.people === 0} />
+            <StatCard id="txtTreeGivers" label="Givers" value={String(summary.givers)} icon={<Icon as={HandCoins} />} tone="warning" muted={summary.givers === 0} />
+            <StatCard id="txtTreeLevels" label="Levels" value={String(summary.levels)} icon={<Icon as={Layers} />} tone="danger" muted={summary.levels === 0} />
+          </MetricBar>
         </Show>
       </Grid>
       <Show when={events.error}>

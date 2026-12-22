@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Show, StatCard } from '@app/components/layout'
+import { Show, StatCard, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { BudgetLockNotice } from '../../components/BudgetLockNotice'
@@ -103,7 +103,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
       </Show>
       <Show when={data}>
         <BudgetLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
-        <Grid cols={data?.targetAmount === null || data?.targetAmount === undefined ? 4 : 3} gap={3}>
+        <MetricBar>
           <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0, currency)} />
           <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
             <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0, currency)} />
@@ -112,7 +112,7 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0, currency)} />
           <StatCard label="Total Expenses" value={amountText(data?.totalExpenses ?? 0, currency)} />
           <StatCard label="Total Paid" value={amountText(data?.totalPaid ?? 0, currency)} />
-        </Grid>
+        </MetricBar>
       </Show>
       <SecondaryCard
         actions={

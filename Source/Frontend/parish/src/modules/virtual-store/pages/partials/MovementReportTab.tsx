@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Filter } from '@app/components/icons/fontAwesome'
+import { Filter, Archive, ArrowDown, ArrowUp, SlidersHorizontal, RotateCcw, Layers } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, Grid, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, Show, Stack } from '@app/components/layout'
+import { FigureBand } from '@app/components/portal'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { useMovementReport, useStoreItemOptions } from '../../hooks/useVirtualStore'
 import type { StoreMovementReportRow } from '../../types/VirtualStore.types'
@@ -61,14 +62,17 @@ export function MovementReportTab({ pageTitle }: MovementReportTabProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
       <Alert id="txtMovementReportNote" tone="info">Closing Stock = Opening Stock + Stock Received - Stock Issued + Adjustments + Reversals. Sales and delivery dispatches count as stock issued; returns and delivery returns as stock received. Leave the dates empty for this month up to today.</Alert>
-      <Grid cols={3} gap={4}>
-        <StatCard label="Opening Stock" value={String(totals?.openingBalance ?? 0)} tone="info" />
-        <StatCard label="Stock Received" value={String(totals?.receipts ?? 0)} tone="primary" />
-        <StatCard label="Stock Issued" value={String(totals?.issues ?? 0)} tone="warning" />
-        <StatCard label="Adjustments" value={String(totals?.adjustments ?? 0)} tone="info" />
-        <StatCard label="Reversals" value={String(totals?.reversals ?? 0)} tone="info" />
-        <StatCard label="Closing Stock" value={String(totals?.closingBalance ?? 0)} tone="primary" />
-      </Grid>
+      <FigureBand
+        id="secMovementFigures"
+        items={[
+          { id: 'cardMovementOpening', label: 'Opening Stock', value: String(totals?.openingBalance ?? 0), icon: <Icon as={Archive} />, tone: 'info', zero: (totals?.openingBalance ?? 0) === 0 },
+          { id: 'cardMovementReceived', label: 'Stock Received', value: String(totals?.receipts ?? 0), icon: <Icon as={ArrowDown} />, tone: 'success', zero: (totals?.receipts ?? 0) === 0 },
+          { id: 'cardMovementIssued', label: 'Stock Issued', value: String(totals?.issues ?? 0), icon: <Icon as={ArrowUp} />, tone: 'warning', zero: (totals?.issues ?? 0) === 0 },
+          { id: 'cardMovementAdjustments', label: 'Adjustments', value: String(totals?.adjustments ?? 0), icon: <Icon as={SlidersHorizontal} />, tone: 'info', zero: (totals?.adjustments ?? 0) === 0 },
+          { id: 'cardMovementReversals', label: 'Reversals', value: String(totals?.reversals ?? 0), icon: <Icon as={RotateCcw} />, tone: 'info', zero: (totals?.reversals ?? 0) === 0 },
+          { id: 'cardMovementClosing', label: 'Closing Stock', value: String(totals?.closingBalance ?? 0), icon: <Icon as={Layers} />, tone: 'primary', zero: (totals?.closingBalance ?? 0) === 0 },
+        ]}
+      />
       <DataTable
         id="tblMovementReport"
         filters={(
