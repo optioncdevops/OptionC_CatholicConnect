@@ -14,12 +14,12 @@ namespace CatholicConnect.Diocese.API.Validators.Vicariate
         public VicariateBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.VicariateNameRequired).MaximumLength(VicariateLimits.NameMaxLength).WithMessage(DioceseMessages.VicariateNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.NameHasMarkup);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.VicariateNameRequired).MaximumLength(VicariateLimits.NameMaxLength).WithMessage(DioceseMessages.VicariateNameTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.VicarId).NotNull().WithMessage(DioceseMessages.VicarRequired).GreaterThan(0).WithMessage(DioceseMessages.VicarInvalid);
             RuleFor(input => input.StartedOn).NotNull().WithMessage(DioceseMessages.StartDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.StartDateInFuture);
             RuleFor(input => input.EstablishedOn).NotNull().WithMessage(DioceseMessages.EstablishmentDateRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.EstablishmentDateInFuture);
-            RuleFor(input => input.Mobile).NotEmpty().WithMessage(DioceseMessages.MobileRequired).Matches(VicariateLimits.MobilePattern).WithMessage(DioceseMessages.MobileInvalid);
-            RuleFor(input => input.Landline).MaximumLength(VicariateLimits.PhoneMaxLength).WithMessage(DioceseMessages.PhoneInvalid);
+            RuleFor(input => input.Mobile).NotEmpty().WithMessage(DioceseMessages.MobileRequired).Matches(VicariateLimits.MobilePattern).WithMessage(DioceseMessages.MobileInvalid).MustBeUsPhoneNumber(DioceseMessages.PhoneNumberImpossible);
+            RuleFor(input => input.Landline).MaximumLength(VicariateLimits.PhoneMaxLength).WithMessage(DioceseMessages.PhoneInvalid).MustBeUsPhoneNumber(DioceseMessages.PhoneNumberImpossible);
             RuleFor(input => input.Email).NotEmpty().WithMessage(DioceseMessages.EmailRequired).MaximumLength(VicariateLimits.EmailMaxLength).WithMessage(DioceseMessages.EmailTooLong).EmailAddress().WithMessage(DioceseMessages.EmailInvalid);
         }
     }
@@ -37,7 +37,7 @@ namespace CatholicConnect.Diocese.API.Validators.Vicariate
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new VicariateBaseDTOValidator());
-            RuleFor(input => input.Code).MaximumLength(VicariateLimits.CodeMaxLength).WithMessage(DioceseMessages.VicariateCodeTooLong);
+            RuleFor(input => input.Code).MaximumLength(VicariateLimits.CodeMaxLength).WithMessage(DioceseMessages.VicariateCodeTooLong).MustBeCodeText(DioceseMessages.CodeTextInvalid);
         }
     }
 

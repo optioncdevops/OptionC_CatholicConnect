@@ -34,11 +34,11 @@ namespace CatholicConnect.Diocese.API.Validators.Ministry
         public MinistryBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.MinistryNameRequired).MaximumLength(MinistryLimits.NameMaxLength).WithMessage(DioceseMessages.MinistryNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.NameHasMarkup);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.MinistryNameRequired).MaximumLength(MinistryLimits.NameMaxLength).WithMessage(DioceseMessages.MinistryNameTooLong).MustBeNameText(DioceseMessages.NameTextInvalid);
             RuleFor(input => input.EstablishedOn).Must(date => date != default).WithMessage(DioceseMessages.MinistryEstablishedRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.MinistryEstablishedInFuture);
-            RuleFor(input => input.Vision).MaximumLength(MinistryLimits.TextMaxLength).WithMessage(DioceseMessages.MinistryVisionTooLong);
-            RuleFor(input => input.Mission).MaximumLength(MinistryLimits.TextMaxLength).WithMessage(DioceseMessages.MinistryMissionTooLong);
-            RuleFor(input => input.Description).MaximumLength(MinistryLimits.TextMaxLength).WithMessage(DioceseMessages.MinistryDescriptionTooLong);
+            RuleFor(input => input.Vision).MaximumLength(MinistryLimits.TextMaxLength).WithMessage(DioceseMessages.MinistryVisionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Mission).MaximumLength(MinistryLimits.TextMaxLength).WithMessage(DioceseMessages.MinistryMissionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Description).MaximumLength(MinistryLimits.TextMaxLength).WithMessage(DioceseMessages.MinistryDescriptionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             When(input => input.Members is not null, () =>
             {
                 RuleFor(input => input.Members!).Must(members => members.Count <= MinistryLimits.MaxMembers).WithMessage(DioceseMessages.MinistryMembersTooMany);

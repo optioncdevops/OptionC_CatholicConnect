@@ -42,7 +42,7 @@ export function PersonAddressFields({ control, setValue, options, kind }: Person
 
   //#region Render
   return (
-    <FormGrid cols={4}>
+    <FormGrid cols={4} compact>
       <FormAddressLines control={control} id={`txta${prefix}Address`} name1={names.line1} name2={names.line2} label="Address" required maxLength={RELIGIOUS_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}City`} control={control} name={names.city} label="City" required placeholder="Enter city" maxLength={RELIGIOUS_FIELD_LIMITS.city} />
       <FormSelect id={`ddl${prefix}Country`} control={control} name={names.country} label="Country" required placeholder="Select country" options={options.countries.map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />

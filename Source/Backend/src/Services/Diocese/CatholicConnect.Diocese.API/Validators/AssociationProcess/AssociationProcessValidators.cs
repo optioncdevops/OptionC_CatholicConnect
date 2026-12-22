@@ -12,8 +12,8 @@ namespace CatholicConnect.Diocese.API.Validators.AssociationProcess
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.AssociationId).GreaterThan(0).WithMessage(DioceseMessages.ProcessAssociationRequired);
-            RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.ProcessTitleRequired).MaximumLength(MinistryLimits.ProcessTitleMaxLength).WithMessage(DioceseMessages.ProcessTitleTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.TitleHasMarkup);
-            RuleFor(input => input.Description).NotEmpty().WithMessage(DioceseMessages.ProcessDescriptionRequired).MaximumLength(MinistryLimits.ProcessDescriptionMaxLength).WithMessage(DioceseMessages.ProcessDescriptionTooLong);
+            RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.ProcessTitleRequired).MaximumLength(MinistryLimits.ProcessTitleMaxLength).WithMessage(DioceseMessages.ProcessTitleTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Description).NotEmpty().WithMessage(DioceseMessages.ProcessDescriptionRequired).MaximumLength(MinistryLimits.ProcessDescriptionMaxLength).WithMessage(DioceseMessages.ProcessDescriptionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
         }
     }
 

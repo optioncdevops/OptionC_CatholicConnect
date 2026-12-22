@@ -40,6 +40,7 @@ export default function ProgramFormPage() {
 
   //#region Form
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<ProgramFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(programSchema),
     defaultValues: emptyProgram(),
     values: existing.data ? toProgramFormValues(existing.data) : undefined,

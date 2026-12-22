@@ -4,13 +4,13 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { ALL_DATES, DateRangeFilter, type DateRangeValue } from '@app/components/formControls'
-import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
+import { DatePicker } from '@app/components/formControls'
+import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { browserTimeZoneId, formatUtcInstantInZone, timeZoneLabel } from '@app/utilities/timeZone'
 import { useBishopMessageHistory, useRestoreBishopMessageVersion } from '../../hooks/useBishopMessage'
 import type { BishopMessageVersionRow } from '../../types/BishopMessage.types'
-import { BISHOP_MESSAGE_CHANGE, BISHOP_MESSAGE_TITLE, toBishopMessageHistoryQuery } from '../../utils/bishopMessageUtils'
+import { BISHOP_MESSAGE_CHANGE, BISHOP_MESSAGE_TITLE, defaultBishopMessageRange, toBishopMessageHistoryQuery } from '../../utils/bishopMessageUtils'
 import { BishopMessageCompareDrawer } from './BishopMessageCompareDrawer'
 import { BishopMessageVersionDrawer } from './BishopMessageVersionDrawer'
 
@@ -34,7 +34,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [range, setRange] = useState<DateRangeValue>(ALL_DATES)
+  const [range, setRange] = useState(defaultBishopMessageRange)
   const [viewing, setViewing] = useState<number>()
   const [comparing, setComparing] = useState<BishopMessageVersionRow>()
   const [restoring, setRestoring] = useState<BishopMessageVersionRow>()
@@ -45,8 +45,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
   //#endregion
 
   //#region Handlers
-  // The API takes either date alone, so every change reloads the list (All sends no dates).
-  const handleRange = (next: DateRangeValue) => {
+  const handleRange = (next: { from: string; to: string }) => {
     setRange(next)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
@@ -107,7 +106,13 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
         <Show when={timeZoneId}><Text id="txtBishopMessageTimeZone" tone="subtle">{`Dates and times are shown in ${timeZoneLabel(timeZoneId)}.`}</Text></Show>
         <Show when={!timeZoneId}><Alert tone="info" title="Time Zone">{`No diocese time zone is set, so dates follow your browser (${browserTimeZoneId()}). An administrator can set it in General Settings.`}</Alert></Show>
         <Show when={history.error}><Alert tone="danger" title="Message History">{errorMessage(history.error)}</Alert></Show>
-        <DateRangeFilter id="filterBishopMessageDates" label="Updated Dates" value={range} onChange={handleRange} />
+        <FilterBar fit>
+          <DatePicker clearable={false} name="dtpBishopMessageFrom" label="Updated From" placeholder="Select start date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={range.to || undefined} value={range.from} onChange={(from) => { handleRange({ ...range, from: from ?? '' }) }} />
+          <DatePicker clearable={false} name="dtpBishopMessageTo" label="Updated To" placeholder="Select end date" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" minDate={range.from || undefined} value={range.to} onChange={(to) => { handleRange({ ...range, to: to ?? '' }) }} />
+          <Show when={range.from !== defaultBishopMessageRange().from || range.to !== defaultBishopMessageRange().to}>
+            <FilterAction><Button id="btnResetBishopMessageFilters" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { handleRange(defaultBishopMessageRange()) }}>Reset</Button></FilterAction>
+          </Show>
+        </FilterBar>
         <DataTable
           id="tblBishopMessageHistory"
           embedded

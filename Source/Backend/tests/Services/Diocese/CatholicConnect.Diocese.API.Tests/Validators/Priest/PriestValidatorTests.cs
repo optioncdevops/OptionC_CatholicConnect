@@ -20,7 +20,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Priest
                 BloodGroupId = 1,
                 DesignationId = 3,
                 ContactEmail = "mary@example.org",
-                Mobile = "(555) 123-4567",
+                Mobile = "(555) 234-4567",
                 AddressLine1 = "1 Church Street",
                 City = "Springfield",
                 StateId = 5,
@@ -40,7 +40,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Priest
                 BloodGroupId = 1,
                 DesignationId = 3,
                 ContactEmail = "mary@example.org",
-                Mobile = "(555) 123-4567",
+                Mobile = "(555) 234-4567",
                 AddressLine1 = "1 Church Street",
                 City = "Springfield",
                 StateId = 5,
@@ -253,6 +253,83 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Priest
             Assert.Contains(DioceseMessages.PriestMailingStateRequired, messages);
             Assert.Contains(DioceseMessages.PriestMailingCountryRequired, messages);
             Assert.Contains(DioceseMessages.PriestMailingZipCodeRequired, messages);
+        }
+
+        /// <summary>The mobile refuses a number that fits the mask but cannot exist, and accepts a real one.</summary>
+        /// <param name="mobile">The typed number.</param>
+        /// <param name="valid">Whether it is accepted.</param>
+        [Theory]
+        [InlineData("(000) 000-0000", false)]
+        [InlineData("(123) 456-7890", false)]
+        [InlineData("(415) 555-2671", true)]
+        public void Add_Mobile_FollowsTheUsNumberRule(string mobile, bool valid)
+        {
+            var input = Valid();
+            input.Mobile = mobile;
+
+            Assert.Equal(valid, !Messages(input).Contains(DioceseMessages.PhoneNumberImpossible.Replace("{PropertyName}", "Mobile")));
+        }
+
+        /// <summary>The city and the mailing city refuse digits and symbols and accept a real name.</summary>
+        [Fact]
+        public void Add_CityAndMailingCity_FollowTheCityRule()
+        {
+            var input = Valid();
+            input.MailingSameAsAddress = false;
+            input.MailingCity = "12345 @#$";
+            input.City = "St. Louis";
+
+            string[] messages = Messages(input);
+            Assert.Contains(DioceseMessages.CityNameInvalid.Replace("{PropertyName}", "Mailing City"), messages);
+            Assert.DoesNotContain(DioceseMessages.CityNameInvalid.Replace("{PropertyName}", "City"), messages);
+
+            input.City = "Spring1field";
+            Assert.Contains(DioceseMessages.CityNameInvalid.Replace("{PropertyName}", "City"), Messages(input));
+        }
+
+        /// <summary>The plain-text fields of the pastor refuse an HTML tag.</summary>
+        [Fact]
+        public void Add_PlainTextWithHtml_Fails()
+        {
+            var input = Valid();
+            input.MailingSameAsAddress = false;
+            input.FirstName = "<b>Mary</b>";
+            input.LastName = "<i>Smith</i>";
+            input.MiddleName = "<u>Ann</u>";
+            input.Consecrators = "<script>x</script>";
+            input.AddressLine1 = "<b>1 Church</b>";
+            input.AddressLine2 = "<b>Suite</b>";
+            input.MailingAddressLine1 = "<b>PO Box</b>";
+            input.MailingAddressLine2 = "<b>Box</b>";
+
+            string[] messages = Messages(input);
+
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "First Name"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Last Name"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Middle Name"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Consecrators"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Address Line1"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Address Line2"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Mailing Address Line1"), messages);
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Mailing Address Line2"), messages);
+            Assert.DoesNotContain(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "First Name"), Messages(Valid()));
+        }
+
+        /// <summary>The texts of the sacrament, education and formation rows refuse an HTML tag.</summary>
+        [Fact]
+        public void Rows_TextWithHtml_Fail()
+        {
+            var sacrament = new PriestSacramentDTOValidator().Validate(new PriestSacramentDTO { BaptismGodFather = "<b>A</b>", BaptismPlace = "<b>B</b>", BurialRites = "<b>C</b>" });
+            var education = new PriestEducationDTOValidator().Validate(new PriestEducationDTO { EducationLevelId = 1, Institution = "<b>School</b>", YearOfPassing = 2000 });
+            var formation = new PriestFormationDTOValidator().Validate(new PriestFormationDTO { FormationStageId = 1, Institution = "<b>House</b>", Head = "<b>Head</b>", Place = "<b>Place</b>", DateFrom = new DateTime(2000, 1, 1), DateTo = new DateTime(2001, 1, 1) });
+
+            Assert.Contains(sacrament.Errors, error => error.PropertyName == nameof(PriestSacramentDTO.BaptismGodFather) && error.ErrorMessage.EndsWith("Must Not Contain HTML Tags.", StringComparison.Ordinal));
+            Assert.Contains(sacrament.Errors, error => error.PropertyName == nameof(PriestSacramentDTO.BaptismPlace) && error.ErrorMessage.EndsWith("Must Not Contain HTML Tags.", StringComparison.Ordinal));
+            Assert.Contains(sacrament.Errors, error => error.PropertyName == nameof(PriestSacramentDTO.BurialRites) && error.ErrorMessage.EndsWith("Must Not Contain HTML Tags.", StringComparison.Ordinal));
+            Assert.Contains(education.Errors, error => error.PropertyName == nameof(PriestEducationDTO.Institution) && error.ErrorMessage.EndsWith("Must Not Contain HTML Tags.", StringComparison.Ordinal));
+            Assert.Contains(formation.Errors, error => error.PropertyName == nameof(PriestFormationDTO.Institution) && error.ErrorMessage.EndsWith("Must Not Contain HTML Tags.", StringComparison.Ordinal));
+            Assert.Contains(formation.Errors, error => error.PropertyName == nameof(PriestFormationDTO.Head) && error.ErrorMessage.EndsWith("Must Not Contain HTML Tags.", StringComparison.Ordinal));
+            Assert.Contains(formation.Errors, error => error.PropertyName == nameof(PriestFormationDTO.Place) && error.ErrorMessage.EndsWith("Must Not Contain HTML Tags.", StringComparison.Ordinal));
         }
 
         [Fact]
@@ -593,40 +670,40 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Priest
         [Theory]
         [InlineData("Text <b>bold</b>")]
         [InlineData("Text<img src=x onerror=alert(1)>")]
-        public void FirstName_WithMarkup_FailsWithHasMarkup(string value)
+        public void FirstName_WithMarkup_FailsWithTheHtmlMessage(string value)
         {
             var input = Valid();
             input.FirstName = value;
 
             string[] messages = [.. new PriestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
 
-            Assert.Contains(DioceseMessages.FirstNameHasMarkup, messages);
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
         }
 
         [Theory]
         [InlineData("Text <b>bold</b>")]
         [InlineData("Text<img src=x onerror=alert(1)>")]
-        public void MiddleName_WithMarkup_FailsWithHasMarkup(string value)
+        public void MiddleName_WithMarkup_FailsWithTheHtmlMessage(string value)
         {
             var input = Valid();
             input.MiddleName = value;
 
             string[] messages = [.. new PriestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
 
-            Assert.Contains(DioceseMessages.MiddleNameHasMarkup, messages);
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
         }
 
         [Theory]
         [InlineData("Text <b>bold</b>")]
         [InlineData("Text<img src=x onerror=alert(1)>")]
-        public void LastName_WithMarkup_FailsWithHasMarkup(string value)
+        public void LastName_WithMarkup_FailsWithTheHtmlMessage(string value)
         {
             var input = Valid();
             input.LastName = value;
 
             string[] messages = [.. new PriestDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
 
-            Assert.Contains(DioceseMessages.LastNameHasMarkup, messages);
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
         }
     }
 }

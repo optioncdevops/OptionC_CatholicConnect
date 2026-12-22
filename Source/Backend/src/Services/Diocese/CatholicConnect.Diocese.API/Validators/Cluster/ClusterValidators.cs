@@ -11,7 +11,7 @@ namespace CatholicConnect.Diocese.API.Validators.Cluster
         public ClusterBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.NameRequired).MaximumLength(ClusterLimits.NameMaxLength).WithMessage(DioceseMessages.NameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.NameHasMarkup);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.NameRequired).MaximumLength(ClusterLimits.NameMaxLength).WithMessage(DioceseMessages.NameTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.ParishIds).NotNull().WithMessage(DioceseMessages.ClusterTooFewParishes)
                 .Must(ids => ids.Count >= ClusterLimits.MinParishes).WithMessage(DioceseMessages.ClusterTooFewParishes)
                 .Must(ids => ids.Count <= ClusterLimits.MaxParishes).WithMessage(DioceseMessages.ClusterTooManyParishes)
@@ -34,7 +34,7 @@ namespace CatholicConnect.Diocese.API.Validators.Cluster
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new ClusterBaseDTOValidator());
-            RuleFor(input => input.Code).MaximumLength(ClusterLimits.CodeMaxLength).WithMessage(DioceseMessages.CodeTooLong);
+            RuleFor(input => input.Code).MaximumLength(ClusterLimits.CodeMaxLength).WithMessage(DioceseMessages.CodeTooLong).MustBeCodeText(DioceseMessages.CodeTextInvalid);
         }
     }
 

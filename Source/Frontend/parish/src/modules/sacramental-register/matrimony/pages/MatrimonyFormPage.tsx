@@ -99,7 +99,7 @@ export default function MatrimonyFormPage() {
         <SpouseFields side="bride" control={control} setValue={setValue} getValues={getValues} canWrite={access.canWrite} stored={existing.data ? matrimonyStoredMember(existing.data, 'bride') : undefined} applied={appliedBride} onApplied={setAppliedBride} maxBirthDate={maxBirthDate} />
 
         <FormSection id="sectionMarriage" title="Marriage">
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtMatrimonyCode" name="code" label="Matrimony Id" required={codeRequired} disabled={isEdit} placeholder="Enter matrimony id" maxLength={MATRIMONY_FIELD_LIMITS.code} />
             </Show>
@@ -112,16 +112,16 @@ export default function MatrimonyFormPage() {
         </FormSection>
 
         <FormSection id="sectionRegister" title="Register">
-          <FormGrid cols={3}>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="txtBookNumber" name="bookNumber" label="Book Number" placeholder="Enter book number" maxLength={MATRIMONY_FIELD_LIMITS.book} />
             <FormTextField control={control} id="txtBookPage" name="bookPage" label="Page Number" placeholder="Enter page number" maxLength={MATRIMONY_FIELD_LIMITS.book} />
             <FormTextField control={control} id="txtEntryNumber" name="entryNumber" label="Entry Number" placeholder="Enter entry number" maxLength={MATRIMONY_FIELD_LIMITS.book} />
           </FormGrid>
-          <FormGrid>
-            <FormSpan>
+          <FormGrid cols={4} compact>
+            <FormSpan span={2}>
               <FormTextarea control={control} id="txtaNotations" name="notations" label="Notations" placeholder="Enter notations" rows={3} maxLength={MATRIMONY_FIELD_LIMITS.notations} />
             </FormSpan>
-            <FormSpan>
+            <FormSpan span={2}>
               <FormTextarea control={control} id="txtaRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={3} maxLength={MATRIMONY_FIELD_LIMITS.remarks} />
             </FormSpan>
           </FormGrid>

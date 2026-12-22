@@ -95,7 +95,7 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
         <Select id={`filter${kind.label}MemberStatus`} label="Status" placeholder="All" clearable options={[...MEMBER_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Select id={`filter${kind.label}MemberHouse`} label="House" placeholder="All" clearable options={toLookupOptions(houses.data?.houses ?? [])} value={house} onChange={handleHouseChange} loading={houses.isFetching} />
         <Show when={canWrite}>
-          <FilterAction flush>
+          <FilterAction>
             <Button id={`btnAdd${kind.label}Member`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'member', 'add'), { state: toRecordState(presence.id) }) }}>Add Member</Button>
           </FilterAction>
         </Show>

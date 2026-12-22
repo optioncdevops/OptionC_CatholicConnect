@@ -31,6 +31,7 @@ import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import { printTable } from './exportPrint'
 import type { ExportAllConfig, ServerSideConfig } from './types'
+import { FilterBarTightContext } from '../layout/filterBarFit'
 import { claimFilterSlot, claimTitleSlot } from '../layout/pageHeaderSlot'
 import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 import { Tooltip } from '@app/components/ui/Tooltip'
@@ -245,8 +246,15 @@ export function DataTable<T>({
       {/* A primary table on a page: the title band on top, a light grey body, and the toolbar, the grid and the pager together in one white card (2026-12-17). */}
       <div className={cn(cardBody && 'p-3 sm:p-4 print:p-0', !cardBody && 'contents')}>
       <div className={cn(cardBody && 'overflow-hidden rounded-xl border border-line bg-surface print:overflow-visible print:rounded-none print:border-0', !cardBody && 'contents')}>
-      {!fullscreen && !embedded && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-3 py-2.5 sm:px-4 empty:hidden print:hidden" />}
-      {filters && <div className="flex flex-wrap items-end gap-4 border-b border-line bg-surface px-3 py-2.5 sm:px-4 print:hidden [&>*:not([data-auto-width])]:w-full sm:[&>*:not([data-auto-width])]:w-72">{filters}</div>}
+      {!fullscreen && !embedded && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-3 py-3 sm:px-4 empty:hidden print:hidden" />}
+      {/* The filters use the same columns as a form (four, three, two, one by the width of the table). Their fields reserve no message line, so the space above and below the row is equal. */}
+      {filters && (
+        <div className={cn('@container bg-surface print:hidden', embedded ? 'pb-3' : 'border-b border-line px-3 py-3 sm:px-4')}>
+          <FilterBarTightContext.Provider value>
+            <div className="grid grid-cols-1 items-end gap-x-4 gap-y-3 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4">{filters}</div>
+          </FilterBarTightContext.Provider>
+        </div>
+      )}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
         <div className={cn('flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface py-2 print:hidden', !embedded && 'px-3 sm:px-4')}>
           <div className="flex flex-wrap items-center gap-2">

@@ -12,9 +12,9 @@ export const prayerRequestKeys = {
   members: (query: PrayerMemberQuery) => ['prayer-requests', 'members', query] as const,
 }
 
-/** One page of the requests; the previous rows stay on screen while the next page loads. */
-export const usePrayerRequests = (query: PrayerRequestQuery) =>
-  useQuery({ queryKey: prayerRequestKeys.list(query), queryFn: () => prayerRequestService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
+/** One page of the requests; the previous rows stay on screen while the next page loads (not asked when `enabled` is false). */
+export const usePrayerRequests = (query: PrayerRequestQuery, enabled = true) =>
+  useQuery({ queryKey: prayerRequestKeys.list(query), queryFn: () => prayerRequestService.list(query), select: (result) => result.data, enabled, placeholderData: keepPreviousData })
 
 /** One request, read every time the details dialog opens. */
 export const usePrayerRequest = (id: number | undefined) =>

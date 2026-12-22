@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { containsHtmlTag, isCityName, isCodeText, isNameText, isPossibleZipCode, isUsPhoneNumber } from '@app/utilities/textRules'
 
 /*
  * Form rules of the Staff screens: a preview of the API validators (`StaffBaseDTOValidator`, `StaffDTOValidator`, `StaffUpdateDTOValidator` and `StaffPhotoDTOValidator`, all authoritative)
@@ -29,9 +29,6 @@ export const STAFF_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png
 
 /** The texts of the form rules: Title Case sentences that name the field. */
 export const STAFF_MESSAGES = Object.freeze({
-  firstNameHasMarkup: 'First Name Cannot Contain HTML Tags.',
-  middleNameHasMarkup: 'Middle Name Cannot Contain HTML Tags.',
-  lastNameHasMarkup: 'Last Name Cannot Contain HTML Tags.',
   codeRequired: 'Staff Id Is Required.',
   codeTooLong: 'Staff Id Is Too Long.',
   firstNameRequired: 'First Name Is Required.',
@@ -46,7 +43,12 @@ export const STAFF_MESSAGES = Object.freeze({
   primaryRoleRequired: 'Primary Role Is Required.',
   primaryRoleNotSelected: 'The Primary Role Must Be One Of The Selected Roles.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
+  mobileInvalid: 'Enter A Valid Mobile Number, For Example (202) 555-0123.',
+  codeInvalid: 'Staff Id Must Start With A Letter Or Digit And Contain Only Letters, Digits, Periods, Underscores And Hyphens.',
+  nameInvalid: 'A Name Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.',
+  addressLineHtml: 'An Address Line Must Not Contain HTML Tags.',
+  cityInvalid: 'City Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.',
+  mailingCityInvalid: 'Mailing City Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.',
   emailInvalid: 'Enter A Valid Email Address.',
   addressLine1Required: 'Address Line 1 Is Required.',
   addressLineTooLong: 'An Address Line Is Too Long.',
@@ -56,6 +58,7 @@ export const STAFF_MESSAGES = Object.freeze({
   stateRequired: 'State Is Required.',
   zipRequired: 'Zip Code Is Required.',
   zipInvalid: 'Enter A Valid Zip Code.',
+  zipImpossible: 'Enter A Valid Zip Code, For Example 45202.',
   mailingAddressLine1Required: 'Mailing Address Line 1 Is Required.',
   mailingCityRequired: 'Mailing City Is Required.',
   mailingCountryRequired: 'Mailing Country Is Required.',
@@ -74,12 +77,11 @@ export const STAFF_MESSAGES = Object.freeze({
   imageSize: 'An Image Must Be 1 MB Or Smaller.',
 } as const)
 
-const MOBILE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 const PASSWORD_STRENGTH_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-/** An optional text of at most `max` characters. */
-const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
+/** A plain text of at most `max` characters that carries no HTML tag (empty is allowed; a required field adds its own `min`). */
+const optionalText = (max: number, message: string, htmlMessage: string) => z.string().trim().max(max, message).refine((value) => !containsHtmlTag(value), htmlMessage)
 
 /**
  * The schema of the staff form (every field is text, a boolean or the list of role ids; `toInput` of the module turns it into the API body). On an add the code is required when the
@@ -88,11 +90,11 @@ const optionalText = (max: number, message: string) => z.string().trim().max(max
 export const staffSchema = (isNew: boolean, codeRequired: boolean) =>
   z
     .object({
-      code: z.string().trim().max(STAFF_FIELD_LIMITS.code, STAFF_MESSAGES.codeTooLong),
+      code: z.string().trim().max(STAFF_FIELD_LIMITS.code, STAFF_MESSAGES.codeTooLong).refine(isCodeText, STAFF_MESSAGES.codeInvalid),
       prefixId: z.string(),
-      firstName: z.string().trim().min(1, STAFF_MESSAGES.firstNameRequired).max(STAFF_FIELD_LIMITS.name, STAFF_MESSAGES.firstNameTooLong).refine((value) => !hasMarkup(value), STAFF_MESSAGES.firstNameHasMarkup),
-      middleName: optionalText(STAFF_FIELD_LIMITS.middleName, STAFF_MESSAGES.middleNameTooLong).refine((value) => !hasMarkup(value), STAFF_MESSAGES.middleNameHasMarkup),
-      lastName: z.string().trim().min(1, STAFF_MESSAGES.lastNameRequired).max(STAFF_FIELD_LIMITS.name, STAFF_MESSAGES.lastNameTooLong).refine((value) => !hasMarkup(value), STAFF_MESSAGES.lastNameHasMarkup),
+      firstName: z.string().trim().min(1, STAFF_MESSAGES.firstNameRequired).max(STAFF_FIELD_LIMITS.name, STAFF_MESSAGES.firstNameTooLong).refine(isNameText, STAFF_MESSAGES.nameInvalid),
+      middleName: z.string().trim().max(STAFF_FIELD_LIMITS.middleName, STAFF_MESSAGES.middleNameTooLong).refine(isNameText, STAFF_MESSAGES.nameInvalid),
+      lastName: z.string().trim().min(1, STAFF_MESSAGES.lastNameRequired).max(STAFF_FIELD_LIMITS.name, STAFF_MESSAGES.lastNameTooLong).refine(isNameText, STAFF_MESSAGES.nameInvalid),
       gender: z.string().min(1, STAFF_MESSAGES.genderRequired),
       birthDate: z.string().refine((value) => value === '' || !isFutureIsoDate(value), STAFF_MESSAGES.birthDateFuture),
       bloodGroupId: z.string().min(1, STAFF_MESSAGES.bloodGroupRequired),
@@ -100,18 +102,18 @@ export const staffSchema = (isNew: boolean, codeRequired: boolean) =>
       missionParishId: z.string(),
       roleIds: z.array(z.string()).min(1, STAFF_MESSAGES.rolesRequired).max(STAFF_FIELD_LIMITS.maxRoles, STAFF_MESSAGES.rolesRequired),
       primaryRoleId: z.string().min(1, STAFF_MESSAGES.primaryRoleRequired),
-      mobile: z.string().trim().min(1, STAFF_MESSAGES.mobileRequired).regex(MOBILE_PATTERN, STAFF_MESSAGES.mobileInvalid),
+      mobile: z.string().trim().min(1, STAFF_MESSAGES.mobileRequired).refine(isUsPhoneNumber, STAFF_MESSAGES.mobileInvalid),
       contactEmail: z.string().trim().max(STAFF_FIELD_LIMITS.email, STAFF_MESSAGES.emailInvalid),
-      addressLine1: z.string().trim().min(1, STAFF_MESSAGES.addressLine1Required).max(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong),
-      addressLine2: optionalText(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong),
-      city: z.string().trim().min(1, STAFF_MESSAGES.cityRequired).max(STAFF_FIELD_LIMITS.city, STAFF_MESSAGES.cityTooLong),
+      addressLine1: z.string().trim().min(1, STAFF_MESSAGES.addressLine1Required).max(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong).refine((value) => !containsHtmlTag(value), STAFF_MESSAGES.addressLineHtml),
+      addressLine2: optionalText(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong, STAFF_MESSAGES.addressLineHtml),
+      city: z.string().trim().min(1, STAFF_MESSAGES.cityRequired).max(STAFF_FIELD_LIMITS.city, STAFF_MESSAGES.cityTooLong).refine(isCityName, STAFF_MESSAGES.cityInvalid),
       countryId: z.string().min(1, STAFF_MESSAGES.countryRequired),
       stateId: z.string().min(1, STAFF_MESSAGES.stateRequired),
-      zipCode: z.string().trim().min(1, STAFF_MESSAGES.zipRequired).regex(ZIP_PATTERN, STAFF_MESSAGES.zipInvalid),
+      zipCode: z.string().trim().min(1, STAFF_MESSAGES.zipRequired).regex(ZIP_PATTERN, STAFF_MESSAGES.zipInvalid).refine(isPossibleZipCode, STAFF_MESSAGES.zipImpossible),
       mailingSameAsAddress: z.boolean(),
-      mailingAddressLine1: optionalText(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong),
-      mailingAddressLine2: optionalText(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong),
-      mailingCity: optionalText(STAFF_FIELD_LIMITS.city, STAFF_MESSAGES.cityTooLong),
+      mailingAddressLine1: optionalText(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong, STAFF_MESSAGES.addressLineHtml),
+      mailingAddressLine2: optionalText(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong, STAFF_MESSAGES.addressLineHtml),
+      mailingCity: z.string().trim().max(STAFF_FIELD_LIMITS.city, STAFF_MESSAGES.cityTooLong).refine(isCityName, STAFF_MESSAGES.mailingCityInvalid),
       mailingCountryId: z.string(),
       mailingStateId: z.string(),
       mailingZipCode: z.string().trim(),
@@ -133,6 +135,7 @@ export const staffSchema = (isNew: boolean, codeRequired: boolean) =>
         if (v.mailingStateId === '') ctx.addIssue({ code: 'custom', path: ['mailingStateId'], message: STAFF_MESSAGES.mailingStateRequired })
         if (v.mailingZipCode === '') ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: STAFF_MESSAGES.mailingZipRequired })
         else if (!ZIP_PATTERN.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: STAFF_MESSAGES.mailingZipInvalid })
+        else if (!isPossibleZipCode(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: STAFF_MESSAGES.zipImpossible })
       }
       if (isNew && v.password === '') ctx.addIssue({ code: 'custom', path: ['password'], message: STAFF_MESSAGES.passwordRequired })
       if (v.password !== '' && (v.password.length < STAFF_FIELD_LIMITS.passwordMin || v.password.length > STAFF_FIELD_LIMITS.passwordMax)) ctx.addIssue({ code: 'custom', path: ['password'], message: STAFF_MESSAGES.passwordLength })

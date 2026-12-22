@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { containsHtmlTag, isCityName, isCodeText, isPossibleZipCode, isUsPhoneNumber, isWebsiteAddress } from '@app/utilities/textRules'
 import { landlineText } from '../../diocese/utils/landlineStorage'
 import { LANDLINE_CODE_PATTERN, landlineError } from '../../diocese/validators/Diocese.validator'
 
@@ -34,9 +34,9 @@ export const PARISH_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: sentence-case sentences that name the field. The landline texts are the diocese profile's (the same rule). */
 export const PARISH_MESSAGES = Object.freeze({
-  nameHasMarkup: 'Name Cannot Contain HTML Tags.',
   codeRequired: 'Parish id is required.',
   codeTooLong: 'Parish id is too long.',
+  codeInvalid: 'Parish id must start with a letter or digit and contain only letters, digits, periods, underscores and hyphens.',
   nameRequired: 'Parish name is required.',
   nameTooLong: 'Parish name is too long.',
   patronRequired: 'Patron is required.',
@@ -50,17 +50,23 @@ export const PARISH_MESSAGES = Object.freeze({
   addressLineTooLong: 'An address line is too long.',
   cityRequired: 'City is required.',
   cityTooLong: 'City is too long.',
+  cityInvalid: 'City must start with a letter and contain only letters, spaces, periods, apostrophes and hyphens.',
+  nameHtml: 'Parish name must not contain HTML tags.',
+  patronHtml: 'Patron must not contain HTML tags.',
+  addressLineHtml: 'An address line must not contain HTML tags.',
+  landmarkHtml: 'Landmark must not contain HTML tags.',
   countryRequired: 'Country is required.',
   stateRequired: 'State is required.',
   zipRequired: 'Zip code is required.',
   zipInvalid: 'Enter a valid zip code.',
+  zipImpossible: 'Enter a valid zip code, for example 45202.',
   mobileRequired: 'Mobile number is required.',
-  mobileInvalid: 'Enter a mobile number as (999) 999-9999.',
+  mobileInvalid: 'Enter a valid mobile number, for example (202) 555-0123.',
   landlineTooLong: 'Phone (landline) is too long.',
   landlineTooShort: 'Enter a landline number of at least 10 digits, including the country code.',
   emailRequired: 'Email is required.',
   emailInvalid: 'Enter a valid email address.',
-  websiteInvalid: 'Enter a valid website address starting with http or https.',
+  websiteInvalid: 'Enter a full website address, for example https://www.example.org.',
   landmarkTooLong: 'Landmark is too long.',
   adminFirstNameRequired: 'First name is required.',
   adminFirstNameInvalid: 'First name must contain letters only.',
@@ -80,7 +86,6 @@ export const PARISH_MESSAGES = Object.freeze({
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
-const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
 const PERSON_NAME_PATTERN = /^[\p{L} .'-]+$/u
 const PASSWORD_STRENGTH_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
@@ -93,27 +98,27 @@ export const parishSchema = (isNew: boolean, codeRequired = false) =>
   z
     .object({
       code: codeRequired
-        ? z.string().trim().min(1, PARISH_MESSAGES.codeRequired).max(PARISH_FIELD_LIMITS.code, PARISH_MESSAGES.codeTooLong)
-        : z.string().trim().max(PARISH_FIELD_LIMITS.code, PARISH_MESSAGES.codeTooLong),
-      name: z.string().trim().min(1, PARISH_MESSAGES.nameRequired).max(PARISH_FIELD_LIMITS.name, PARISH_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), PARISH_MESSAGES.nameHasMarkup),
-      patron: z.string().trim().min(1, PARISH_MESSAGES.patronRequired).max(PARISH_FIELD_LIMITS.patron, PARISH_MESSAGES.patronTooLong),
+        ? z.string().trim().min(1, PARISH_MESSAGES.codeRequired).max(PARISH_FIELD_LIMITS.code, PARISH_MESSAGES.codeTooLong).refine(isCodeText, PARISH_MESSAGES.codeInvalid)
+        : z.string().trim().max(PARISH_FIELD_LIMITS.code, PARISH_MESSAGES.codeTooLong).refine(isCodeText, PARISH_MESSAGES.codeInvalid),
+      name: z.string().trim().min(1, PARISH_MESSAGES.nameRequired).max(PARISH_FIELD_LIMITS.name, PARISH_MESSAGES.nameTooLong).refine((value) => !containsHtmlTag(value), PARISH_MESSAGES.nameHtml),
+      patron: z.string().trim().min(1, PARISH_MESSAGES.patronRequired).max(PARISH_FIELD_LIMITS.patron, PARISH_MESSAGES.patronTooLong).refine((value) => !containsHtmlTag(value), PARISH_MESSAGES.patronHtml),
       startedOn: z.string().min(1, PARISH_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), PARISH_MESSAGES.startedOnFuture),
       establishedOn: z.string().min(1, PARISH_MESSAGES.establishedOnRequired).refine((value) => !isFutureIsoDate(value), PARISH_MESSAGES.establishedOnFuture),
-      addressLine1: z.string().trim().min(1, PARISH_MESSAGES.addressLine1Required).max(PARISH_FIELD_LIMITS.address, PARISH_MESSAGES.addressLineTooLong),
-      addressLine2: z.string().trim().max(PARISH_FIELD_LIMITS.address, PARISH_MESSAGES.addressLineTooLong),
-      city: z.string().trim().min(1, PARISH_MESSAGES.cityRequired).max(PARISH_FIELD_LIMITS.city, PARISH_MESSAGES.cityTooLong),
+      addressLine1: z.string().trim().min(1, PARISH_MESSAGES.addressLine1Required).max(PARISH_FIELD_LIMITS.address, PARISH_MESSAGES.addressLineTooLong).refine((value) => !containsHtmlTag(value), PARISH_MESSAGES.addressLineHtml),
+      addressLine2: z.string().trim().max(PARISH_FIELD_LIMITS.address, PARISH_MESSAGES.addressLineTooLong).refine((value) => !containsHtmlTag(value), PARISH_MESSAGES.addressLineHtml),
+      city: z.string().trim().min(1, PARISH_MESSAGES.cityRequired).max(PARISH_FIELD_LIMITS.city, PARISH_MESSAGES.cityTooLong).refine(isCityName, PARISH_MESSAGES.cityInvalid),
       countryId: z.string().min(1, PARISH_MESSAGES.countryRequired),
       stateId: z.string().min(1, PARISH_MESSAGES.stateRequired),
-      zipCode: z.string().trim().min(1, PARISH_MESSAGES.zipRequired).regex(ZIP_PATTERN, PARISH_MESSAGES.zipInvalid),
-      mobile: z.string().trim().min(1, PARISH_MESSAGES.mobileRequired).max(PARISH_FIELD_LIMITS.phone, PARISH_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, PARISH_MESSAGES.mobileInvalid),
+      zipCode: z.string().trim().min(1, PARISH_MESSAGES.zipRequired).regex(ZIP_PATTERN, PARISH_MESSAGES.zipInvalid).refine(isPossibleZipCode, PARISH_MESSAGES.zipImpossible),
+      mobile: z.string().trim().min(1, PARISH_MESSAGES.mobileRequired).max(PARISH_FIELD_LIMITS.phone, PARISH_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, PARISH_MESSAGES.mobileInvalid).refine(isUsPhoneNumber, PARISH_MESSAGES.mobileInvalid),
       landlineCountryCode: z.string(),
       landline: z.string().trim(),
       email: z.string().trim().min(1, PARISH_MESSAGES.emailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.emailInvalid).pipe(z.email(PARISH_MESSAGES.emailInvalid)),
-      website: z.string().trim().max(PARISH_FIELD_LIMITS.website, PARISH_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), PARISH_MESSAGES.websiteInvalid),
+      website: z.string().trim().max(PARISH_FIELD_LIMITS.website, PARISH_MESSAGES.websiteInvalid).refine(isWebsiteAddress, PARISH_MESSAGES.websiteInvalid),
       history: z.string(),
       notes: z.string(),
       vicariateId: z.string(),
-      landmark: z.string().trim().max(PARISH_FIELD_LIMITS.landmark, PARISH_MESSAGES.landmarkTooLong),
+      landmark: z.string().trim().max(PARISH_FIELD_LIMITS.landmark, PARISH_MESSAGES.landmarkTooLong).refine((value) => !containsHtmlTag(value), PARISH_MESSAGES.landmarkHtml),
       pastorId: z.string(),
       pastorIds: z.array(z.string()),
       associatePastorIds: z.array(z.string()),

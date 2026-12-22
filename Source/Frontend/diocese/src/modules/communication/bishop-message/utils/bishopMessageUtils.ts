@@ -1,5 +1,6 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
+import { shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import type {
   BishopMessage,
   BishopMessageFormValues,
@@ -7,6 +8,11 @@ import type {
   BishopMessageInput,
 } from '../types/BishopMessage.types'
 
+/** The starting date filter of Message History: the last month, from the same day a month ago to today (`yyyy-MM-dd`). */
+export const defaultBishopMessageRange = (): { from: string; to: string } => {
+  const today = todayIsoDate()
+  return { from: shiftIsoDate(today, -1), to: today }
+}
 
 /** The page title and toast title of the Bishop's Message screen. */
 export const BISHOP_MESSAGE_TITLE = "Bishop's Message"

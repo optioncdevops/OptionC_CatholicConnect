@@ -69,6 +69,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   const schema = useMemo(() => religiousPersonSchema({ kind, choosesParish: RELIGIOUS_CHOOSES_PARISH, passwordRequired: !isEdit, stateRequired }), [kind, isEdit, stateRequired])
   const values = useMemo(() => (existing.data ? toReligiousPersonFormValues(existing.data) : undefined), [existing.data])
   const { control, handleSubmit, setValue, getValues, formState: { isDirty, isSubmitting } } = useForm<ReligiousPersonFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(schema),
     defaultValues: emptyReligiousPerson(),
     values,

@@ -1,7 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { SeminaryCreateInput, SeminaryDetail, SeminaryFormValues, SeminaryCountryOption, SeminaryInput, SeminaryOption, SeminaryStateOption } from '../types/Seminary.types'
-import { SEMINARY_STAGE_MINOR_PATHWAY, SEMINARY_TYPE_MINOR, SEMINARY_TYPE_RELIGIOUS } from '../validators/Seminary.validator'
+import { SEMINARY_STAGE_MINOR_PATHWAY, SEMINARY_TYPE_MINOR, SEMINARY_TYPE_RELIGIOUS, SEMINARY_UNITED_STATES_COUNTRY_ID } from '../validators/Seminary.validator'
 
 /** The routes of the seminary screens (rule F-22): the list, and the add and edit form (the id travels in `location.state`). */
 export const SEMINARY_PATHS = Object.freeze({
@@ -68,10 +68,10 @@ export const toCountryOptions = (countries: readonly SeminaryCountryOption[] | u
 export const statesOfCountry = (states: readonly SeminaryStateOption[] | undefined, countryId: string) =>
   toSelectOptions((states ?? []).filter((state) => countryId === '' || String(state.countryId) === countryId))
 
-/** A new form: empty, standing in the owner diocese when the signed-in account has one. */
+/** A new form: empty, standing in the owner diocese when the signed-in account has one, with the United States as the country. */
 export const emptySeminary = (ownerDioceseId?: number): SeminaryFormValues => ({
   name: '', seminaryType: '', stageIds: [], locatedInDioceseId: idToText(ownerDioceseId), addressLine1: '', addressLine2: '', city: '',
-  county: '', stateId: '', zipCode: '', countryId: '', phone: '', fax: '', email: '', website: '', adminFirstName: '', adminLastName: '', adminEmail: '', adminMobile: '', adminPassword: '',
+  county: '', stateId: '', zipCode: '', countryId: SEMINARY_UNITED_STATES_COUNTRY_ID, phone: '', fax: '', email: '', website: '', adminFirstName: '', adminLastName: '', adminEmail: '', adminMobile: '', adminPassword: '',
   confirmPassword: '',
 })
 

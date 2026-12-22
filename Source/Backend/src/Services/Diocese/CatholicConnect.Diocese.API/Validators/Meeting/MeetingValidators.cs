@@ -12,7 +12,7 @@ namespace CatholicConnect.Diocese.API.Validators.Meeting
         public MeetingActionItemDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(item => item.Item).NotEmpty().WithMessage(DioceseMessages.MeetingActionItemRequired).MaximumLength(MeetingLimits.ItemMaxLength).WithMessage(DioceseMessages.MeetingActionItemTooLong);
+            RuleFor(item => item.Item).NotEmpty().WithMessage(DioceseMessages.MeetingActionItemRequired).MaximumLength(MeetingLimits.ItemMaxLength).WithMessage(DioceseMessages.MeetingActionItemTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(item => item.ResponsibleUserId).GreaterThan(0).WithMessage(DioceseMessages.MeetingResponsibleRequired);
             RuleFor(item => item.Deadline).Must(deadline => deadline != default).WithMessage(DioceseMessages.MeetingDeadlineRequired);
         }
@@ -31,15 +31,15 @@ namespace CatholicConnect.Diocese.API.Validators.Meeting
         public MeetingBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.MeetingNameRequired).MaximumLength(MeetingLimits.NameMaxLength).WithMessage(DioceseMessages.MeetingNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.MeetingNameHasMarkup);
-            RuleFor(input => input.Venue).MaximumLength(MeetingLimits.VenueMaxLength).WithMessage(DioceseMessages.MeetingVenueTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.MeetingNameRequired).MaximumLength(MeetingLimits.NameMaxLength).WithMessage(DioceseMessages.MeetingNameTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Venue).MaximumLength(MeetingLimits.VenueMaxLength).WithMessage(DioceseMessages.MeetingVenueTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.Attendees).InclusiveBetween(0, MeetingLimits.AttendeesMax).WithMessage(DioceseMessages.MeetingAttendeesInvalid);
             RuleFor(input => input.StartsAt).Must(start => start != default).WithMessage(DioceseMessages.MeetingStartRequired).Must(start => start <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours)).WithMessage(DioceseMessages.MeetingStartInFuture);
             RuleFor(input => input.EndsAt).Must(end => end != default).WithMessage(DioceseMessages.MeetingEndRequired).Must(end => end <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours)).WithMessage(DioceseMessages.MeetingEndInFuture);
             RuleFor(input => input).Must(input => input.EndsAt > input.StartsAt).WithMessage(DioceseMessages.MeetingEndNotAfterStart).When(input => input.StartsAt != default && input.EndsAt != default);
-            RuleFor(input => input.Agenda).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(DioceseMessages.MeetingTextTooLong);
-            RuleFor(input => input.Proceedings).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(DioceseMessages.MeetingTextTooLong);
-            RuleFor(input => input.Remarks).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(DioceseMessages.MeetingTextTooLong);
+            RuleFor(input => input.Agenda).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(DioceseMessages.MeetingTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Proceedings).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(DioceseMessages.MeetingTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Remarks).MaximumLength(MeetingLimits.TextMaxLength).WithMessage(DioceseMessages.MeetingTextTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             When(input => input.ActionItems is not null, () =>
             {
                 RuleFor(input => input.ActionItems!).Must(items => items.Count <= MeetingLimits.MaxActionItems).WithMessage(DioceseMessages.MeetingActionItemsTooMany);

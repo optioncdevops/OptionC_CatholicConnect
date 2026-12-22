@@ -163,6 +163,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: zip code missing.</summary>
         public const string ZipCodeRequired = "Zip Code Is Required.";
 
+        /// <summary>Validation: a zip code that cannot exist (five zeros, or a ZIP+4 add-on of four zeros).</summary>
+        public const string ZipCodeImpossible = "Enter A Valid Zip Code, For Example 45202.";
+
         /// <summary>Validation: zip code not valid.</summary>
         public const string ZipCodeInvalid = "Enter A Valid Zip Code.";
 
@@ -189,6 +192,24 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Validation: website not valid.</summary>
         public const string WebsiteInvalid = "Enter A Valid Website Address.";
+
+        /// <summary>Validation: a phone, mobile or fax number that cannot exist (shared by every Diocese form; {PropertyName} is the field).</summary>
+        public const string PhoneNumberImpossible = "{PropertyName} Must Be A Valid US Phone Number, For Example (202) 555-0123.";
+
+        /// <summary>Validation: a city that is not made of letters, spaces, periods, apostrophes and hyphens (shared by every Diocese form; {PropertyName} is the field).</summary>
+        public const string CityNameInvalid = "{PropertyName} Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.";
+
+        /// <summary>Validation: an id or code that is not made of letters, digits, periods, underscores and hyphens (shared by every Diocese id field; {PropertyName} is the field).</summary>
+        public const string CodeTextInvalid = "{PropertyName} Must Start With A Letter Or Digit And Contain Only Letters, Digits, Periods, Underscores And Hyphens.";
+
+        /// <summary>Validation: a name that is not made of letters, spaces, periods, apostrophes and hyphens (the Diocese name; {PropertyName} is the field).</summary>
+        public const string NameTextInvalid = "{PropertyName} Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.";
+
+        /// <summary>Validation: a website that is not a full web address with a domain (shared by every Diocese form; {PropertyName} is the field).</summary>
+        public const string WebsiteAddressInvalid = "{PropertyName} Must Be A Full Web Address, For Example https://www.example.org.";
+
+        /// <summary>Validation: a plain-text field that carries an HTML tag (shared by every Diocese form; {PropertyName} is the field).</summary>
+        public const string HtmlTagNotAllowed = "{PropertyName} Must Not Contain HTML Tags.";
 
         /// <summary>Validation: a person id is not a valid identifier.</summary>
         public const string PersonInvalid = "Select A Valid Person.";

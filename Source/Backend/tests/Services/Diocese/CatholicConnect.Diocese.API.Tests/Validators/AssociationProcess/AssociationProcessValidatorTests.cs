@@ -99,17 +99,32 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.AssociationProcess
             Assert.True(new AssociationProcessSwitchDTOValidator().Validate(new AssociationProcessSwitchDTO { AssociationId = 4, Id = 2 }).IsValid);
         }
 
-        [Theory]
-        [InlineData("Text <b>bold</b>")]
-        [InlineData("Text<img src=x onerror=alert(1)>")]
-        public void Title_WithMarkup_FailsWithHasMarkup(string value)
+        /// <summary>
+        /// The title and the description of a process refuse an HTML tag with their own messages.
+        /// </summary>
+        [Fact]
+        public void TitleAndDescription_WithHtmlTag_EachFailsWithTheHtmlMessage()
         {
             var input = Valid();
-            input.Title = value;
+            input.Title = "<b>x</b>";
+            input.Description = "<b>x</b>";
 
             string[] messages = [.. new AssociationProcessDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
 
-            Assert.Contains(DioceseMessages.TitleHasMarkup, messages);
+            Assert.Equal(["Title Must Not Contain HTML Tags.", "Description Must Not Contain HTML Tags."], messages);
+        }
+
+        /// <summary>
+        /// Plain text with punctuation passes the HTML check.
+        /// </summary>
+        [Fact]
+        public void TitleAndDescription_WithPunctuation_Pass()
+        {
+            var input = Valid();
+            input.Title = "Faith & Light, St. Mary's";
+            input.Description = "Under 5 < 6 people";
+
+            Assert.True(new AssociationProcessDTOValidator().Validate(input).IsValid);
         }
     }
 }

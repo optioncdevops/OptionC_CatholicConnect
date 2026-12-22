@@ -13,8 +13,8 @@ namespace CatholicConnect.Diocese.API.Validators.Institute
         public InstituteBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Code).NotEmpty().WithMessage(DioceseMessages.InstituteCodeRequired).MaximumLength(InstituteLimits.CodeMaxLength).WithMessage(DioceseMessages.InstituteCodeTooLong);
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.InstituteNameRequired).MaximumLength(InstituteLimits.NameMaxLength).WithMessage(DioceseMessages.InstituteNameTooLong).Matches(InstituteLimits.NamePattern).WithMessage(DioceseMessages.InstituteNameInvalid);
+            RuleFor(input => input.Code).NotEmpty().WithMessage(DioceseMessages.InstituteCodeRequired).MaximumLength(InstituteLimits.CodeMaxLength).WithMessage(DioceseMessages.InstituteCodeTooLong).MustBeCodeText(DioceseMessages.CodeTextInvalid);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.InstituteNameRequired).MaximumLength(InstituteLimits.NameMaxLength).WithMessage(DioceseMessages.InstituteNameTooLong).Matches(InstituteLimits.NamePattern).WithMessage(DioceseMessages.InstituteNameInvalid).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
             RuleFor(input => input.ManageBy).Must(manageBy => manageBy is InstituteLimits.ManageByMen or InstituteLimits.ManageByWomen).WithMessage(DioceseMessages.InstituteManageByInvalid);
         }
     }

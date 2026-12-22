@@ -14,7 +14,7 @@ export interface FilterButtonsProps {
 /** The Filter and Clear buttons of a filter row, as high as the fields beside them. Put them after the filter controls (a `FilterBar` or the `filters` of a `DataTable`). */
 export function FilterButtons({ onFilter, onClear, idPrefix = '' }: FilterButtonsProps) {
   return (
-    <FilterAction flush>
+    <FilterAction>
       <Button id={`${idPrefix}btnFilter`} size="md" startIcon={<Icon as={Filter} />} onClick={onFilter}>Filter</Button>
       <Button id={`${idPrefix}btnClearFilter`} size="md" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={onClear}>Clear</Button>
     </FilterAction>

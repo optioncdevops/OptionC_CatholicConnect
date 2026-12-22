@@ -96,7 +96,7 @@ export default function DioceseDirectoryPage() {
           />
           <Select id="ddlDioceseKind" label="Type" placeholder="All Types" searchable={false} options={KIND_OPTIONS} value={filters.kind === '' ? null : filters.kind} onChange={(value) => { changeFilters({ kind: value === 'diocese' || value === 'archdiocese' || value === 'other' ? value : '' }) }} />
           <Select id="ddlDioceseState" label="State" placeholder="All States" options={states} value={filters.state === '' ? null : filters.state} onChange={(value) => { changeFilters({ state: value ?? '' }) }} />
-          <FilterAction flush>
+          <FilterAction>
             <Button id="btnClearDioceseFilters" variant="outline" startIcon={<Icon as={RotateCcw} />} disabled={!hasDioceseFilters(filters)} onClick={clearFilters}>Clear Filters</Button>
           </FilterAction>
         </FilterBar>

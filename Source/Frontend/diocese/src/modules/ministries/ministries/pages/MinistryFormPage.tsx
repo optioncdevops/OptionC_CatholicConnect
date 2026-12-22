@@ -47,6 +47,7 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
   //#region Form
   const schema = useMemo(() => ministrySchema(kind.label), [kind])
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<MinistryFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(schema),
     defaultValues: emptyMinistry(),
     values: existing.data ? toFormValues(existing.data) : undefined,

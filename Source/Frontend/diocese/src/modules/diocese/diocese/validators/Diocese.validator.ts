@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { hasMarkup } from '@app/utilities/richText'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
+import { containsHtmlTag, isCityName, isNameText, isPossibleZipCode, isUsPhoneNumber, isWebsiteAddress } from '@app/utilities/textRules'
 
 /*
  * Form rules of the diocese details screen: a preview of the API validator (`DioceseDTOValidator`, authoritative) with the same limits
@@ -25,7 +25,6 @@ export const DIOCESE_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: sentence-case sentences that name the field. */
 export const DIOCESE_MESSAGES = Object.freeze({
-  nameHasMarkup: 'Diocese Name Cannot Contain HTML Tags.',
   nameRequired: 'Diocese name is required.',
   nameTooLong: 'Diocese name is too long.',
   mottoTooLong: 'Motto is too long.',
@@ -46,16 +45,21 @@ export const DIOCESE_MESSAGES = Object.freeze({
   stateRequired: 'State is required.',
   zipRequired: 'Zip code is required.',
   zipInvalid: 'Enter a valid zip code.',
+  zipImpossible: 'Enter a valid zip code, for example 45202.',
   emailRequired: 'Email is required.',
   emailInvalid: 'Enter a valid email address.',
   mobileRequired: 'Mobile number is required.',
-  mobileInvalid: 'Enter a mobile number as (999) 999-9999.',
+  mobileInvalid: 'Enter a valid mobile number, for example (202) 555-0123.',
+  nameInvalid: 'Diocese name must start with a letter and contain only letters, spaces, periods, apostrophes and hyphens.',
+  mottoHtml: 'Motto must not contain HTML tags.',
+  addressLineHtml: 'An address line must not contain HTML tags.',
+  cityInvalid: 'City must start with a letter and contain only letters, spaces, periods, apostrophes and hyphens.',
   phoneInvalid: 'Enter a phone number as (999) 999-9999.',
   landlineCodeInvalid: 'Select a valid landline country code.',
   landlineUsInvalid: 'Enter a valid US landline number, for example (202) 555-0123.',
   landlineInternationalInvalid: 'Enter a valid landline number with 4 to 14 digits.',
   faxInvalid: 'Enter a fax number as (999) 999-9999.',
-  websiteInvalid: 'Enter a valid website address starting with http or https.',
+  websiteInvalid: 'Enter a full website address, for example https://www.example.org.',
 } as const)
 
 /** The country calling code a landline gets when none is chosen: the United States (+1). */
@@ -81,8 +85,6 @@ export const LANDLINE_COUNTRY_CODES = Object.freeze([
 
 export const LANDLINE_CODE_PATTERN = /^\+[1-9]\d{0,3}$/
 const LANDLINE_CHARACTERS = /^\+?[\d\s().-]+$/
-/** A US landline once only its digits are kept: ten digits, the area code and the exchange code starting with 2 to 9. */
-const US_LANDLINE_DIGITS = /^[2-9]\d{2}[2-9]\d{2}\d{4}$/
 const INTERNATIONAL_LANDLINE_DIGITS = /^\d{4,14}$/
 
 /**
@@ -94,8 +96,7 @@ export const landlineError = (code: string, phone: string): string => {
   if (!LANDLINE_CODE_PATTERN.test(code)) return DIOCESE_MESSAGES.landlineCodeInvalid
   const digits = phone.replace(/\D/g, '')
   if (code === LANDLINE_DEFAULT_COUNTRY_CODE) {
-    const national = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits
-    return LANDLINE_CHARACTERS.test(phone.trim()) && US_LANDLINE_DIGITS.test(national) ? '' : DIOCESE_MESSAGES.landlineUsInvalid
+    return isUsPhoneNumber(phone) ? '' : DIOCESE_MESSAGES.landlineUsInvalid
   }
   return LANDLINE_CHARACTERS.test(phone.trim()) && INTERNATIONAL_LANDLINE_DIGITS.test(digits) ? '' : DIOCESE_MESSAGES.landlineInternationalInvalid
 }
@@ -103,34 +104,33 @@ export const landlineError = (code: string, phone: string): string => {
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
 /** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
 const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
-const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
 
-const optionalText = (max: number, tooLong: string) => z.string().trim().max(max, tooLong)
+const optionalText = (max: number, tooLong: string, htmlMessage: string) => z.string().trim().max(max, tooLong).refine((value) => !containsHtmlTag(value), htmlMessage)
 
 /** The schema of the diocese details form (every field is text; `toInput` of the module turns it into the API body). */
 export const dioceseSchema = z
   .object({
     code: z.string(),
-    name: z.string().trim().min(1, DIOCESE_MESSAGES.nameRequired).max(DIOCESE_FIELD_LIMITS.name, DIOCESE_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), DIOCESE_MESSAGES.nameHasMarkup),
-    motto: optionalText(DIOCESE_FIELD_LIMITS.motto, DIOCESE_MESSAGES.mottoTooLong),
+    name: z.string().trim().min(1, DIOCESE_MESSAGES.nameRequired).max(DIOCESE_FIELD_LIMITS.name, DIOCESE_MESSAGES.nameTooLong).refine(isNameText, DIOCESE_MESSAGES.nameInvalid),
+    motto: optionalText(DIOCESE_FIELD_LIMITS.motto, DIOCESE_MESSAGES.mottoTooLong, DIOCESE_MESSAGES.mottoHtml),
     bishopId: z.string().min(1, DIOCESE_MESSAGES.bishopRequired),
     bishopSecretaryId: z.string().min(1, DIOCESE_MESSAGES.bishopSecretaryRequired),
     vicarGeneralId: z.string().min(1, DIOCESE_MESSAGES.vicarGeneralRequired),
     administratorId: z.string().min(1, DIOCESE_MESSAGES.administratorRequired),
     startedOn: z.string().min(1, DIOCESE_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), DIOCESE_MESSAGES.startedOnFuture),
     establishedOn: z.string().min(1, DIOCESE_MESSAGES.establishedOnRequired).refine((value) => !isFutureIsoDate(value), DIOCESE_MESSAGES.establishedOnFuture),
-    addressLine1: z.string().trim().min(1, DIOCESE_MESSAGES.addressLine1Required).max(DIOCESE_FIELD_LIMITS.address, DIOCESE_MESSAGES.addressLineTooLong),
-    addressLine2: optionalText(DIOCESE_FIELD_LIMITS.address, DIOCESE_MESSAGES.addressLineTooLong),
-    city: z.string().trim().min(1, DIOCESE_MESSAGES.cityRequired).max(DIOCESE_FIELD_LIMITS.city, DIOCESE_MESSAGES.cityTooLong),
+    addressLine1: z.string().trim().min(1, DIOCESE_MESSAGES.addressLine1Required).max(DIOCESE_FIELD_LIMITS.address, DIOCESE_MESSAGES.addressLineTooLong).refine((value) => !containsHtmlTag(value), DIOCESE_MESSAGES.addressLineHtml),
+    addressLine2: optionalText(DIOCESE_FIELD_LIMITS.address, DIOCESE_MESSAGES.addressLineTooLong, DIOCESE_MESSAGES.addressLineHtml),
+    city: z.string().trim().min(1, DIOCESE_MESSAGES.cityRequired).max(DIOCESE_FIELD_LIMITS.city, DIOCESE_MESSAGES.cityTooLong).refine(isCityName, DIOCESE_MESSAGES.cityInvalid),
     countryId: z.string().min(1, DIOCESE_MESSAGES.countryRequired),
     stateId: z.string().min(1, DIOCESE_MESSAGES.stateRequired),
-    zipCode: z.string().trim().min(1, DIOCESE_MESSAGES.zipRequired).regex(ZIP_PATTERN, DIOCESE_MESSAGES.zipInvalid),
+    zipCode: z.string().trim().min(1, DIOCESE_MESSAGES.zipRequired).regex(ZIP_PATTERN, DIOCESE_MESSAGES.zipInvalid).refine(isPossibleZipCode, DIOCESE_MESSAGES.zipImpossible),
     email: z.string().trim().min(1, DIOCESE_MESSAGES.emailRequired).max(DIOCESE_FIELD_LIMITS.email, DIOCESE_MESSAGES.emailInvalid).pipe(z.email(DIOCESE_MESSAGES.emailInvalid)),
-    mobile: z.string().trim().min(1, DIOCESE_MESSAGES.mobileRequired).max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, DIOCESE_MESSAGES.mobileInvalid),
+    mobile: z.string().trim().min(1, DIOCESE_MESSAGES.mobileRequired).max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, DIOCESE_MESSAGES.mobileInvalid).refine(isUsPhoneNumber, DIOCESE_MESSAGES.mobileInvalid),
     landlineCountryCode: z.string(),
     phone: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.landlineUsInvalid),
-    fax: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.faxInvalid).refine((value) => value === '' || PHONE_PATTERN.test(value), DIOCESE_MESSAGES.faxInvalid),
-    website: z.string().trim().max(DIOCESE_FIELD_LIMITS.website, DIOCESE_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), DIOCESE_MESSAGES.websiteInvalid),
+    fax: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.faxInvalid).refine((value) => value === '' || PHONE_PATTERN.test(value), DIOCESE_MESSAGES.faxInvalid).refine(isUsPhoneNumber, DIOCESE_MESSAGES.faxInvalid),
+    website: z.string().trim().max(DIOCESE_FIELD_LIMITS.website, DIOCESE_MESSAGES.websiteInvalid).refine(isWebsiteAddress, DIOCESE_MESSAGES.websiteInvalid),
     history: z.string(),
     notes: z.string(),
   })

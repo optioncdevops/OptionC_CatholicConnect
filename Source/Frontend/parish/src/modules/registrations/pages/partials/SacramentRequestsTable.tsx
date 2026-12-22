@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/formControls'
-import { FilterBar, Show, Stack } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useSacramentRequests } from '../../hooks/useSacramentRequests'
@@ -20,14 +20,14 @@ export interface SacramentRequestsTableProps {
 
 /**
  * The Sacramental Requests tab of Registrations (legacy "Sacramental Requests"): the requests for a certificate or a correction of a register entry, newest
- * first, paged and searched (prefix of the entry id or of the requester's name) on the server, filtered by register and status. A Read/Write role approves
+ * first, paged and searched (prefix of the entry id or of the requester's name) on the server, filtered by register and status (the open ones by default). A Read/Write role approves
  * or rejects a request that is still open; the requester is told the decision in a notification.
  */
 export function SacramentRequestsTable({ canWrite, pageTitle }: SacramentRequestsTableProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [kind, setKind] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>('1')
   const [toDecide, setToDecide] = useState<{ request: SacramentRequestRow; decision: SacramentDecision } | null>(null)
   const { data, isLoading, isFetching, error } = useSacramentRequests(toSacramentRequestQuery(state, kind, status))
   //#endregion
@@ -67,13 +67,15 @@ export function SacramentRequestsTable({ canWrite, pageTitle }: SacramentRequest
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
-        <Select id="filterRegister" label="Register" placeholder="Select register" options={REGISTER_OPTIONS} value={kind} onChange={changeKind} />
-        <Select id="filterRequestStatus" label="Status" placeholder="Select status" options={STATUS_OPTIONS} value={status} onChange={changeStatus} />
-      </FilterBar>
       <DataTable
-        level="secondary"
+        embedded
         id="tblSacramentRequests"
+        filters={
+          <>
+          <Select id="filterRegister" label="Register" placeholder="Select register" options={REGISTER_OPTIONS} value={kind} onChange={changeKind} />
+          <Select id="filterRequestStatus" label="Status" placeholder="Select status" options={STATUS_OPTIONS} value={status} onChange={changeStatus} />
+          </>
+        }
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
