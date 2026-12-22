@@ -1,7 +1,7 @@
 import { AlertCircle, Ban, Users } from '@app/components/icons/fontAwesome'
 import { DataTable } from '@app/components/dataTable'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { Row, Show, Stack, Text, MetricBar } from '@app/components/layout'
 import { StatCard } from '@app/components/layout/StatCard'
 import { Badge, Button, Icon, Modal, ProgressBar, ProgressSteps, SecondaryCard, Tooltip } from '@app/components/ui'
 import { intToText, shortenText } from '@app/utilities/valueConvert'
@@ -98,10 +98,10 @@ export function CfrSyncProgressModal({ progress, label, isRunning, stopRequested
         <ProgressSteps id="stepsCfrSync" ariaLabel="CFR Sync Steps" steps={steps} />
 
         <Show when={!isRunning}>
-          <Grid cols={2} gap={3}>
+          <MetricBar>
             <StatCard label="User Count" value={intToText(userCount)} hint="Eligible For A CFR Login" icon={<Icon as={Users} />} />
             <StatCard label="Issues" value={intToText(problems)} icon={<Icon as={AlertCircle} />} tone="danger" muted={problems === 0} />
-          </Grid>
+          </MetricBar>
         </Show>
 
         <Show when={summary.issues.length > 0 && !isRunning}>

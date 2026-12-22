@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Grid, Heading, PageHeader, Show, Stack, StatCard, WelcomeBanner } from '@app/components/layout'
+import { Heading, PageHeader, Show, Stack, StatCard, WelcomeBanner, MetricBar } from '@app/components/layout'
 import { Alert, Button, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { intToText } from '@app/utilities/valueConvert'
@@ -60,12 +60,12 @@ export default function DashboardPage() {
           <Stack gap={4}>
             <Heading level={3}>{section.title}</Heading>
             <Show when={isLoading} fallback={
-              <Grid cols="kpi-5">
+              <MetricBar>
                 <StatCard id={`txt${section.id}Total`} label={`Total ${section.title}`} value={intToText(section.count?.total)} icon={<Icon as={section.icon} />} muted={!section.count?.total} />
                 {DASHBOARD_CUSTOMERS_TYPES.map((type) => (
                   <StatCard key={type.key} id={`txt${section.id}${type.key}`} label={dashboardTypeLabel(type, section.noun)} value={intToText(section.count?.[type.key])} tone={type.tone} muted={!section.count?.[type.key]} />
                 ))}
-              </Grid>
+              </MetricBar>
             }>
               <Skeleton height="lg" />
             </Show>
@@ -82,17 +82,17 @@ export default function DashboardPage() {
           </Show>
           <Show when={institutions.data}>
             <Stack gap={4}>
-              <Grid cols="kpi">
+              <MetricBar>
                 <StatCard id="lnkStatInstitutions" label="Total Institutions" value={intToText(institutions.data?.totalCount)} icon={<Icon as={School} />} to={INSTITUTIONS_PATH} />
                 <StatCard id="txtStatInstitutionsActive" label="Active" value={intToText(institutions.data?.activeCount)} tone="primary" />
                 <StatCard id="txtStatInstitutionsClosed" label="Closed" value={intToText(institutions.data?.closedCount)} tone="warning" muted={institutions.data?.closedCount === 0} />
                 <StatCard id="txtStatInstitutionDioceses" label="Dioceses With Institutions" value={intToText(institutions.data?.dioceseCount)} tone="info" />
-              </Grid>
-              <Grid cols="kpi">
+              </MetricBar>
+              <MetricBar>
                 {(institutions.data?.ownerKinds ?? []).map((kind) => (
                   <StatCard key={kind.sponsorKind} id={`txtStatOwnerKind${intToText(kind.sponsorKind)}`} label={`Owned By ${kind.name}`} value={intToText(kind.institutionCount)} muted={kind.institutionCount === 0} />
                 ))}
-              </Grid>
+              </MetricBar>
               <DataTable
                 id="tblTopDioceses"
                 columns={columns}

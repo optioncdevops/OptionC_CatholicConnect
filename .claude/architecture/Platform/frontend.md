@@ -720,3 +720,5 @@ Parish gift sharing (2026-12-14): script 882, optional Gift on PlaceOrder, Gift 
 - `DateTimePicker` placeholder uses `text-fg-subtle` (the old class had no colour defined), 2026-12-22, every app that has it.
 - Parish (2026-12-22): one-section form panels are flat; Parish Store keeps the page name as title. Details in `Parish/frontend.md`.
 - Parish Store dashboard redesigned (2026-12-22); details in `Parish/frontend.md`.
+- `FilterAction` in a tight filter row is lifted so it lines up with the input boxes (2026-12-22); Parish Store tabs aligned, see `Parish/frontend.md`.
+- KPI standard (2026-12-22, all nine apps): `layout/MetricBar.tsx` (byte-identical) draws every metric as one cell of one bordered container with 1px separators; columns follow the container width and the number of metrics; a `Show` or fragment inside is opened so hidden metrics leave no gap. `StatCard`, `KpiCard`, `MetricCard`, `CountTileGrid`, `MetricGrid` and Parish `FigureBand` all draw `MetricCell`. Wrap several cards in `MetricBar`, never in `Grid` or `CardCell`. Not covered: list panels (`MetricList`), banners, the checkout order summary, charts.

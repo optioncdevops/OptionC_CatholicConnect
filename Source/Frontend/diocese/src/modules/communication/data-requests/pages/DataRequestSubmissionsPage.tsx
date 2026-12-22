@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { RadioGroup, toDropdownOptions } from '@app/components/formControls'
-import { Fact, FilterBar, Grid, PageHeader, Row, Show, Stack, StatCard } from '@app/components/layout'
+import { Fact, FilterBar, Grid, PageHeader, Row, Show, Stack, StatCard, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -144,10 +144,10 @@ export default function DataRequestSubmissionsPage() {
           <Fact id="txtDataRequestDescription" label="Description" value={data.description} multiline />
         </Stack>
       </PrimaryCard>
-      <Grid cols={2}>
+      <MetricBar>
         <StatCard label="Schools With A Submission" value={acceptedText({ accepted: data.schoolsWithSubmission, total: data.totalSchools })} icon={<Icon as={Download} size="lg" />} tone="info" />
         <StatCard label="Schools With An Accepted Submission" value={acceptedText({ accepted: data.acceptedSchools, total: data.totalSchools })} icon={<Icon as={Check} size="lg" />} />
-      </Grid>
+      </MetricBar>
       <FilterBar>
         <RadioGroup name="filterSubmissionStatus" label="Submission Status" hideLabel direction="horizontal" options={toDropdownOptions(SUBMISSION_FILTERS)} value={filter} onValueChange={(value) => { setFilter(toSubmissionFilter(value)) }} />
       </FilterBar>

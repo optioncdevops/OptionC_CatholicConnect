@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Eye, Home, MapPin, UserCheck, UserRound, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, Row, Show, Stack, MetricBar } from '@app/components/layout'
 import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
 import { Alert, Avatar, Badge, Button, EmptyState, Icon, PageSpinner, Skeleton } from '@app/components/ui'
 import { RowList, SectionPanel } from '@app/components/workspace'
@@ -63,10 +63,10 @@ export default function MyHouseholdPage() {
             </BentoCell>
             <BentoCell span={5}>
               <PortalCard id="cardHouseholdGlance" title="Household At A Glance" icon={<Icon as={Home} size="md" />}>
-                <Grid cols={2}>
+                <MetricBar>
                   <MetricCard id="crdHouseholdFamilies" label="Families" value={intToText(summary.familyCount)} zero={summary.familyCount === 0} icon={<Icon as={Users} size="md" />} />
                   <MetricCard id="crdHouseholdMembers" label="Members" value={intToText(summary.memberCount)} zero={summary.memberCount === 0} icon={<Icon as={UserRound} size="md" />} />
-                </Grid>
+                </MetricBar>
               </PortalCard>
             </BentoCell>
 

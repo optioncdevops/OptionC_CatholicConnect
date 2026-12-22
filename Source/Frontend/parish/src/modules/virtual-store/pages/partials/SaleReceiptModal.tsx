@@ -1,9 +1,10 @@
+import { FigureBand } from '@app/components/portal'
 import { useMemo } from 'react'
 import { ClipboardList, Layers, Printer, Tag, Undo2, Wallet, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMyReceipt } from '../../hooks/useStoreOrders'
@@ -80,18 +81,24 @@ export function SaleReceiptModal({ saleId, pageTitle, mine = false, onPrint, onC
             <OrderSectionCard id="cardReceiptItems" icon={ClipboardList} title="Items Sold">
               <DataTable id="tblReceiptLines" level="secondary" columns={columns} data={sale.lines} getRowId={(row) => String(row.lineId)} searchable={false} hidePrint initialPageSize={100} emptyTitle="No Items" emptyDescription="This sale has no items." />
             </OrderSectionCard>
-            <Grid cols={3} gap={4}>
-              <StatCard label="Total Quantity" value={String(sale.lines.reduce((sum, line) => sum + line.quantity, 0))} icon={<Icon as={ClipboardList} />} tone="info" />
-              <StatCard label="Subtotal" value={moneyText(sale.header.subtotal, currency)} icon={<Icon as={Layers} />} tone="info" />
-              <StatCard label="Total" value={moneyText(sale.header.total, currency)} icon={<Icon as={Tag} />} tone="primary" />
-            </Grid>
+            <FigureBand
+              id="secSaleReceiptModalFigures"
+              items={[
+                { id: 'crdSaleReceiptTotalQuantity', label: 'Total Quantity', value: String(sale.lines.reduce((sum, line) => sum + line.quantity, 0)), icon: <Icon as={ClipboardList} />, tone: 'info' },
+                { id: 'crdSaleReceiptSubtotal', label: 'Subtotal', value: moneyText(sale.header.subtotal, currency), icon: <Icon as={Layers} />, tone: 'info' },
+                { id: 'crdSaleReceiptTotal', label: 'Total', value: moneyText(sale.header.total, currency), icon: <Icon as={Tag} />, tone: 'primary' },
+              ]}
+            />
             <OrderSectionCard id="cardReceiptPayments" icon={Wallet} title="Payments">
-              <Grid cols={4} gap={4}>
-                <StatCard label="Payment Method" value={paymentMethodText(sale.payments)} icon={<Icon as={Wallet} />} />
-                <StatCard label="Cash Tendered" value={moneyText(sale.header.amountPaid, currency)} icon={<Icon as={Layers} />} tone="info" />
-                <StatCard label="Amount Applied" value={moneyText(sale.header.total, currency)} icon={<Icon as={Tag} />} tone="primary" />
-                <StatCard label="Change Due" value={moneyText(sale.header.changeDue, currency)} icon={<Icon as={Tag} />} tone="info" />
-              </Grid>
+              <FigureBand
+                id="secSaleReceiptModalFigures1"
+                items={[
+                  { id: 'crdSaleReceiptPaymentMethod', label: 'Payment Method', value: paymentMethodText(sale.payments), icon: <Icon as={Wallet} /> },
+                  { id: 'crdSaleReceiptCashTendered', label: 'Cash Tendered', value: moneyText(sale.header.amountPaid, currency), icon: <Icon as={Layers} />, tone: 'info' },
+                  { id: 'crdSaleReceiptAmountApplied', label: 'Amount Applied', value: moneyText(sale.header.total, currency), icon: <Icon as={Tag} />, tone: 'primary' },
+                  { id: 'crdSaleReceiptChangeDue', label: 'Change Due', value: moneyText(sale.header.changeDue, currency), icon: <Icon as={Tag} />, tone: 'info' },
+                ]}
+              />
             </OrderSectionCard>
             <Show when={sale.returns.length > 0}>
               <OrderSectionCard id="cardReceiptReturns" icon={Undo2} title="Returns">

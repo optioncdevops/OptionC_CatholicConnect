@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { FileSpreadsheet, Filter } from '@app/components/icons/fontAwesome'
+import { FileSpreadsheet, Filter, ArrowUp, Undo2, Wallet } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack } from '@app/components/layout'
+import { FigureBand } from '@app/components/portal'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { useItemSales, useItemSalesExport } from '../../hooks/useStoreSales'
@@ -76,11 +77,14 @@ export function ItemSalesReport({ pageTitle }: ItemSalesReportProps) {
           <Button id="btnClearItemSalesFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={!hasFilter} onClick={() => { setFilters(emptyStoreSalesReportFilters()); setState((current) => ({ ...current, pageIndex: 0 })) }}>Clear Filters</Button>
         </FilterAction>
       </FilterBar>
-      <Grid cols={3} gap={4}>
-        <StatCard label="Quantity Sold" value={String(totals?.quantitySold ?? 0)} tone="primary" />
-        <StatCard label="Quantity Returned" value={String(totals?.quantityReturned ?? 0)} tone="danger" muted={(totals?.quantityReturned ?? 0) === 0} />
-        <StatCard label="Net Amount" value={moneyText(totals?.netAmount ?? 0, null)} tone="info" />
-      </Grid>
+      <FigureBand
+        id="secItemSalesFigures"
+        items={[
+          { id: 'cardItemSalesSold', label: 'Quantity Sold', value: String(totals?.quantitySold ?? 0), icon: <Icon as={ArrowUp} />, tone: 'primary', zero: (totals?.quantitySold ?? 0) === 0 },
+          { id: 'cardItemSalesReturned', label: 'Quantity Returned', value: String(totals?.quantityReturned ?? 0), icon: <Icon as={Undo2} />, tone: 'danger', zero: (totals?.quantityReturned ?? 0) === 0 },
+          { id: 'cardItemSalesNet', label: 'Net Amount', value: moneyText(totals?.netAmount ?? 0, null), icon: <Icon as={Wallet} />, tone: 'success', zero: (totals?.netAmount ?? 0) === 0 },
+        ]}
+      />
       <DataTable
         id="tblItemSales"
         columns={columns}
