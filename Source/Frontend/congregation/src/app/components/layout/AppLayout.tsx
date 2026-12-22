@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-rou
 import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
+import { useBrandingLogo } from '@app/hooks/useBranding'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { authService } from '@app/services/authService'
@@ -231,6 +232,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
   const { user, roles, logout, login } = useSession()
   const { mode, toggle } = useTheme()
   const photo = useAccountPhoto()
+  const organizationLogo = useBrandingLogo()
   const profilePath = appConfig.profilePath
   const drawerRef = useRef<HTMLElement>(null)
   /** The slide-over menu is a real dialog: focus moves in, is trapped and returns to the Open Menu button; Escape closes it (it is navigation, not a form). */
@@ -300,9 +302,12 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           <div className="shrink-0 sm:hidden"><Brand place="Header" iconOnly /></div>
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} tooltipSide="right" className="hidden lg:inline-flex" />}
-          {/* On a phone the name is plain text beside the app mark (it shrinks and is cut short with an ellipsis); from a tablet up it is a bordered chip with a church tile. */}
+          {/* On a phone the name is plain text beside the app mark (it shrinks and is cut short with an ellipsis); from a tablet up it is a bordered chip with the
+              organization's own logo (`appConfig.branding`) or, when it has none, a church tile. */}
           <div id="txtOrganizationName" className="flex min-w-0 flex-1 items-center gap-3 text-sm font-semibold text-fg sm:max-w-80 sm:flex-initial sm:rounded-xl sm:border sm:border-line/70 sm:bg-white sm:px-3 sm:py-1.5 sm:shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:dark:bg-surface-raised">
-            <span className="hidden size-9 shrink-0 sm:flex items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800" aria-hidden><Church className="size-[1.125rem]" /></span>
+            {organizationLogo
+              ? <img id="imgOrganizationLogo" src={organizationLogo} alt="" className="hidden size-9 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-line/70 sm:block" />
+              : <span className="hidden size-9 shrink-0 sm:flex items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800" aria-hidden><Church className="size-[1.125rem]" /></span>}
             <span className="min-w-0 truncate leading-tight">{user?.parishName ?? user?.dioceseName ?? appConfig.moduleTitle}</span>
           </div>
           <div className="ml-auto flex items-center gap-2">

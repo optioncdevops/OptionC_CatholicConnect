@@ -9,14 +9,14 @@ import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { LOGO_FILE_LIMITS } from '../../validators/GeneralSetting.validator'
 
 export interface DioceseImageCardProps {
-  /** The card title and the image caption ("Diocese Logo", "Digital Signature"). */
+  /** The card title and the image caption ("Diocese Logo"). */
   title: string
   /** The stem of the control ids ("Logo" gives `imgLogo`, `fileLogo`, `btnUploadLogo`, `btnRemoveLogo`, `dlgRemoveLogo`). */
   idStem: string
   /** The stored image file, or undefined while it loads or when the diocese has none. */
   image: Blob | undefined
   loading: boolean
-  /** The diocese has this image (the API's `hasLogo` / `hasSignature`): Remove is offered. */
+  /** The diocese has this image (the API's `hasLogo`): Remove is offered. */
   hasImage: boolean
   canWrite: boolean
   uploading: boolean
@@ -30,7 +30,7 @@ export interface DioceseImageCardProps {
 }
 
 /**
- * One single-image card of General Settings (the diocese logo or the digital signature): the stored image from the API and, for a writer, the choice of a
+ * One single-image card of General Settings (the diocese logo; the digital signature card is hidden): the stored image from the API and, for a writer, the choice of a
  * PNG or JPEG file (at most 1 MB) with an Upload button that replaces the stored one, and a Remove button that deletes the stored one after a confirmation.
  */
 export function DioceseImageCard({ title, idStem, image, loading, hasImage, canWrite, uploading, removing, onUpload, onRemove, pageTitle }: DioceseImageCardProps) {

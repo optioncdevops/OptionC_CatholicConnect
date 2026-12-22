@@ -7,6 +7,7 @@ import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner, PrintableDocument } from '@app/components/ui'
+import { useBrandingLogo } from '@app/hooks/useBranding'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate, formatDateTime, formatNowDateTime } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -25,6 +26,7 @@ function MeetingDetail({ target }: { target: ActivityLocationState }) {
   const { owner, ownerId, id } = target
   const navigate = useNavigate()
   const user = useSession((state) => state.user)
+  const logo = useBrandingLogo()
   const meeting = useMeeting(owner, id)
   const { mutate: downloadFile, isPending: isDownloading } = useDownloadMeetingAttachment(owner, id ?? 0)
   //#endregion
@@ -93,6 +95,8 @@ function MeetingDetail({ target }: { target: ActivityLocationState }) {
         printOnly
         title={data.name}
         letterhead={[user?.parishName ?? user?.dioceseName, MEETING_TITLE]}
+        logoSrc={logo}
+        logoAlt={user?.dioceseName}
         fields={[
           { id: 'txtPrintMeetingMinistry', label: 'Body', value: data.ministryName },
           { id: 'txtPrintMeetingVenue', label: 'Venue', value: data.venue },

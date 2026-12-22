@@ -75,6 +75,7 @@ global using CatholicConnect.Diocese.API.Controllers.CongregationReport;
 global using CatholicConnect.Diocese.API.Controllers.Congregation;
 global using CatholicConnect.Diocese.API.Controllers.Diocese;
 global using CatholicConnect.Diocese.API.Controllers.Institute;
+global using CatholicConnect.Diocese.API.Controllers.DioceseBranding;
 global using CatholicConnect.Diocese.API.Controllers.DioceseSetting;
 global using CatholicConnect.Diocese.API.Controllers.CertificateTemplate;
 global using CatholicConnect.Diocese.API.Controllers.Cluster;

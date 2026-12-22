@@ -1267,6 +1267,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the General Settings and the banners of the diocese (DioceseSettingController).</summary>
             public const string GetSetting = nameof(GetSetting);
 
+            /// <summary>Returns the logo and the banner list of the signed-in user's diocese for every page of the portal (DioceseBrandingController).</summary>
+            public const string GetBranding = nameof(GetBranding);
+
             /// <summary>Saves the General Settings of the diocese (DioceseSettingController).</summary>
             public const string SaveSetting = nameof(SaveSetting);
 
@@ -1276,7 +1279,7 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the time zone of the diocese (DioceseSettingController).</summary>
             public const string SaveTimeZone = nameof(SaveTimeZone);
 
-            /// <summary>Returns one banner image of the diocese (DioceseSettingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
+            /// <summary>Returns one banner image of the diocese (DioceseSettingController, DioceseBrandingController), or the banner of a news item (NewsController) or an event (ChurchEventController).</summary>
             public const string GetBanner = nameof(GetBanner);
 
             /// <summary>Uploads a banner image of the diocese (DioceseSettingController).</summary>

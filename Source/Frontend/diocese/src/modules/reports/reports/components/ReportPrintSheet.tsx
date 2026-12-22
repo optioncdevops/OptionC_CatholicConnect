@@ -1,5 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { PrintableTable } from '@app/components/ui'
+import { useBrandingLogo } from '@app/hooks/useBranding'
 import { useSession } from '@app/stores/sessionStore'
 import { formatNowDateTime } from '@app/utilities/dateFormat'
 import { toPrintColumns } from '../utils/reportUtils'
@@ -19,12 +20,13 @@ export interface ReportPrintSheetProps<T> {
 }
 
 /**
- * The print-only sheet of a report: the letterhead (the signed-in diocese or parish), the title, the filter lines, ALL the rows with the header row repeated on every printed page,
- * and the print date and user. It is hidden on screen and is the only thing the browser prints.
+ * The print-only sheet of a report: the letterhead (the diocese logo from General Settings when there is one, then the signed-in diocese or parish name), the title, the
+ * filter lines, ALL the rows with the header row repeated on every printed page, and the print date and user. It is hidden on screen and is the only thing the browser prints.
  */
 export function ReportPrintSheet<T>({ id, title, subtitle, columns, rows, getRowKey }: ReportPrintSheetProps<T>) {
   //#region Hooks
   const user = useSession((state) => state.user)
+  const logo = useBrandingLogo()
   //#endregion
 
   //#region Render
@@ -35,6 +37,8 @@ export function ReportPrintSheet<T>({ id, title, subtitle, columns, rows, getRow
       printOnly
       title={title}
       letterhead={[user?.parishName ?? user?.dioceseName]}
+      logoSrc={logo}
+      logoAlt={user?.dioceseName}
       subtitle={subtitle}
       columns={toPrintColumns(columns)}
       rows={rows}

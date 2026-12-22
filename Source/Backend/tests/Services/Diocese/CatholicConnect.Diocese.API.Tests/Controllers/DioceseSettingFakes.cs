@@ -32,6 +32,13 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(GetSettingAsync));
         }
 
+        /// <summary>Records GetBrandingAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetBrandingAsync()
+        {
+            return Record(nameof(GetBrandingAsync));
+        }
+
         /// <summary>Records GetBannerAsync.</summary>
         /// <param name="bannerId">The banner.</param>
         /// <returns>The configured answer.</returns>

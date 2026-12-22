@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-rou
 import { ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
+import { useBrandingLogo } from '@app/hooks/useBranding'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -235,6 +236,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
   const organizationName = user?.parishName ?? user?.dioceseName ?? appConfig.moduleTitle
   const { mode, toggle } = useTheme()
   const photo = useAccountPhoto()
+  const organizationLogo = useBrandingLogo()
   const profilePath = appConfig.profilePath
   const drawerRef = useRef<HTMLElement>(null)
   /** The slide-over menu is a real dialog: focus moves in, is trapped and returns to the Open Menu button; Escape closes it (it is navigation, not a form). */
@@ -303,6 +305,8 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           <div className="shrink-0 sm:hidden"><Brand place="Header" iconOnly /></div>
           {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} tooltipSide="right" className="hidden lg:inline-flex" />}
+          {/* The organization's own logo (`appConfig.branding`) before its name, from a tablet up; nothing when it has none. */}
+          {organizationLogo && <img id="imgOrganizationLogo" src={organizationLogo} alt="" className="hidden size-9 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-line/70 sm:block" />}
           {organizationAccess.canRead
             ? <Link id="lnkOrganizationName" to="/organization-profile" aria-label="Open Organization Profile" className="min-w-0 max-w-80 flex-1 truncate rounded-md text-sm font-semibold text-fg transition-colors hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-primary-600 sm:flex-initial">{organizationName}</Link>
             : <span id="txtOrganizationName" className="min-w-0 max-w-80 flex-1 truncate text-sm font-semibold text-fg sm:flex-initial">{organizationName}</span>}

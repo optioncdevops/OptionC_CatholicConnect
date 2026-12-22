@@ -51,11 +51,73 @@ namespace CatholicConnect.Diocese.Application.Services.DioceseSetting
         }
 
         /// <summary>
+        /// Returns the branding of the signed-in user's diocese: the logo image and the banner list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let every page of the portal show the diocese logo (header, report prints) and banners (dashboard) without the General Settings right.
+        /// Request Flow: DioceseBrandingController.GetBranding() -> DioceseSettingService.GetBrandingAsync() -> IDioceseSettingRepository.GetSettingAsync(), GetImageFilesAsync() and IFileHandlerService.GetFileAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A deleted diocese answers NotFound with "No Record Found.". The logo file is read from DioceseFilePaths.LogoFolder only when the diocese has
+        /// one (HasLogo); a logo whose file is missing is logged (ImageFileMissing) and left out, so the header and prints simply show no logo. The banner list is the
+        /// one of the settings (ids, names and positions, no stored file name).
+        /// Repository Interaction: Calls IDioceseSettingRepository.GetSettingAsync() and, when the diocese has a logo, GetImageFilesAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and a DioceseBrandingResult; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the logo and the banners.</returns>
+        public async Task<ResultArgs> GetBrandingAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var detail = await repository.GetSettingAsync();
+                    if (detail is null)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                    }
+                    else
+                    {
+                        string? name = detail.Setting.HasLogo ? (await repository.GetImageFilesAsync())?.LogoFileName : null;
+                        byte[]? logo = name is null ? null : await fileHandler.GetFileAsync(DioceseFilePaths.LogoFolder, name);
+                        if (name is not null && logo is null)
+                        {
+                            AppLogger.LogWarning(logger, null, DioceseLogMessages.ImageFileMissing, name, userContext.DioceseId);
+                        }
+
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                        result.ResultData = new DioceseBrandingResult
+                        {
+                            Logo = logo,
+                            LogoContentType = name is null || logo is null ? null : string.Equals(Path.GetExtension(name), DioceseSettingLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? DioceseFilePaths.PngContentType : DioceseFilePaths.JpegContentType,
+                            Banners = detail.Banners
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.GetBrandingFailed, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Returns one banner of the diocese as an image file.
         /// </summary>
         /// <remarks>
-        /// Purpose: Show the banners on the General Settings page; the browser never receives a path.
-        /// Request Flow: DioceseSettingController.GetBanner() -> DioceseSettingService.GetBannerAsync() -> IDioceseSettingRepository.GetBannerFileAsync() and IFileHandlerService.GetFileAsync().
+        /// Purpose: Show the banners on the General Settings page and on the dashboard; the browser never receives a path.
+        /// Request Flow: DioceseSettingController.GetBanner() or DioceseBrandingController.GetBanner() -> DioceseSettingService.GetBannerAsync() -> IDioceseSettingRepository.GetBannerFileAsync() and IFileHandlerService.GetFileAsync().
         /// Validation Details: The request must carry a user.
         /// Business Logic: Reads the file under the service file root only; a banner of another diocese, or a missing file, answers NotFound.
         /// Repository Interaction: Calls IDioceseSettingRepository.GetBannerFileAsync().

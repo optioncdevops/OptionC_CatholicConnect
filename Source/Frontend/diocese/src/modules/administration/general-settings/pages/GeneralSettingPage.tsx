@@ -9,9 +9,7 @@ import { Grid, PageHeader, PagePanel, Show, Stack } from '@app/components/layout
 import { Alert, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import {
-  useDeleteLogo, useDeleteSignature, useDioceseSetting, useLogoImage, useSaveDioceseSetting, useSignatureImage, useUploadLogo, useUploadSignature,
-} from '../hooks/useGeneralSettings'
+import { useDeleteLogo, useDioceseSetting, useLogoImage, useSaveDioceseSetting, useUploadLogo } from '../hooks/useGeneralSettings'
 import type { CodeFormat, DioceseSettingFormValues } from '../types/GeneralSetting.types'
 import { CODE_FORMAT_OPTIONS, GENERAL_SETTING_PATHS, codeFormatChangeMessage, emptyDioceseSetting, toCodeFormat, toFormValues, toInput } from '../utils/generalSettingUtils'
 import { GENERAL_SETTING_FIELD_LIMITS, dioceseSettingSchema } from '../validators/GeneralSetting.validator'
@@ -23,8 +21,9 @@ const PAGE_TITLE = 'General Settings'
 
 /**
  * General Settings (legacy `/Settings`): the Prefix Settings of the diocese (automatic ids built from the Vicariate, Parish, Mission Parish and Staff prefixes,
- * or ids typed by hand), the Google Calendar fields (saved and shown, the integration is deferred), the diocese logo, the digital signature and the Banner
- * Images. The form (its own card, with Save and Cancel in the card's footer) saves the id format and the Google Calendar fields; switching between Automated
+ * or ids typed by hand), the Google Calendar fields (saved and shown, the integration is deferred), the diocese logo and the Banner Images. The digital
+ * signature is not offered (owner decision 2026-12-22): nothing uses it until a diocese letter or certificate exists; its API endpoints and any stored file
+ * stay. The form (its own card, with Save and Cancel in the card's footer) saves the id format and the Google Calendar fields; switching between Automated
  * Format and Enter Manually away from the saved format asks first. Each image is uploaded, or removed after a confirmation, in its card. A Read Only role sees
  * the values and no Save, upload or remove. The Google Calendar fields stay visible: they are saved and shown, only the connection is deferred.
  */
@@ -34,11 +33,8 @@ export default function GeneralSettingPage() {
   const detail = useDioceseSetting()
   const save = useSaveDioceseSetting()
   const logo = useLogoImage(detail.data?.setting.hasLogo === true)
-  const signature = useSignatureImage(detail.data?.setting.hasSignature === true)
   const uploadLogo = useUploadLogo()
-  const uploadSignature = useUploadSignature()
   const removeLogo = useDeleteLogo()
-  const removeSignature = useDeleteSignature()
   //#endregion
 
   //#region States
@@ -100,7 +96,7 @@ export default function GeneralSettingPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      {/* One panel for the page (the title band at its top): the settings form in its own card with Save and Cancel in that card's footer, then Time Zone, the logo and signature side by side and the banners, each an inner card with its action centred in its footer. */}
+      {/* One panel for the page (the title band at its top): the settings form in its own card with Save and Cancel in that card's footer, then Time Zone, the logo (half the width, as before the signature was hidden) and the banners, each an inner card with its action centred in its footer. */}
       <PagePanel>
         <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
           <SecondaryCard id="cardIdFormat" title="Id Format And Google Calendar" description="Save and Cancel at the bottom of this card apply to the id format, the prefixes and the Google Calendar fields.">
@@ -146,19 +142,6 @@ export default function GeneralSettingPage() {
             removing={removeLogo.isPending}
             onUpload={(file) => uploadLogo.mutateAsync(file)}
             onRemove={() => removeLogo.mutateAsync()}
-            pageTitle={PAGE_TITLE}
-          />
-          <DioceseImageCard
-            title="Digital Signature"
-            idStem="Signature"
-            image={signature.data}
-            loading={signature.isLoading}
-            hasImage={detail.data?.setting.hasSignature === true}
-            canWrite={access.canWrite}
-            uploading={uploadSignature.isPending}
-            removing={removeSignature.isPending}
-            onUpload={(file) => uploadSignature.mutateAsync(file)}
-            onRemove={() => removeSignature.mutateAsync()}
             pageTitle={PAGE_TITLE}
           />
         </Grid>

@@ -500,6 +500,27 @@ namespace CatholicConnect.Diocese.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of DioceseBrandingController.
+        /// </summary>
+        public static class DioceseBranding
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The logo and the banner images of the signed-in user's diocese, for the header, the report prints and the dashboard; read-only and open to every signed-in user of the diocese.";
+
+            /// <summary>Summary of GetBranding.</summary>
+            public const string GetBrandingSummary = "Get the diocese branding";
+
+            /// <summary>Description of GetBranding.</summary>
+            public const string GetBrandingDescription = "Returns the diocese logo (base64 with its media type, or null when there is none) and the list of its banner images by position.";
+
+            /// <summary>Summary of GetBanner.</summary>
+            public const string GetBannerSummary = "Get a banner image";
+
+            /// <summary>Description of GetBanner.</summary>
+            public const string GetBannerDescription = "Returns one banner image of the signed-in user's diocese as a PNG or JPEG file; a banner of another diocese answers 404.";
+        }
+
+        /// <summary>
         /// Swagger text of DioceseSettingController.
         /// </summary>
         public static class DioceseSetting

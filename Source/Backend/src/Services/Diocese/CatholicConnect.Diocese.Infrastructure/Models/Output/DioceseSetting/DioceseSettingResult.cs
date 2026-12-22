@@ -104,6 +104,28 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.DioceseSetting
     }
 
     /// <summary>
+    /// The branding of the signed-in user's diocese, read by every page of the portal (the header, the report prints, the dashboard banners): the logo itself and
+    /// the banner list. Neither stored file name leaves the service; each banner image is fetched by its id.
+    /// </summary>
+    public class DioceseBrandingResult
+    {
+        /// <summary>
+        /// Gets or sets the logo image (sent as base64), or null when the diocese has no logo or its file is missing.
+        /// </summary>
+        public byte[]? Logo { get; set; }
+
+        /// <summary>
+        /// Gets or sets the media type of the logo (image/png or image/jpeg), or null when there is no logo.
+        /// </summary>
+        public string? LogoContentType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the banners by position (the images are fetched one by one through DioceseBranding/GetBanner).
+        /// </summary>
+        public List<BannerImageResult> Banners { get; set; } = [];
+    }
+
+    /// <summary>
     /// The time zone of the diocese (Diocese.usp_DioceseTimeZone_Manage ActionId 1).
     /// </summary>
     public class DioceseTimeZoneResult

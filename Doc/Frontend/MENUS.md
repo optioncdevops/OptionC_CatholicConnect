@@ -1214,12 +1214,12 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Page type | Single form in its own card ("Id Format And Google Calendar", Save and Cancel in its footer) + Time Zone and image cards |
 | Main columns | Banner Images card (thumbnails with Delete) |
 | Search and filters | none |
-| Actions | Save, Cancel (Read/Write only); Upload and Remove (with confirmation) on the Diocese Logo and Digital Signature cards, Upload N Images (banners; more than the free places is refused before the upload), Delete Banner Image; switching the Id Format away from the saved one asks first |
-| Form (main fields) | Prefix Settings: Id Format (automatic / manual), Deanery Id Prefix, Parish Id Prefix, Cluster Id Prefix, Staff Id Prefix (letters, digits and hyphens, at most 15, required for the automatic format); Google Calendar: Google Calendar Id (no spaces), Google Calendar Url (https); Diocese Time Zone; Diocese Logo; Digital Signature; Banner Images (max 10, 2 MB, 1800 x 600 recommended) |
+| Actions | Save, Cancel (Read/Write only); Upload and Remove (with confirmation) on the Diocese Logo card, Upload N Images (banners; more than the free places is refused before the upload), Delete Banner Image; switching the Id Format away from the saved one asks first |
+| Form (main fields) | Prefix Settings: Id Format (automatic / manual), Deanery Id Prefix, Parish Id Prefix, Cluster Id Prefix, Staff Id Prefix (letters, digits and hyphens, at most 15, required for the automatic format); Google Calendar: Google Calendar Id (no spaces), Google Calendar Url (https); Diocese Time Zone; Diocese Logo; Banner Images (max 10, 2 MB, 1800 x 600 recommended) |
 | Sub-pages | none |
-| API | `DioceseSetting/GetSetting`, `SaveSetting`, `GetBanner`, `SaveBanner`, `DeleteBanner`, `GetLogo`, `SaveLogo`, `DeleteLogo`, `GetSignature`, `SaveSignature`, `DeleteSignature`, `GetTimeZone`, `SaveTimeZone` |
+| API | `DioceseSetting/GetSetting`, `SaveSetting`, `GetBanner`, `SaveBanner`, `DeleteBanner`, `GetLogo`, `SaveLogo`, `DeleteLogo`, `GetTimeZone`, `SaveTimeZone` |
 | Legacy | `/Settings`; MAPPING 2.2, 2.3 (logo and signature were unreachable in legacy) |
-| Notes | Google Calendar fields are saved but inert (D4); they were meant for the Diocese Calendar (40), which since 2026-11-24 shows the Events Month view and does not read them. The logo is not yet shown in the header or parish forms. Parish portal route is `/general-settings`. |
+| Notes | Google Calendar fields are saved but inert (D4); they were meant for the Diocese Calendar (40), which since 2026-11-24 shows the Events Month view and does not read them. Since 2026-12-21 the logo and the banners are used outside this page, for every signed-in user (`DioceseBranding/GetBranding`, `GetBanner`, no menu right): the logo in the header organization chip, on every report print and on the printed meeting minutes; the banners as a carousel under the Dashboard title. The Digital Signature card is hidden since 2026-12-22 (owner decision): nothing used it; the API actions `GetSignature`, `SaveSignature`, `DeleteSignature` and any stored file stay until a diocese-issued letter or certificate needs it. Parish portal route is `/general-settings`. |
 
 #### 76. Settings > Report Settings
 | Item | Detail |

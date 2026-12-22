@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-rou
 import { Church, ChevronDown, KeyRound, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
+import { useBrandingLogo } from '@app/hooks/useBranding'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { authService } from '@app/services/authService'
@@ -231,6 +232,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
   const { user, roles, logout, login } = useSession()
   const { mode, toggle } = useTheme()
   const photo = useAccountPhoto()
+  const organizationLogo = useBrandingLogo()
   const profilePath = appConfig.profilePath
   const changePasswordPath = appConfig.changePasswordPath
   const drawerRef = useRef<HTMLElement>(null)
@@ -306,7 +308,10 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           <div className="shrink-0 sm:hidden"><Brand place="Header" iconOnly /></div>
           {!topNav && <IconButton id="ibtnToggleSidebar" label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'} icon={collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />} onClick={toggleCollapsed} tooltipSide="right" className="hidden lg:inline-flex" />}
           <div id="txtOrganizationName" className="hidden min-w-0 max-w-80 items-center gap-3 rounded-xl border border-line/70 bg-white px-3 py-1.5 text-sm font-semibold text-fg shadow-[0_1px_6px_rgb(16_24_40/0.06)] sm:flex dark:bg-surface-raised">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800"><Church className="size-[1.125rem]" aria-hidden /></span>
+            {/* The organization's own logo (`appConfig.branding`) or, when it has none, a church tile. */}
+            {organizationLogo
+              ? <img id="imgOrganizationLogo" src={organizationLogo} alt="" className="size-9 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-line/70" />
+              : <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 ring-1 ring-primary-200/60 dark:from-primary-950 dark:to-primary-900 dark:text-primary-300 dark:ring-primary-800"><Church className="size-[1.125rem]" aria-hidden /></span>}
             <span className="min-w-0 truncate leading-tight">{user?.organizationName ?? user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
           </div>
           <div className="ml-auto flex items-center gap-2">

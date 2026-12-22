@@ -24,11 +24,25 @@ namespace CatholicConnect.Diocese.Application.Contracts.DioceseSetting
         Task<ResultArgs> GetSettingAsync();
 
         /// <summary>
+        /// Returns the branding of the signed-in user's diocese: the logo image and the banner list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Let every page of the portal show the diocese logo (header, report prints) and banners (dashboard) without the General Settings right.
+        /// Request Flow: DioceseBrandingController.GetBranding() -> IDioceseSettingService.GetBrandingAsync() -> IDioceseSettingRepository.GetSettingAsync(), GetImageFilesAsync() and IFileHandlerService.GetFileAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A deleted diocese answers NotFound; a logo whose file is missing is left out (logged) and the answer is still Success.
+        /// Repository Interaction: Calls IDioceseSettingRepository.GetSettingAsync() and, when the diocese has a logo, GetImageFilesAsync().
+        /// Response Details: Success with a DioceseBrandingResult; UnAuthorized; NotFound; InternalServerError.
+        /// </remarks>
+        /// <returns>ResultArgs containing the logo and the banners.</returns>
+        Task<ResultArgs> GetBrandingAsync();
+
+        /// <summary>
         /// Returns one banner of the diocese as an image file.
         /// </summary>
         /// <remarks>
-        /// Purpose: Show the banners on the General Settings page; the browser never receives a path.
-        /// Request Flow: DioceseSettingController.GetBanner() -> IDioceseSettingService.GetBannerAsync() -> IDioceseSettingRepository.GetBannerFileAsync() and IFileHandlerService.GetFileAsync().
+        /// Purpose: Show the banners on the General Settings page and on the dashboard; the browser never receives a path.
+        /// Request Flow: DioceseSettingController.GetBanner() or DioceseBrandingController.GetBanner() -> IDioceseSettingService.GetBannerAsync() -> IDioceseSettingRepository.GetBannerFileAsync() and IFileHandlerService.GetFileAsync().
         /// Validation Details: The request must carry a user.
         /// Business Logic: Reads the file under the service file root only; a banner of another diocese, or a missing file, answers NotFound.
         /// Repository Interaction: Calls IDioceseSettingRepository.GetBannerFileAsync().

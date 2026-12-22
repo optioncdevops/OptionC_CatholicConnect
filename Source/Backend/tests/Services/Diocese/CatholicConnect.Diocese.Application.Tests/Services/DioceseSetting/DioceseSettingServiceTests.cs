@@ -63,6 +63,87 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.DioceseSetting
         }
 
         [Theory]
+        [InlineData("logo.png", "image/png")]
+        [InlineData("logo.jpg", "image/jpeg")]
+        public async Task GetBrandingAsync_LogoAndBanners_ReturnsTheLogoBytesAndTheBannerList(string storedName, string contentType)
+        {
+            List<BannerImageResult> banners = [new BannerImageResult { Id = 3, OriginalFileName = "front.png", SortOrder = 1 }];
+            _repository.Detail = new DioceseSettingDetailResult { Setting = new DioceseSettingResult { DioceseId = 12, HasLogo = true }, Banners = banners };
+            _repository.ImageFiles = new DioceseImageFilesResult { LogoFileName = storedName, SignatureFileName = "sign.png" };
+            _files.Files[$"{DioceseFilePaths.LogoFolder}/{storedName}"] = _png;
+
+            var result = await Service().GetBrandingAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var branding = Assert.IsType<DioceseBrandingResult>(result.ResultData);
+            Assert.Equal(_png, branding.Logo);
+            Assert.Equal(contentType, branding.LogoContentType);
+            Assert.Same(banners, branding.Banners);
+        }
+
+        [Fact]
+        public async Task GetBrandingAsync_NoLogo_ReturnsNoLogoWithoutReadingTheFileNames()
+        {
+            _repository.Detail = new DioceseSettingDetailResult { Setting = new DioceseSettingResult { DioceseId = 12, HasLogo = false } };
+            _repository.ImageFiles = new DioceseImageFilesResult { LogoFileName = "stale.png" };
+
+            var result = await Service().GetBrandingAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var branding = Assert.IsType<DioceseBrandingResult>(result.ResultData);
+            Assert.Null(branding.Logo);
+            Assert.Null(branding.LogoContentType);
+            Assert.Empty(branding.Banners);
+            Assert.Equal(1, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetBrandingAsync_LogoFileMissing_ReturnsSuccessWithoutTheLogo()
+        {
+            _repository.Detail = new DioceseSettingDetailResult { Setting = new DioceseSettingResult { DioceseId = 12, HasLogo = true } };
+            _repository.ImageFiles = new DioceseImageFilesResult { LogoFileName = "missing.png" };
+
+            var result = await Service().GetBrandingAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var branding = Assert.IsType<DioceseBrandingResult>(result.ResultData);
+            Assert.Null(branding.Logo);
+            Assert.Null(branding.LogoContentType);
+        }
+
+        [Fact]
+        public async Task GetBrandingAsync_DioceseGone_ReturnsNotFound()
+        {
+            var result = await Service().GetBrandingAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetBrandingAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetBrandingAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetBrandingAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetBrandingAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Theory]
         [InlineData("stored.png", "image/png")]
         [InlineData("stored.jpg", "image/jpeg")]
         [InlineData("stored.jpeg", "image/jpeg")]

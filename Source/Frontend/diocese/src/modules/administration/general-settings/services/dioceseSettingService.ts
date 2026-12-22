@@ -7,10 +7,11 @@ import type { DioceseSettingDetail, DioceseSettingInput, DioceseTimeZone, Dioces
 const route = (action: string) => apiPath('diocese', 'DioceseSetting', action)
 
 /**
- * General Settings (Diocese API, `DioceseSettingController`): the id prefixes, the Google Calendar fields, the logo, the digital signature and the banners of
- * the signed-in user's diocese. The settings are JSON; an image upload is multipart with the one file; ids travel in the query string. The diocese is
- * never sent: the API takes it from the token. Every method returns an `ApiResult` with the API's message (rule F-11), except `banner`, `logo` and
- * `signature`, which are the image files themselves.
+ * General Settings (Diocese API, `DioceseSettingController`): the id prefixes, the Google Calendar fields, the logo and the banners of the signed-in user's
+ * diocese. The settings are JSON; an image upload is multipart with the one file; ids travel in the query string. The diocese is never sent: the API takes
+ * it from the token. Every method returns an `ApiResult` with the API's message (rule F-11), except `banner` and `logo`, which are the image files
+ * themselves. The API's digital signature actions (`GetSignature`, `SaveSignature`, `DeleteSignature`) are not called: the page hides the signature
+ * (owner decision 2026-12-22).
  */
 export const dioceseSettingService = {
   get: async (): Promise<ApiResult<DioceseSettingDetail>> =>
@@ -49,16 +50,4 @@ export const dioceseSettingService = {
   /** Removes the logo and its file (needs Read/Write); a diocese without a logo is a 404. */
   removeLogo: async (): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteLogo'))),
-
-  /** The digital signature as an image; a diocese without one is a 404. */
-  signature: async (): Promise<Blob> =>
-    await httpClient.get<Blob>(route('GetSignature'), { responseType: 'blob' }),
-
-  /** Uploads the digital signature (PNG or JPEG, at most 1 MB); it replaces the current one. */
-  uploadSignature: async (image: File): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveSignature'), toFormData({ image }))),
-
-  /** Removes the digital signature and its file (needs Read/Write); a diocese without one is a 404. */
-  removeSignature: async (): Promise<ApiResult<null>> =>
-    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteSignature'))),
 }

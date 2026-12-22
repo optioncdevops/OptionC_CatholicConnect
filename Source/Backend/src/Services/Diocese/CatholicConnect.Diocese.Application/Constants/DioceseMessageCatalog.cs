@@ -1611,6 +1611,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Reading the General Settings failed with an exception.</summary>
         public const string GetSettingFailed = "Error while reading the settings of diocese {DioceseId}";
 
+        /// <summary>Reading the branding (logo and banner list) of the diocese failed with an exception.</summary>
+        public const string GetBrandingFailed = "Error while reading the branding of diocese {DioceseId}";
+
         /// <summary>Saving the General Settings failed with an exception.</summary>
         public const string SaveSettingFailed = "Error while saving the settings of diocese {DioceseId} by user {UserId}";
 
