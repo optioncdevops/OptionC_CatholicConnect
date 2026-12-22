@@ -103,7 +103,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             var input = Valid();
             input.Mobile = "555-0101";
 
-            Assert.Contains(_validator.Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.MobileInvalid);
+            Assert.True(Raised(_validator.Validate(input), nameof(DioceseDTO.Mobile), DioceseMessages.PhoneNumberImpossible));
         }
 
         [Fact]
@@ -112,7 +112,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             var input = Valid();
             input.Fax = "555-FAX";
 
-            Assert.Contains(_validator.Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.FaxInvalid);
+            Assert.True(Raised(_validator.Validate(input), nameof(DioceseDTO.Fax), DioceseMessages.PhoneNumberImpossible));
         }
 
         [Theory]
@@ -123,7 +123,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             var input = Valid();
             input.Website = website;
 
-            Assert.Contains(_validator.Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.WebsiteInvalid);
+            Assert.True(Raised(_validator.Validate(input), nameof(DioceseDTO.Website), DioceseMessages.WebsiteAddressInvalid));
         }
 
         [Fact]
@@ -166,6 +166,116 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             input.Name = new string('a', DioceseLimits.NameMaxLength + 1);
 
             Assert.Contains(_validator.Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.DioceseNameTooLong);
+        }
+
+        /// <summary>Tells whether the result carries the shared message (its {PropertyName} placeholder filled by FluentValidation) for the property.</summary>
+        /// <param name="result">The validation result.</param>
+        /// <param name="property">The name of the property.</param>
+        /// <param name="template">The catalog message, with its {PropertyName} placeholder.</param>
+        /// <returns>True when a failure of the property carries the message.</returns>
+        private static bool Raised(FluentValidation.Results.ValidationResult result, string property, string template)
+        {
+            return result.Errors.Any(error => error.PropertyName == property && error.ErrorMessage.EndsWith(template.Replace("{PropertyName} ", string.Empty), StringComparison.Ordinal));
+        }
+
+        /// <summary>The mobile, the landline and the fax of the 000 and 123 kind are refused; a real number passes.</summary>
+        /// <param name="number">The typed number.</param>
+        /// <param name="valid">Whether it is accepted.</param>
+        [Theory]
+        [InlineData("(000) 000-0000", false)]
+        [InlineData("(123) 456-7890", false)]
+        [InlineData("(415) 911-2671", false)]
+        [InlineData("(415) 555-2671", true)]
+        [InlineData("+1 415-555-2671", true)]
+        public void Validate_MobilePhoneAndFax_FollowTheUsNumberRule(string number, bool valid)
+        {
+            var input = Valid();
+            input.Mobile = number;
+            input.Phone = number;
+            input.Fax = number;
+
+            var result = _validator.Validate(input);
+
+            Assert.Equal(valid, !Raised(result, nameof(DioceseDTO.Mobile), DioceseMessages.PhoneNumberImpossible));
+            Assert.Equal(valid, !Raised(result, nameof(DioceseDTO.Phone), DioceseMessages.PhoneNumberImpossible));
+            Assert.Equal(valid, !Raised(result, nameof(DioceseDTO.Fax), DioceseMessages.PhoneNumberImpossible));
+        }
+
+        /// <summary>A US landline with the +1 code is refused when its area code is a service code; a number of another code keeps the international rule.</summary>
+        [Fact]
+        public void Validate_UsCodeLandlineWithServiceCode_Fails()
+        {
+            Assert.True(Raised(_validator.Validate(WithLandline("+1", "4119551234")), nameof(DioceseDTO.Phone), DioceseMessages.PhoneNumberImpossible));
+            Assert.True(_validator.Validate(WithLandline("+1", "4155552671")).IsValid);
+        }
+
+        /// <summary>A city is letters, spaces, periods, apostrophes and hyphens.</summary>
+        /// <param name="city">The typed city.</param>
+        /// <param name="valid">Whether it is accepted.</param>
+        [Theory]
+        [InlineData("St. Louis", true)]
+        [InlineData("12345 @#$", false)]
+        public void Validate_City_FollowsTheCityRule(string city, bool valid)
+        {
+            var input = Valid();
+            input.City = city;
+
+            Assert.Equal(valid, !Raised(_validator.Validate(input), nameof(DioceseDTO.City), DioceseMessages.CityNameInvalid));
+        }
+
+        /// <summary>A website is a full address with a real domain.</summary>
+        /// <param name="website">The typed address.</param>
+        /// <param name="valid">Whether it is accepted.</param>
+        [Theory]
+        [InlineData("https://www.example.org", true)]
+        [InlineData("http://x", false)]
+        public void Validate_Website_FollowsTheWebsiteRule(string website, bool valid)
+        {
+            var input = Valid();
+            input.Website = website;
+
+            Assert.Equal(valid, !Raised(_validator.Validate(input), nameof(DioceseDTO.Website), DioceseMessages.WebsiteAddressInvalid));
+        }
+
+        /// <summary>The Diocese name accepts letters, spaces, periods, apostrophes and hyphens only: digits, symbols and HTML tags are refused.</summary>
+        /// <param name="name">The typed Diocese name.</param>
+        /// <param name="accepted">Whether the name is accepted.</param>
+        [Theory]
+        [InlineData("Archdiocese of Cincinnati", true)]
+        [InlineData("Diocese of St. Mary's", true)]
+        [InlineData("Diocese of Fort Wayne-South Bend", true)]
+        [InlineData("Diocese of San José", true)]
+        [InlineData("Ð#$#%$#^%%$&^#########$%&^*&(#####", false)]
+        [InlineData("<b>Diocese</b>", false)]
+        [InlineData("Diocese 2", false)]
+        [InlineData("Diocese & Sons", false)]
+        [InlineData("Diocese (Annex)", false)]
+        [InlineData("-Diocese", false)]
+        public void Validate_Name_AcceptsOnlyLettersSpacesPeriodsApostrophesAndHyphens(string name, bool accepted)
+        {
+            var input = Valid();
+            input.Name = name;
+
+            Assert.Equal(!accepted, Raised(_validator.Validate(input), nameof(DioceseDTO.Name), DioceseMessages.NameTextInvalid));
+        }
+
+        /// <summary>The plain-text fields refuse an HTML tag and accept plain text.</summary>
+        [Fact]
+        public void Validate_PlainTextWithHtml_FailsWithItsMessage()
+        {
+            var input = Valid();
+            input.Name = "Archdiocese of Cincinnati";
+            input.Motto = "<script>alert(1)</script>";
+            input.AddressLine1 = "<i>1 Square</i>";
+            input.AddressLine2 = "<u>Suite</u>";
+
+            var result = _validator.Validate(input);
+
+            Assert.False(Raised(result, nameof(DioceseDTO.Name), DioceseMessages.NameTextInvalid));
+            Assert.True(Raised(result, nameof(DioceseDTO.Motto), DioceseMessages.HtmlTagNotAllowed));
+            Assert.True(Raised(result, nameof(DioceseDTO.AddressLine1), DioceseMessages.HtmlTagNotAllowed));
+            Assert.True(Raised(result, nameof(DioceseDTO.AddressLine2), DioceseMessages.HtmlTagNotAllowed));
+            Assert.False(Raised(_validator.Validate(Valid()), nameof(DioceseDTO.Name), DioceseMessages.NameTextInvalid));
         }
 
         private DioceseDTO WithLandline(string? code, string? phone)
@@ -232,7 +342,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Diocese
             Assert.True(_validator.Validate(WithLandline("+1", null)).IsValid);
             Assert.True(_validator.Validate(WithLandline("+1", string.Empty)).IsValid);
             Assert.True(_validator.Validate(WithLandline(null, "+1 555 555 0102")).IsValid);
-            Assert.Contains(_validator.Validate(WithLandline(null, "12345")).Errors, error => error.ErrorMessage == DioceseMessages.PhoneInvalid);
+            Assert.True(Raised(_validator.Validate(WithLandline(null, "12345")), nameof(DioceseDTO.Phone), DioceseMessages.PhoneNumberImpossible));
         }
     }
 }

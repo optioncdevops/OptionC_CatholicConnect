@@ -94,6 +94,17 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Cluster
             Assert.Equal(DioceseMessages.ClusterPastorInvalid, Assert.Single(new ClusterUpdateDTOValidator().Validate(input).Errors).ErrorMessage);
         }
 
+        /// <summary>The name refuses an HTML tag and accepts plain text.</summary>
+        [Fact]
+        public void Add_NameWithHtml_Fails()
+        {
+            var input = Valid();
+            Assert.DoesNotContain(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"), Messages(input));
+
+            input.Name = "<b>North</b>";
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"), Messages(input));
+        }
+
         [Fact]
         public void Add_LongNameAndCode_Fail()
         {

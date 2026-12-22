@@ -21,6 +21,8 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 ## 3. Rules this app follows
 
+- **Input checks (2026-12-22, owner request, Diocese-section modules only: `diocese/*`, `directory/*`, `seminaries`, `ministries`; NOT communication, administration, reports, profile or ai-assistant):** the form validators of those modules use `@app/utilities/textRules` (`isUsPhoneNumber` for phone, mobile, landline and fax; `isCityName`; `isWebsiteAddress`; `containsHtmlTag` on plain-text fields, never on a rich-text field). A fax control uses `inputFormat="phone"` like the landline. The zip keeps its format but refuses five zeros or a ZIP+4 add-on of four zeros (`isPossibleZipCode`). The forms of `modules/diocese/congregations` and `modules/directory/religious-people` are now stricter than their server validators (shared DPCommon code, unchanged by decision). `Doc/Backend/InputRules.md`.
+
 - A page shows controls by the right of the role (`useFeatureAccess(route)`), but the API checks every right again; a toast is titled with the page title and shows the API's message unchanged.
 - Routes and field names follow the real controllers (`endpoints.md`); ids travel in the query string to the API and, between screens, in `location.state` (F-22: `/{feature}`, `/add-{feature}`, `/edit-{feature}`).
 - Lists are bound on the server (`PageQuery` / `PagedResult<T>`, F-14). Exception: the pages served by the legacy school system (`modules/diocese/catholic-schools`) get whole lists from a legacy API that cannot page and page them in the browser (known deviation, sizes and limits in `pages.md`).

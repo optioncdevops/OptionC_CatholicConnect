@@ -13,12 +13,12 @@ namespace CatholicConnect.Diocese.API.Validators.Program
         public ProgramBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.ProgramNameRequired).MaximumLength(ProgramLimits.NameMaxLength).WithMessage(DioceseMessages.ProgramNameTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.ProgramNameRequired).MaximumLength(ProgramLimits.NameMaxLength).WithMessage(DioceseMessages.ProgramNameTooLong).MustBeNameText(DioceseMessages.NameTextInvalid);
             RuleFor(input => input.EstablishedOn).Must(date => date != default).WithMessage(DioceseMessages.ProgramEstablishedRequired).Must(date => date <= DateTime.UtcNow.AddHours(DateLimits.LatestUtcOffsetHours).Date).WithMessage(DioceseMessages.ProgramEstablishedInFuture);
             RuleFor(input => input.Status).InclusiveBetween(ProgramLimits.StatusMin, ProgramLimits.StatusMax).WithMessage(DioceseMessages.ProgramStatusInvalid);
-            RuleFor(input => input.Vision).MaximumLength(ProgramLimits.TextMaxLength).WithMessage(DioceseMessages.ProgramVisionTooLong);
-            RuleFor(input => input.Mission).MaximumLength(ProgramLimits.TextMaxLength).WithMessage(DioceseMessages.ProgramMissionTooLong);
-            RuleFor(input => input.Description).MaximumLength(ProgramLimits.TextMaxLength).WithMessage(DioceseMessages.ProgramDescriptionTooLong);
+            RuleFor(input => input.Vision).MaximumLength(ProgramLimits.TextMaxLength).WithMessage(DioceseMessages.ProgramVisionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Mission).MaximumLength(ProgramLimits.TextMaxLength).WithMessage(DioceseMessages.ProgramMissionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
+            RuleFor(input => input.Description).MaximumLength(ProgramLimits.TextMaxLength).WithMessage(DioceseMessages.ProgramDescriptionTooLong).MustNotContainHtml(DioceseMessages.HtmlTagNotAllowed);
         }
     }
 

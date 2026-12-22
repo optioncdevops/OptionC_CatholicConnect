@@ -21,7 +21,7 @@ export function DateRangeField({ id, label, value, onChange, error }: DateRangeF
   const fromId = id ? `${id}From` : `${autoId}-from`
   const toId = id ? `${id}To` : `${autoId}-to`
   return (
-    <fieldset id={id} className="flex flex-col gap-1.5">
+    <fieldset id={id} data-date-range className="flex flex-col gap-1.5">
       {label && <legend className="mb-1.5 text-sm font-medium text-fg">{label}</legend>}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
         <DatePicker name={fromId} label="From" format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" maxDate={value.to || undefined} value={value.from} onChange={(from) => { onChange({ ...value, from }) }} />

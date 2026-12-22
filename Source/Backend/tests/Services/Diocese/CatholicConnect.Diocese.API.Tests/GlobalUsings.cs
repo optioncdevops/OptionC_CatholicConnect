@@ -99,6 +99,7 @@ global using CatholicConnect.Diocese.API.Controllers.Council;
 global using CatholicConnect.Diocese.API.Controllers.PastorTransfer;
 global using CatholicConnect.Diocese.API.Security;
 global using CatholicConnect.Diocese.API.Tests.Controllers;
+global using CatholicConnect.Diocese.API.Validators.Common;
 global using CatholicConnect.Diocese.API.Validators.Authentication;
 global using CatholicConnect.Diocese.API.Validators.CongregationReport;
 global using CatholicConnect.Diocese.API.Validators.Congregation;
