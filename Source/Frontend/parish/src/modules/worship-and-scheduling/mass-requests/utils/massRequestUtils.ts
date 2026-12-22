@@ -1,7 +1,8 @@
 import type { TableState } from '@app/components/dataTable'
 import type { DateRange } from '@app/components/formControls'
 import type { BadgeTone } from '@app/components/ui'
-import { toInputDate } from '@app/utilities/dateFormat'
+import { formatDate, toInputDate } from '@app/utilities/dateFormat'
+import { formatAmount } from '@app/utilities/format'
 import { formatUsPhone } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, intToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -15,6 +16,7 @@ import type {
   MassRequestMember,
   MassRequestOptions,
   MassRequestQuery,
+  MassRequestRow,
   MassRequestRejectFormValues,
   MassRequestRejectInput,
   MassRequestStatus,
@@ -161,3 +163,23 @@ export const toMassRequestRejectInput = (id: number, values: MassRequestRejectFo
 /** The label of a member in the picker: "Last, First (Family, Code)". */
 export const memberOptionLabel = (member: Pick<MassRequestMember, 'firstName' | 'lastName' | 'familyName' | 'code'>): string =>
   `${member.lastName}, ${member.firstName} (${member.familyName}${member.code ? `, ${member.code}` : ''})`
+
+/** A CSV of the requests on the page for the Export button (the member view leaves out the requester and the contact); a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
+export const massRequestsCsv = (rows: readonly MassRequestRow[], memberView: boolean): string => {
+  const cell = (value: string): string => {
+    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  }
+  const head = memberView
+    ? ['Dedicated To', 'Intention', 'First Choice Date', 'Second Choice Date', 'Approval Status', 'Date Of Response', 'Reason']
+    : ['Request By', 'Family Name', 'Requester Name', 'Dedicated To', 'Intention', 'Email', 'Mobile Number', 'Parish', 'First Choice Date', 'Second Choice Date', 'Approval Status', 'Amount', 'Date Of Response', 'Request Date']
+  const lines = [head.join(',')]
+  for (const row of rows) {
+    const common = [row.dedicatedTo ?? '', row.intention, formatDate(row.firstChoiceDate), formatDate(row.secondChoiceDate), massRequestStatusText(row.status)]
+    const line = memberView
+      ? [...common.slice(0, 2), ...common.slice(2), formatDate(row.decidedAt), row.decisionReason ?? '']
+      : [requesterKindText(row.requesterKind), row.familyName ?? '', row.requesterName, row.dedicatedTo ?? '', row.intention, row.email, row.mobile, row.churchName, formatDate(row.firstChoiceDate), formatDate(row.secondChoiceDate), massRequestStatusText(row.status), row.paymentAmount === null || row.paymentAmount === undefined ? '' : formatAmount(row.paymentAmount), formatDate(row.decidedAt), formatDate(row.requestedAt)]
+    lines.push(line.map(cell).join(','))
+  }
+  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
+}
