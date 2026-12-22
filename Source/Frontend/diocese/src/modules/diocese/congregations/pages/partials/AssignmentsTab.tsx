@@ -125,7 +125,7 @@ function AssignmentsList({ kind, presenceId, member, canWrite }: AssignmentsList
         <Select id={`filter${kind.label}${idPart}AssignmentKind`} label="Kind" placeholder="All" clearable options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={handleKindChange} />
         <Select id={`filter${kind.label}${idPart}AssignmentStatus`} label="Status" placeholder="All" clearable options={[...ASSIGNMENT_STATUS_FILTER_OPTIONS]} value={status} onChange={handleStatusChange} />
         <Show when={canWrite}>
-          <FilterAction flush>
+          <FilterAction>
             <Button id={`btnAdd${kind.label}${idPart}Assignment`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'assignment', 'add'), { state: toRecordState(presenceId, member) }) }}>Add Assignment</Button>
           </FilterAction>
         </Show>

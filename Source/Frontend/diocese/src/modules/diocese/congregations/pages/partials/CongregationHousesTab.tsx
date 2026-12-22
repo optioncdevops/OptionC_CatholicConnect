@@ -78,7 +78,7 @@ export function CongregationHousesTab({ kind, presence, canWrite }: Congregation
       <FilterBar>
         <Select id={`filter${kind.label}HouseActive`} label="Active" placeholder="All" clearable options={[...ACTIVE_OPTIONS]} value={active} onChange={handleActiveChange} />
         <Show when={canWrite}>
-          <FilterAction flush>
+          <FilterAction>
             <Button id={`btnAdd${kind.label}House`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(congregationRecordPath(kind, 'house', 'add'), { state: toRecordState(presence.id) }) }}>Add House</Button>
           </FilterAction>
         </Show>

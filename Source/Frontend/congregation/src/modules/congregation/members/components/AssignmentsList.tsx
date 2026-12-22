@@ -135,7 +135,7 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
         <Select id={`filter${idPart}AssignmentApproval`} label="Approval" placeholder="All" clearable options={[...APPROVAL_STATUS_OPTIONS]} value={approval} onChange={(value) => { setApproval(value); resetPage() }} />
         {/* On Assignments, Add Assignment sits on the right of the page title (PageHeader actions); a member's tab keeps it beside its filter. */}
         <Show when={canManage && !showMember}>
-          <FilterAction flush>
+          <FilterAction>
             <Button id={`btnAdd${idPart}Assignment`} startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MEMBER_PATHS.addAssignment, { state: member ? { memberId: member.id, tab: 'assignments' } : {} }) }}>Add Assignment</Button>
           </FilterAction>
         </Show>
