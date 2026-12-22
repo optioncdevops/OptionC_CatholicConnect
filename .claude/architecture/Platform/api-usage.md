@@ -101,3 +101,12 @@ D77 (2026-12-09, owner decision "Cancel only"): the Orders grid (Registrations p
 D76 (2026-12-09): the public event page (`/registration?e=...`, `modules/public-events`) now shows a "Make A Pledge" card (`PledgeCard`: first and last name, email, amount in the event currency, optional message, Pledge Now) for an event that is fundraising, has its Donation module on and is not completed. It posts to the existing `PublicEvent/Donate` (no backend change; nothing is charged; the pledge shows under Money > Pledges and stays out of Total Donations). Limits and texts mirror `PledgeDTOValidator` (`PLEDGE_FIELD_LIMITS`, `pledgeSchema`); the toast is the API message "Thank you. Your pledge has been recorded.". New: `publicEventService.donate`, `useDonate`, `emptyPledge`, `toPledgeInput`.
 
 Parish QA defects (2026-12-16, `parish` app): `Session/SignOut` (`modules/session-end`), `Profile/GetAccountPhoto` (the header avatar, `appConfig.accountPhoto`), `Dashboard/GetParishClock` (`modules/dashboard`, `useParishMoment`). No longer called by the app since the same day, kept in the API: `Authentication/ChangePassword` and `DailyReading/*` (`../Parish/backend.md` section 8).
+
+## Prototype pages with no API (2026-12-22, owner request)
+
+Two pages are built on sample data and call no endpoint, so they do not change the rows of `Diocese` and `Parish` above. Each service's own note has the detail (`../Diocese/pages.md`, `../Parish/pages.md`); the open item (no menu row, no rights, no backend) is in `frontend.md` Open items.
+
+| Service | App module | Route | Calls | State |
+|---|---|---|---|---|
+| `Diocese` | `modules/directory/clergy-assignments` (Clergy Assignments And Records, seven tabs; successor of `/pastor-transfer`, which stays) | `/clergy-assignments` | none: `clergyAssignmentSampleData.ts` | prototype, menu row in script 946 (development and local databases), no endpoint |
+| `Parish` | `modules/administration/census-figures` (Parish Census Figures) | `/census-figures` | none: `censusFigureSampleData.ts` | prototype, menu row in script 947 (development and local databases), no endpoint |
