@@ -60,7 +60,9 @@ export default function ParishFormPage() {
   //#endregion
 
   //#region Form
-  const schema = useMemo(() => parishSchema(!isEdit), [isEdit])
+  const isAutoCode = options.data?.isAutoCode ?? false
+  const codeRequired = !isEdit && !isAutoCode
+  const schema = useMemo(() => parishSchema(!isEdit, codeRequired), [isEdit, codeRequired])
   const { control, handleSubmit, setValue, getValues, trigger, formState: { isDirty, isSubmitting } } = useForm<ParishFormValues>({
     mode: 'onChange',
     resolver: zodResolver(schema),
@@ -144,7 +146,7 @@ export default function ParishFormPage() {
   if ((isEdit && existing.isLoading) || options.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
   if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
-  const { vicariates = [], freePastors = [], clergy = [], countries = [], isAutoCode = false } = options.data ?? {}
+  const { vicariates = [], freePastors = [], clergy = [], countries = [] } = options.data ?? {}
   const showCode = isEdit || !isAutoCode
   const codeIsFirst = showCode && !isEdit
   // On an edit the clergy controls list every priest, plus the priests the parish already has, so a saved value is always shown by name.
