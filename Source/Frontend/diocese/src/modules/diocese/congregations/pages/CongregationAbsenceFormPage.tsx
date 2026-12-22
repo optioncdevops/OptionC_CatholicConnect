@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormRichTextEditor, FormTextField, InputField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
@@ -65,6 +65,7 @@ function AbsenceForm({ kind, target, options, member, absence }: AbsenceFormProp
   //#region Form
   const needsMember = member === undefined && absence === undefined
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationAbsenceFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationAbsenceSchema(needsMember)),
     defaultValues: absence ? toAbsenceFormValues(absence) : emptyAbsence(options.dioceseCountryId),
   })
@@ -112,7 +113,7 @@ function AbsenceForm({ kind, target, options, member, absence }: AbsenceFormProp
             ) : (
               <InputField id="txtAbsenceMember" label="Member" value={memberName(member ?? absence ?? { firstName: '', lastName: '' })} readOnly disabled />
             )}
-            <FormSelect id="ddlAbsencePurpose" control={control} name="absencePurposeId" label="Purpose" required placeholder="Select purpose" searchable={false} options={toLookupOptions(options.purposes)} />
+            <FormSelect id="ddlAbsencePurpose" control={control} name="absencePurposeId" label="Purpose" required placeholder="Select purpose" options={toLookupOptions(options.purposes)} />
             <FormSelect id="ddlAbsenceCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toLookupOptions(options.countries)} />
             <FormTextField id="txtAbsenceCity" control={control} name="city" label="City" required autoFocus placeholder="Enter city" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.city} />
             <FormTextField id="txtAbsenceHostInstitution" control={control} name="hostInstitution" label="Host Institution" placeholder="Enter host institution" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.hostInstitution} />
@@ -128,7 +129,10 @@ function AbsenceForm({ kind, target, options, member, absence }: AbsenceFormProp
             <FormTextField id="dtpAbsenceExpectedReturnDate" control={control} name="expectedReturnDate" label="Expected Return Date" type="date" placeholder="Select expected return date" />
             <FormTextField id="dtpAbsenceReturnDate" control={control} name="returnDate" label="Return Date" type="date" placeholder="Select return date" />
           </FormGrid>
-          <FormTextarea id="txtaAbsenceNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.notes} />
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
+          <FormRichTextEditor id="txtaAbsenceNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.notes} minHeight={140} />
         </FormSection>
 
         <FormActions>

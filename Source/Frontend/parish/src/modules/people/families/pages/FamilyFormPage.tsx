@@ -7,9 +7,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormAddressLines } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField } from '@app/components/formControls'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -30,7 +30,7 @@ const PAGE_TITLE = 'Family Details'
  * Add (`/add-family`) and edit (`/edit-family`, the id in `location.state`) a family of the signed-in user's parish. On an add the members are
  * collected in the dialog and sent with the family (at least one; at most one head); the Id fields are typed only when the parish does not
  * generate codes and never change afterwards; Create As Household (script 885) makes the new family a household of its own, unticked it joins an active
- * household chosen from the list, whose address then fills the physical address (script 945). On an edit the members are managed on the member form and the head is changed with the Change
+ * household chosen from the list, whose address then fills the physical address (script 952). On an edit the members are managed on the member form and the head is changed with the Change
  * Head Of Family dialog (an eligible member, the effective date and the reason; phase 16 step A). Cancel and a saved form return to the list.
  */
 export default function FamilyFormPage() {
@@ -192,30 +192,31 @@ export default function FamilyFormPage() {
       <Form id="formFamily" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <Show when={codeShown || isEdit}>
               <FormTextField control={control} id="txtFamilyCode" name="code" label="Code" required={codeShown} disabled={isEdit} placeholder="Enter code" maxLength={FAMILY_FIELD_LIMITS.code} hint={isEdit ? 'The code cannot be changed.' : undefined} />
             </Show>
             <FormTextField control={control} id="txtFamilyName" name="name" label="Family Name" required autoFocus placeholder="Enter family name" maxLength={FAMILY_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required inputFormat="phone" placeholder="Enter home phone" />
             <FormTextField control={control} id="txtFamilyEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={FAMILY_FIELD_LIMITS.email} autoComplete="off" />
-          </FormGrid>
-          <Show when={isEdit}>
-            <FormSwitch fieldAligned control={control} id="chkFamilyActive" name="isActive" label="Active" description="An inactive family deactivates its members and their sign-in access." />
-          </Show>
-          <Show when={!isEdit}>
-            <FormGrid>
-              <FormCheckbox fieldAligned control={control} id="chkCreateAsHousehold" name="createAsHousehold" label="Create As Household" hint="The new family also becomes a household of its own. Untick to add the family to an existing household." />
+            <Show when={isEdit}>
+              <FormSwitch fieldAligned control={control} id="chkFamilyActive" name="isActive" label="Active" description="An inactive family deactivates its members and their sign-in access." />
+            </Show>
+            <Show when={!isEdit}>
+              <FormSpan>
+                <FormCheckbox control={control} id="chkCreateAsHousehold" name="createAsHousehold" label="Create As Household" hint="The new family also becomes a household of its own. Untick to add the family to an existing household." />
+              </FormSpan>
               <Show when={householdPickerShown}>
                 <FormSelect control={control} id="ddlHousehold" name="householdId" label="Household" required placeholder="Select household" options={householdOptions} loading={households.isFetching} loadError={households.error ? errorMessage(households.error) : undefined} onSearch={setHouseholdSearch} hint="Type to search the active households by name or id. The household's address fills the physical address." />
               </Show>
-            </FormGrid>
-          </Show>
+            </Show>
+          </FormGrid>
         </FormSection>
 
         <FormSection id="sectionPhysicalAddress" title="Physical Address">
-          <FormGrid>
-            <FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={FAMILY_FIELD_LIMITS.address} />
+          <FormGrid cols={4} compact>
+            <FormTextField control={control} id="txtaAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={FAMILY_FIELD_LIMITS.address} />
+            <FormTextField control={control} id="txtaAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={FAMILY_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtCity" name="city" label="City" required placeholder="Enter city" maxLength={FAMILY_FIELD_LIMITS.city} />
             <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={countryOptions} />
             <Show when={hasStates}>
@@ -229,8 +230,9 @@ export default function FamilyFormPage() {
           <Stack gap={4}>
             <FormCheckbox control={control} id="chkMailingSameAsPhysical" name="isMailingSameAsPhysical" label="Mailing Address Is The Same As The Physical Address" />
             <Show when={!isMailingSameAsPhysical}>
-              <FormGrid>
-                <FormAddressLines control={control} id="txtaMailingAddress" name1="mailingAddressLine1" name2="mailingAddressLine2" label="Mailing Address" required maxLength={FAMILY_FIELD_LIMITS.address} />
+              <FormGrid cols={4} compact>
+                <FormTextField control={control} id="txtaMailingAddressLine1" name="mailingAddressLine1" label="Mailing Address Line 1" required placeholder="Enter address line 1" maxLength={FAMILY_FIELD_LIMITS.address} />
+                <FormTextField control={control} id="txtaMailingAddressLine2" name="mailingAddressLine2" label="Mailing Address Line 2" placeholder="Enter address line 2" maxLength={FAMILY_FIELD_LIMITS.address} />
                 <FormTextField control={control} id="txtMailingCity" name="mailingCity" label="Mailing City" required placeholder="Enter mailing city" maxLength={FAMILY_FIELD_LIMITS.city} />
                 <FormSelect control={control} id="ddlMailingCountry" name="mailingCountryId" label="Mailing Country" required clearable={false} placeholder="Select mailing country" options={countryOptions} />
                 <Show when={mailingHasStates}>
@@ -243,36 +245,44 @@ export default function FamilyFormPage() {
         </FormSection>
 
         <FormSection id="sectionMembers" title="Members">
-          <Stack gap={4}>
-            <Show when={!isEdit}>
-              <SecondaryCard title="Members" actions={<Button size="sm" id="btnAddFamilyMember" startIcon={<Icon as={Plus} />} disabled={drafts.length >= FAMILY_FIELD_LIMITS.newFamilyMaxMembers} onClick={() => { setEditingDraft(null); setDialogOpen(true) }}>Add Member</Button>}>
-                <DataTable level="tertiary"
-                  id="tblDraftMembers"
-                  columns={draftColumns}
-                  data={drafts}
-                  getRowId={(row) => String(row.key)}
-                  searchable={false}
-                  columnMenu={false}
-                  emptyTitle="No Members Added"
-                  emptyDescription="Add at least one member to the new family."
-                />
-              </SecondaryCard>
-            </Show>
-            <Show when={isEdit}>
-              <SecondaryCard title="Members" actions={access.canWrite ? <Button size="sm" variant="outline" id="btnChangeFamilyHead" startIcon={<Icon as={UserCheck} />} onClick={() => { setHeadDialogOpen(true) }}>Change Head Of Family</Button> : undefined}>
-                <DataTable level="tertiary"
-                  id="tblFamilyMembers"
-                  columns={memberColumns}
-                  data={existing.data?.members ?? []}
-                  getRowId={(row) => String(row.id)}
-                  searchable={false}
-                  columnMenu={false}
-                  emptyTitle="No Members Found"
-                  emptyDescription="The members of the family are managed on the member form."
-                />
-              </SecondaryCard>
-            </Show>
-          </Stack>
+          <Show when={!isEdit}>
+            <Stack gap={3}>
+              <Row justify="end">
+                <Button size="sm" id="btnAddFamilyMember" startIcon={<Icon as={Plus} />} disabled={drafts.length >= FAMILY_FIELD_LIMITS.newFamilyMaxMembers} onClick={() => { setEditingDraft(null); setDialogOpen(true) }}>Add Member</Button>
+              </Row>
+              <DataTable
+                embedded
+                id="tblDraftMembers"
+                columns={draftColumns}
+                data={drafts}
+                getRowId={(row) => String(row.key)}
+                searchable={false}
+                columnMenu={false}
+                emptyTitle="No Members Added"
+                emptyDescription="Add at least one member to the new family."
+              />
+            </Stack>
+          </Show>
+          <Show when={isEdit}>
+            <Stack gap={3}>
+              <Show when={access.canWrite}>
+                <Row justify="end">
+                  <Button size="sm" variant="outline" id="btnChangeFamilyHead" startIcon={<Icon as={UserCheck} />} onClick={() => { setHeadDialogOpen(true) }}>Change Head Of Family</Button>
+                </Row>
+              </Show>
+              <DataTable
+                embedded
+                id="tblFamilyMembers"
+                columns={memberColumns}
+                data={existing.data?.members ?? []}
+                getRowId={(row) => String(row.id)}
+                searchable={false}
+                columnMenu={false}
+                emptyTitle="No Members Found"
+                emptyDescription="The members of the family are managed on the member form."
+              />
+            </Stack>
+          </Show>
         </FormSection>
 
         <FormActions>

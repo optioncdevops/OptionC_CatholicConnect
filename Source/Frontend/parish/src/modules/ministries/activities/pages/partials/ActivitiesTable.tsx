@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useActivities, useDeleteActivity } from '../../hooks/useActivities'
 import type { ActivityKind, ActivityRow } from '../../types/Activity.types'
@@ -75,7 +75,6 @@ export function ActivitiesTable({ kind, parentId, canWrite, pageTitle }: Activit
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
-        level="secondary"
         id="tblActivities"
         columns={columns}
         data={data?.items ?? []}
@@ -85,11 +84,6 @@ export function ActivitiesTable({ kind, parentId, canWrite, pageTitle }: Activit
         emptyTitle="No Activities Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first activity.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddActivity" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-activity', { state: { kind, parentId } }) }}>Add Activity</Button>
-          </Show>
-        }
       />
       <ConfirmDialog
         id="dlgDeleteActivity"

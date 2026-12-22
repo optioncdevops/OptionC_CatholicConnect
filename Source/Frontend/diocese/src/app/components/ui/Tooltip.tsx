@@ -13,6 +13,8 @@ export interface TooltipProps {
   delay?: number
   /** Classes of the tip bubble (a wider box: `max-w-64`). */
   className?: string
+  /** Let the wrapper fill the free width of a flex row and shrink below its content, so a trigger that holds truncated text can show its "...". */
+  fill?: boolean
   /** Classes of the wrapper around the trigger. */
   triggerClassName?: string
   /** The element the tip describes. A focusable control (a button, a link) so the keyboard reaches the tip. */
@@ -58,7 +60,7 @@ function place(rect: DOMRect, wanted: TooltipSide, tip: HTMLElement | null): Pla
  * stays open while the pointer is over it (WCAG 1.4.13), never opens on a focus that came from a mouse click or from code (only keyboard focus does), closes when the trigger is pressed, flips when there is no room, and is described to the control (`aria-describedby`). It is drawn in the body, so no
  * clipping parent cuts it off, and only while shown (it is not in the accessibility tree otherwise). Use it for icon-only controls, short hints and truncated text.
  */
-export function Tooltip({ content, side = 'top', delay = 300, className, triggerClassName, children }: TooltipProps) {
+export function Tooltip({ content, side = 'top', delay = 300, className, fill, triggerClassName, children }: TooltipProps) {
   const tipId = useId()
   const anchorRef = useRef<HTMLSpanElement>(null)
   const tipRef = useRef<HTMLSpanElement>(null)
@@ -113,7 +115,7 @@ export function Tooltip({ content, side = 'top', delay = 300, className, trigger
   const described = isValidElement(children) ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, { 'aria-describedby': shown ? tipId : undefined }) : children
 
   return (
-    <span ref={anchorRef} className={cn('relative inline-flex', triggerClassName)} onMouseEnter={showSoon} onMouseLeave={hideSoon} onFocus={(e) => { if (e.target.matches(':focus-visible')) showNow() }} onBlur={hide} onClick={hide}>
+    <span ref={anchorRef} className={cn('relative inline-flex', fill && 'min-w-0 flex-1', triggerClassName)} onMouseEnter={showSoon} onMouseLeave={hideSoon} onFocus={(e) => { if (e.target.matches(':focus-visible')) showNow() }} onBlur={hide} onClick={hide}>
       {described}
       {shown && createPortal(
         <span ref={tipRef} id={tipId} role="tooltip" style={placement.style} onMouseEnter={showNow} onMouseLeave={hideSoon} className={cn('fixed z-[70] max-w-72 animate-fade-in rounded-lg bg-primary-700 px-3 py-1.5 text-sm leading-snug font-semibold text-white shadow-pop dark:bg-primary-600', className)}>

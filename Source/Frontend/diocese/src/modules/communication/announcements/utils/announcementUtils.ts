@@ -1,17 +1,26 @@
-import type { TableState } from '@app/components/dataTable'
+import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
-import { plainTextToRichText } from '@app/utilities/richText'
+import { plainTextToRichText, richTextToPlain } from '@app/utilities/richText'
 import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Announcement, AnnouncementAudience, AnnouncementDateRange, AnnouncementFormValues, AnnouncementInput, AnnouncementQuery } from '../types/Announcement.types'
 
 /** The page title and toast title of the Announcements screens. */
 export const ANNOUNCEMENT_TITLE = 'Announcements'
 
-/** The routes of the Announcements screens (rule F-22): the list (also the menu route that carries the feature right), and the add and edit form (the id travels in `location.state`). */
-export const ANNOUNCEMENT_PATHS = Object.freeze({ list: '/announcements', add: '/add-announcement', edit: '/edit-announcement' } as const)
+/** The routes of the Announcements screens (rule F-22): the list (also the menu route that carries the feature right), the add and edit form and the view (the id travels in `location.state`). */
+export const ANNOUNCEMENT_PATHS = Object.freeze({ list: '/announcements', add: '/add-announcement', edit: '/edit-announcement', view: '/view-announcement' } as const)
 
-/** An empty Previous Announcements range. */
-export const EMPTY_ANNOUNCEMENT_RANGE: AnnouncementDateRange = Object.freeze({ from: '', to: '' })
+/** The title as shown on the list, the view and the delete dialog: any tags removed and the common entities decoded, as the legacy page shows it (the stored title is unchanged). */
+export const displayAnnouncementTitle = (title: string | null | undefined): string => richTextToPlain(title)
+
+/** The range the list asks for when the filter is All: the widest dates a form takes (1900 to 2100), so every announcement is listed (the API reads no range as "current only"). */
+export const ANNOUNCEMENT_ALL_RANGE: AnnouncementDateRange = Object.freeze({ from: '1900-01-01', to: '2100-12-31' })
+
+/** The range the list query sends for a filter's dates: All (no dates) becomes the widest range. */
+export const toAnnouncementRange = (range: AnnouncementDateRange): AnnouncementDateRange => (range.from === '' && range.to === '' ? ANNOUNCEMENT_ALL_RANGE : range)
+
+/** The table state the list opens with: the first page, latest start date first. */
+export const INITIAL_ANNOUNCEMENT_TABLE_STATE: TableState = { ...INITIAL_TABLE_STATE, sorting: [{ id: 'dateFrom', desc: true }] }
 
 /** The id an edit screen received in `location.state` (`navigate(path, { state: { id } })`), or `undefined` when there is none or it is not a positive whole number. */
 export const announcementIdFromState = (state: unknown): number | undefined => {
@@ -29,6 +38,15 @@ export const toAnnouncementQuery = (state: TableState, range: AnnouncementDateRa
   fromDate: range?.from,
   toDate: range?.to,
 })
+
+/** The Post To value of the special audience "All" (every user of the diocese): posting to it asks first. */
+export const ANNOUNCEMENT_AUDIENCE_ALL = '-1'
+
+/** True when the chosen audiences include "All". */
+export const postsToEveryone = (audienceIds: string[]): boolean => audienceIds.includes(ANNOUNCEMENT_AUDIENCE_ALL)
+
+/** The names of the chosen audiences for the preview ("All, Parish"), in the order of the options. */
+export const audienceNames = (audiences: AnnouncementAudience[], audienceIds: string[]): string => audiences.filter((audience) => audienceIds.includes(String(audience.id))).map((audience) => audience.name).join(', ')
 
 /** The options of the Post To select: the value is the audience id as text (a role is positive, a special audience negative). */
 export const toAudienceOptions = (audiences: AnnouncementAudience[]) => audiences.map((audience) => ({ value: String(audience.id), label: audience.name }))

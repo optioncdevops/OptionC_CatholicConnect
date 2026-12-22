@@ -6,7 +6,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { PageHeader, SearchBanner, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Icon, Tabs } from '@app/components/ui'
+import { PanelBody, TabbedPanel } from '@app/components/portal'
+import { Alert, Badge, Icon } from '@app/components/ui'
+import { SectionPanel } from '@app/components/workspace'
 import { intToText } from '@app/utilities/valueConvert'
 import { useCommunityDirectorySummary } from '../hooks/useCommunityDirectory'
 import type { CommunityDirectoryTab } from '../types/CommunityDirectory.types'
@@ -51,47 +53,52 @@ export default function CommunityDirectoryListPage() {
   }))
   const stats = counts
     ? [
-        { id: 'txtDirectoryHouseholdCount', value: intToText(counts.familyCount), label: 'Households' },
-        { id: 'txtDirectoryMinistryCount', value: intToText(counts.associationCount), label: 'Ministries' },
-        { id: 'txtDirectoryGroupCount', value: intToText(counts.communityCount), label: 'Groups' },
-        { id: 'txtDirectoryStaffCount', value: intToText(counts.staffCount), label: 'Parish Staff' },
+        { id: 'txtDirectoryStatHouseholds', value: intToText(counts.familyCount), label: 'Households' },
+        { id: 'txtDirectoryStatMinistries', value: intToText(counts.associationCount), label: 'Ministries' },
+        { id: 'txtDirectoryStatGroups', value: intToText(counts.communityCount), label: 'Groups' },
+        { id: 'txtDirectoryStatStaff', value: intToText(counts.staffCount), label: 'Parish Staff' },
       ]
     : undefined
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={COMMUNITY_DIRECTORY_PAGE_TITLE} description="People, ministries and groups of your parish." />
-      <SearchBanner
-        id="bannerCommunityDirectory"
-        title="Find People, Ministries And Groups"
-        description="Visible only to registered parishioners who are signed in. Contact people through private portal messages."
-        stats={stats}
-        searchId="txtSearchDirectory"
-        searchLabel="Search Directory"
-        searchPlaceholder="Search by name, ministry or group"
-        searchValue={search}
-        onSearchChange={setSearch}
-      />
-      <Show when={summary.error}>
-        <Alert tone="danger" title={COMMUNITY_DIRECTORY_PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
-      </Show>
-      <Show
-        when={debouncedSearch !== ''}
-        fallback={
+      <PageHeader id="txtPageTitle" title={COMMUNITY_DIRECTORY_PAGE_TITLE} />
+      <SectionPanel>
+        <PanelBody>
           <Stack gap={4}>
-            <Tabs id="tabsCommunityDirectory" wrap items={tabItems} value={tab} onChange={setTab} />
-            <Show when={tab === 'parish'}><DirectoryParishTab /></Show>
-            <Show when={tab === 'members'}><DirectoryMembersTab /></Show>
-            <Show when={tab === 'ministries'}><DirectoryMinistriesTab kind={1} /></Show>
-            <Show when={tab === 'staff'}><DirectoryStaffTab /></Show>
-            <Show when={tab === 'council'}><DirectoryCouncilTab /></Show>
-            <Show when={tab === 'school'}><DirectorySchoolTab /></Show>
-            <Show when={tab === 'groups'}><DirectoryMinistriesTab kind={4} /></Show>
+            <SearchBanner
+              id="secDirectorySearch"
+              title="Find People, Ministries And Groups"
+              description="Visible only to registered parishioners who are signed in. Contact people through private portal messages."
+              stats={stats}
+              searchId="txtSearchDirectory"
+              searchLabel="Search Directory"
+              searchPlaceholder="Search by name, ministry or group"
+              searchValue={search}
+              onSearchChange={setSearch}
+            />
+            <Show when={summary.error}>
+              <Alert tone="danger" title={COMMUNITY_DIRECTORY_PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
+            </Show>
+            <Show
+              when={debouncedSearch !== ''}
+              fallback={
+                <TabbedPanel id="tabsCommunityDirectory" items={tabItems} value={tab} onChange={setTab}>
+                  <Show when={tab === 'parish'}><DirectoryParishTab /></Show>
+                  <Show when={tab === 'members'}><DirectoryMembersTab /></Show>
+                  <Show when={tab === 'ministries'}><DirectoryMinistriesTab kind={1} /></Show>
+                  <Show when={tab === 'staff'}><DirectoryStaffTab /></Show>
+                  <Show when={tab === 'council'}><DirectoryCouncilTab /></Show>
+                  <Show when={tab === 'school'}><DirectorySchoolTab /></Show>
+                  <Show when={tab === 'groups'}><DirectoryMinistriesTab kind={4} /></Show>
+                </TabbedPanel>
+              }
+            >
+              <DirectorySearchResults search={debouncedSearch} />
+            </Show>
           </Stack>
-        }
-      >
-        <DirectorySearchResults search={debouncedSearch} />
-      </Show>
+        </PanelBody>
+      </SectionPanel>
     </Stack>
   )
   //#endregion

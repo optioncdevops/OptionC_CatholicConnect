@@ -1,8 +1,8 @@
-import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, BookOpen, CalendarDays, Globe, Pencil } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
+import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, CollapsibleCard, Icon, IconFact, PageSpinner, RecordHero, RecordSection } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
@@ -14,9 +14,9 @@ import { NEWSLETTERS_PATH, issueFileOf, newsletterIdFromState, newsletterIssueTe
 const PAGE_TITLE = 'Newsletter'
 
 /**
- * One newsletter read only (`/view-newsletter`, the id in `location.state`): the cover, the title, the publication, the issue period and date, the short description
- * and Open (the issue file saved through the API, or the external link in a new tab), then the publishing window and the audience (parishes and roles). Edit only
- * where the API says `isEditable`.
+ * One newsletter read only (`/view-newsletter`, the id in `location.state`), in the Communication view layout: the cover, the hero (issue date tile, status,
+ * Current, Featured, the title, the publication and the issue as facts, the short description and Open: the issue file saved through the API, or the external
+ * link in a new tab), then the publishing window and the audience (parishes and roles). Edit only where the API says `isEditable`.
  */
 export default function NewsletterViewPage() {
   //#region Hooks
@@ -47,46 +47,54 @@ export default function NewsletterViewPage() {
           </Row>
         }
       />
-      <PagePanel>
-        <Grid cols={item.hasCover ? '2-1' : 1}>
-          <SecondaryCard id="sectionNewsletterView" title={item.title} description={newsletterIssueText(item.issuePeriod, item.issueDate)}>
-            <Stack gap={4}>
-              <Row gap={2} wrap>
-                <Badge tone="primary">{item.publicationName}</Badge>
-                <Show when={item.isCurrent}><Badge tone="success">Current</Badge></Show>
-                <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
-                <Show when={item.isEditable}><Badge tone={newsletterStatusTone(item.status)} dot>{newsletterStatusName(item.status)}</Badge></Show>
-              </Row>
-              <Show when={item.shortDescription}>
-                <Text id="txtNewsletterShortDescription" size="md">{item.shortDescription}</Text>
-              </Show>
-              <Row gap={2} wrap>
-                <NewsletterOpenButton
-                  id="btnOpenNewsletter"
-                  newsletterId={item.id}
-                  title={item.title}
-                  fileName={issueFileOf(files)?.originalName}
-                  sourceType={item.sourceType}
-                  hasFile={item.hasFile}
-                  externalUrl={item.externalUrl}
-                  pageTitle={PAGE_TITLE}
-                />
-              </Row>
-            </Stack>
-          </SecondaryCard>
-          <Show when={item.hasCover}>
-            <NewsletterCoverTile newsletterId={item.id} name={item.coverOriginalName ?? item.title} />
-          </Show>
+      <RecordHero
+        id="sectionNewsletterView"
+        date={item.issueDate}
+        badges={
+          <>
+            <Show when={item.isEditable}><Badge tone={newsletterStatusTone(item.status)} dot>{newsletterStatusName(item.status)}</Badge></Show>
+            <Show when={item.isCurrent}><Badge tone="success">Current</Badge></Show>
+            <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
+          </>
+        }
+        title={item.title}
+        subtitle={item.publicationName}
+        facts={
+          <>
+            <IconFact id="txtNewsletterPublication" icon={BookOpen} label="Publication" value={item.publicationName} />
+            <IconFact id="txtNewsletterIssue" icon={CalendarDays} label="Issue" value={newsletterIssueText(item.issuePeriod, item.issueDate)} />
+          </>
+        }
+      >
+        <Show when={item.shortDescription}>
+          <RecordSection id="sectionNewsletterAbout" title="About The Newsletter">
+            <Text id="txtNewsletterShortDescription" size="md" breakWords>{item.shortDescription}</Text>
+          </RecordSection>
+        </Show>
+        <Row gap={2} wrap>
+          <NewsletterOpenButton
+            id="btnOpenNewsletter"
+            newsletterId={item.id}
+            title={item.title}
+            fileName={issueFileOf(files)?.originalName}
+            sourceType={item.sourceType}
+            hasFile={item.hasFile}
+            externalUrl={item.externalUrl}
+            pageTitle={PAGE_TITLE}
+          />
+        </Row>
+      </RecordHero>
+      <Show when={item.hasCover}>
+        <NewsletterCoverTile newsletterId={item.id} name={item.coverOriginalName ?? item.title} />
+      </Show>
+      <CollapsibleCard id="sectionNewsletterAudienceView" icon={Globe} title="Publishing And Audience">
+        <Grid cols={4}>
+          <Fact id="txtNewsletterPublishAt" label="Published At" value={formatDateTime(item.publishAt)} />
+          <Fact id="txtNewsletterExpiresAt" label="Expires At" value={item.expiresAt ? formatDateTime(item.expiresAt) : 'No Expiration'} />
+          <Fact id="txtNewsletterParishes" label="Parishes" value={item.allParishes ? 'All Parishes' : joinFilled(parishes.map((parish) => parish.name))} />
+          <Fact id="txtNewsletterRoles" label="Roles" value={roles.length === 0 ? 'Every Role' : joinFilled(roles.map((role) => role.name))} />
         </Grid>
-        <SecondaryCard id="sectionNewsletterAudienceView" title="Publishing And Audience">
-          <Grid cols={2}>
-            <Fact id="txtNewsletterPublishAt" label="Publish At" value={formatDateTime(item.publishAt)} />
-            <Fact id="txtNewsletterExpiresAt" label="Expires At" value={formatDateTime(item.expiresAt)} />
-            <Fact id="txtNewsletterParishes" label="Parishes" value={item.allParishes ? 'All Parishes' : joinFilled(parishes.map((parish) => parish.name))} />
-            <Fact id="txtNewsletterRoles" label="Roles" value={roles.length === 0 ? 'Every Role' : joinFilled(roles.map((role) => role.name))} />
-          </Grid>
-        </SecondaryCard>
-      </PagePanel>
+      </CollapsibleCard>
     </Stack>
   )
   //#endregion

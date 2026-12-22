@@ -40,7 +40,7 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
             Assert.StartsWith(AIActionPrompt.ActionsLead, block, StringComparison.Ordinal);
             Assert.Contains("Today is 2026-12-10 (year-month-day).", block, StringComparison.Ordinal);
             Assert.Contains("- CreateAnnouncement [form]:", block, StringComparison.Ordinal);
-            Assert.Contains("title (text, at most 200 characters, required)", block, StringComparison.Ordinal);
+            Assert.Contains("title (text, at most 100 characters, required)", block, StringComparison.Ordinal);
             Assert.Contains("postTo (one of: All, Parish, Diocese Ministries Head, Parish Ministries Head, required)", block, StringComparison.Ordinal);
             Assert.Contains("dateTo (date as the user wrote it, optional)", block, StringComparison.Ordinal);
             Assert.DoesNotContain("AddVicariate:", block, StringComparison.Ordinal);
@@ -260,8 +260,8 @@ namespace CatholicConnect.AIAssistant.Application.Tests.Services.AIAction
         [Fact]
         public void Parse_BadText_IsRefusedByLengthCharactersAndFormat()
         {
-            Assert.Contains(Parse(Announcement(title: new string('a', 201))).Problems, problem => problem.StartsWith("title: too long (201 characters, at most 200)", StringComparison.Ordinal));
-            Assert.Equal(AIActionParseKind.Request, Parse(Announcement(title: new string('a', 200))).Kind);
+            Assert.Contains(Parse(Announcement(title: new string('a', 101))).Problems, problem => problem.StartsWith("title: too long (101 characters, at most 100)", StringComparison.Ordinal));
+            Assert.Equal(AIActionParseKind.Request, Parse(Announcement(title: new string('a', 100))).Kind);
             Assert.Contains(Parse(Announcement(content: new string('b', 4001))).Problems, problem => problem.StartsWith("content: too long", StringComparison.Ordinal));
             Assert.Contains("title: must be plain text on one line", Parse(Announcement(title: "two\nlines")).Problems);
             Assert.Contains("title: must be plain text on one line", Parse(Announcement(title: "bell\u0007")).Problems);

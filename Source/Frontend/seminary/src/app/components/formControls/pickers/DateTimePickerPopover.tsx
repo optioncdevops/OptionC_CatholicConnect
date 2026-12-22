@@ -136,13 +136,13 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
       if (!canNavigateToPreviousMonth(viewYear, viewMonth, minDateValue)) {
         return;
       }
-      setViewMonth((prev) => {
-        if (prev === 0) {
-          setViewYear((y) => y - 1);
-          return 11;
-        }
-        return prev - 1;
-      });
+      // Month and year set once each, outside an updater: a year change inside the month updater ran twice in development (two years per click).
+      if (viewMonth === 0) {
+        setViewYear(viewYear - 1);
+        setViewMonth(11);
+      } else {
+        setViewMonth(viewMonth - 1);
+      }
     }
   };
 
@@ -152,13 +152,12 @@ export const DateTimePickerPopover: React.FC<DateTimePickerPopoverProps> = ({
       setViewYear((y) => y + 12);
     } else {
       if (!canNavigateToNextMonth(viewYear, viewMonth, maxDateValue)) {return;}
-      setViewMonth((prev) => {
-        if (prev === 11) {
-          setViewYear((y) => y + 1);
-          return 0;
-        }
-        return prev + 1;
-      });
+      if (viewMonth === 11) {
+        setViewYear(viewYear + 1);
+        setViewMonth(0);
+      } else {
+        setViewMonth(viewMonth + 1);
+      }
     }
   };
 

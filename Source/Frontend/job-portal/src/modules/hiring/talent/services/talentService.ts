@@ -21,7 +21,7 @@ export const talentService = {
   filters: async (): Promise<ApiResult<TalentFilterOptions>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<TalentFilterOptions>>(route('GetTalentFilters'))),
 
-  /** One page of the places of one kind the poster may choose (the Where picker of a Diocese or Organization Poster). */
+  /** One page of the places of one kind the poster may choose (the Where picker of a Diocese Poster). */
   places: async (query: TalentPlaceQuery): Promise<ApiResult<PagedResult<TalentPlaceOption>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<TalentPlaceOption>>>(apiPath('jobPortal', 'Job', 'GetAudiencePlaces'), { params: query })),
 

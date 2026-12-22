@@ -105,7 +105,7 @@ const CheckboxInner = <TFieldValues extends FieldValues = FieldValues>({
           className={cn(
             "inline-flex items-center gap-2",
             hideLabel && "items-center",
-            fieldAligned && "h-10 items-center",
+            fieldAligned && "min-h-10 items-center",
             disabled ? themeChoiceLabelDisabledClass : "cursor-pointer",
           )}
         >

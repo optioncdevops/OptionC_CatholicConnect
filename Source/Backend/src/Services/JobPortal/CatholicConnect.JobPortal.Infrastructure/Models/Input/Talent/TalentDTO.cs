@@ -8,7 +8,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Talent
     public class TalentQueryDTO: PagedQueryDTO
     {
         /// <summary>
-        /// Gets or sets the kind of the place filter (1 diocese, 2 deanery, 3 parish), or null; given together with PlaceId.
+        /// Gets or sets the kind of the place filter (1 diocese, 3 parish, 4 school), or null; given together with PlaceId.
         /// </summary>
         public int? PlaceKind { get; set; }
 

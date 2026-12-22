@@ -153,6 +153,13 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         {
             return Task.FromResult(Answer);
         }
+
+        /// <summary>Not used by the announcement tests.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SignOutAsync()
+        {
+            return Task.FromResult(Answer);
+        }
     }
 
     /// <summary>

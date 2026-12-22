@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { FileDown, Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileDropzone, FormSection } from '@app/components/formControls'
+import { FileDropzone } from '@app/components/formControls'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -29,7 +29,7 @@ export interface EventFlyerCardProps {
 }
 
 /**
- * The flyer of an event: one JPEG, PNG or PDF file of at most 10 MB. An image is shown, a PDF is downloaded through the API with the token (never a bare URL).
+ * The flyer of an event: one JPEG, PNG or PDF file of at most 1 MB. An image is shown, a PDF is downloaded through the API with the token (never a bare URL).
  * In the form a writer queues a new flyer (Save sends it; it replaces the stored one) and removes the stored one at once after a confirmation. Read only on the view page.
  */
 export function EventFlyerCard({ eventId, flyer, canWrite, pageTitle, queued = [], onQueue, disabled, level = 'primary' }: EventFlyerCardProps) {
@@ -77,7 +77,7 @@ export function EventFlyerCard({ eventId, flyer, canWrite, pageTitle, queued = [
   const content: ReactNode = (
     <>
       <Stack gap={4}>
-        <Show when={stored} fallback={<Text id="txtNoEventFlyer" tone="muted">No Flyer Yet.</Text>}>
+        <Show when={stored} fallback={level === 'primary' ? <Text id="txtNoEventFlyer" tone="muted">No Flyer Yet.</Text> : null}>
           {stored && isImageFile(stored)
             ? <EventGalleryTile eventId={eventId ?? 0} fileId={stored.id} name={stored.originalName} aspect="photo" />
             : (
@@ -118,7 +118,7 @@ export function EventFlyerCard({ eventId, flyer, canWrite, pageTitle, queued = [
     </>
   )
   return level === 'secondary'
-    ? <FormSection id="sectionEventFlyer" title="Flyer" description={description} level="secondary">{content}</FormSection>
+    ? content
     : <PrimaryCard id="sectionEventFlyer" title="Flyer" description={description}>{content}</PrimaryCard>
   //#endregion
 }

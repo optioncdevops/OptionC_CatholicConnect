@@ -194,7 +194,6 @@ export interface ProfileSnapshot {
   lastName: string | null
   email: string | null
   dioceseName: string | null
-  vicariateName: string | null
   parishName: string | null
   organizationName: string | null
   headline: string | null

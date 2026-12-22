@@ -1,0 +1,227 @@
+# CatholicConnect - reusable frontend pipeline: one React app under Source/Frontend.
+# Called by frontend-{app}.yml. Runbook: Doc/Operations/Deployment.md
+#
+# Order: CHECK first (typecheck + ESLint with zero warnings + build; the frontend has no unit tests, this is its test gate)
+#        -> only when it passes: BUILD for the environment (npm run build:{mode}) -> (push to master only) DEPLOY to IIS.
+# A pull request runs check + build, never deploy.
+#
+# The environment (pilot, staging or live) is the `mode` input at the top of the `on:` block below: change it there.
+#
+# GitHub variables (Settings > Secrets and variables > Actions > Variables), all optional except for live:
+#   LIVE_VITE_API_BASE_URL     REQUIRED for live: public gateway origin, e.g. https://chms-api.newoptionc.com (.env.live holds placeholders)
+#   LIVE_VITE_DOC_BASE_URL     live only: document base URL for seminary; defaults to LIVE_VITE_API_BASE_URL + "/"
+#   PILOT_VITE_API_BASE_URL / PILOT_VITE_DOC_BASE_URL and STAGING_VITE_API_BASE_URL / STAGING_VITE_DOC_BASE_URL
+#                              override the URL of .env.pilot / .env.staging; leave unset to use the file
+
+name: Shared - Frontend (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      # ============================================================================================
+      # WHERE THE TEST AND BUILD RUN (one place): a JSON list of runner labels.
+      # Default: your own Windows runner (the labels of the deploy job), so GitHub bills no runner minutes.
+      # '["windows-latest"]' would use a GitHub-hosted machine again, billed per minute
+      # on a private repository (Windows at twice the Linux rate). Windows only: the steps run in Windows PowerShell.
+      # ============================================================================================
+      runner:
+        description: 'JSON list of runner labels for the test and build job: ["self-hosted","windows"] (default) or a GitHub-hosted one such as ["windows-latest"]'
+        required: false
+        type: string
+        default: '["self-hosted","windows"]'
+      # ============================================================================================
+      # CHANGE THE ENVIRONMENT HERE (one place, applies to every frontend app):
+      #   pilot    -> npm run build:pilot    (uses .env.pilot of each app)   GitHub environment: pilot
+      #   staging  -> npm run build:staging  (uses .env.staging)             GitHub environment: staging
+      #   live     -> npm run build:live     (uses .env.live + LIVE_VITE_API_BASE_URL)  GitHub environment: live
+      # The server folders (target:) in frontend-{app}.yml must belong to the same environment.
+      # ============================================================================================
+      mode:
+        description: 'Build and deployment environment: pilot, staging or live'
+        required: false
+        type: string
+        default: 'pilot'
+      app:
+        description: 'Folder under Source/Frontend, e.g. diocese'
+        required: true
+        type: string
+      target:
+        description: 'Server folder under C:\Inetpub\vhosts\newoptionc. Empty = built and checked but not deployed'
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  # ---------------------------------------------------------------- CHECK, THEN LIVE BUILD
+  build:
+    name: Check and build ${{ inputs.app }}
+    # a pull request is only tested and built when it comes from dev of THIS repository (the dev -> master pull request); any other
+    # pull request skips this job. The job runs on the self-hosted server, so a pull request from a fork (even from a branch also
+    # named dev) must never run its code there: hence the repository check.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        # Windows PowerShell 5.1: part of every Windows machine, so the self-hosted server needs no Git Bash.
+        # A native command (npm) does not stop the script when it fails: every one is followed by a $LASTEXITCODE check.
+        shell: powershell
+        working-directory: Source/Frontend/${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: Source/Frontend/${{ inputs.app }}/.nvmrc
+          cache: npm
+          cache-dependency-path: Source/Frontend/${{ inputs.app }}/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "npm ci failed ($LASTEXITCODE)" }
+
+      # 1. CHECK - nothing below runs when it fails
+      - name: Typecheck, lint and build (npm run check)
+        run: |
+          npm run check
+          if ($LASTEXITCODE -ne 0) { throw "npm run check failed ($LASTEXITCODE)" }
+
+      # 2. ENVIRONMENT BUILD (mode: pilot, staging or live) - only reached when the check passed
+      - name: Build (${{ inputs.mode }})
+        env:
+          MODE: ${{ inputs.mode }}
+          # Optional overrides. Pilot and staging normally need none: the API URL is in .env.pilot / .env.staging.
+          # Live must have LIVE_VITE_API_BASE_URL, because .env.live only holds placeholders.
+          LIVE_API: ${{ vars.LIVE_VITE_API_BASE_URL }}
+          LIVE_DOC: ${{ vars.LIVE_VITE_DOC_BASE_URL }}
+          PILOT_API: ${{ vars.PILOT_VITE_API_BASE_URL }}
+          PILOT_DOC: ${{ vars.PILOT_VITE_DOC_BASE_URL }}
+          STAGING_API: ${{ vars.STAGING_VITE_API_BASE_URL }}
+          STAGING_DOC: ${{ vars.STAGING_VITE_DOC_BASE_URL }}
+        run: |
+          $mode = $env:MODE
+          switch -CaseSensitive ($mode) {
+            'pilot'   { $api = $env:PILOT_API;   $doc = $env:PILOT_DOC }
+            'staging' { $api = $env:STAGING_API; $doc = $env:STAGING_DOC }
+            'live'    {
+              $api = $env:LIVE_API; $doc = $env:LIVE_DOC
+              if (-not $api) {
+                Write-Host '::error::Repository variable LIVE_VITE_API_BASE_URL (public gateway URL of the Live frontends) is not set.'
+                exit 1
+              }
+              if (-not $doc) { $doc = ($api -replace '/$', '') + '/' }
+            }
+            default {
+              Write-Host "::error::Unknown mode '$mode' (use pilot, staging or live)."
+              exit 1
+            }
+          }
+          # a value set here wins over the .env.{mode} file; an empty one must not be set (it would blank the file value)
+          if ($api) { $env:VITE_API_BASE_URL = $api }
+          if ($doc) { $env:VITE_DOC_BASE_URL = $doc }
+          if (Test-Path dist) { Remove-Item dist -Recurse -Force }
+          npm run "build:$mode"
+          if ($LASTEXITCODE -ne 0) { throw "npm run build:$mode failed ($LASTEXITCODE)" }
+          # The code itself carries a fallback (http://localhost:5080) that is always in the bundle, so the bundle is not checked for the
+          # absence of localhost. It is checked for the API URL of this environment: the variable, else VITE_API_BASE_URL of .env.$mode.
+          $expected = $api
+          if (-not $expected -and (Test-Path ".env.$mode")) {
+            $line = Get-Content ".env.$mode" | Where-Object { $_ -match '^VITE_API_BASE_URL=' } | Select-Object -First 1
+            if ($line) { $expected = ($line -split '=', 2)[1].Trim() }
+          }
+          if (-not $expected -or $expected -match 'example\.(org|com)|localhost') {
+            Write-Host "::error::The $mode build has no real API URL (VITE_API_BASE_URL is empty, a placeholder or localhost)."
+            exit 1
+          }
+          $hit = Get-ChildItem dist -Recurse -File | Select-String -SimpleMatch -CaseSensitive -Pattern $expected -List | Select-Object -First 1
+          if (-not $hit) {
+            Write-Host "::error::The $mode build does not contain the API URL $expected."
+            exit 1
+          }
+          if (-not (Test-Path dist\index.html) -or -not (Test-Path dist\web.config)) { throw 'dist\index.html or dist\web.config is missing.' }
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-${{ inputs.app }}
+          path: Source/Frontend/${{ inputs.app }}/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---------------------------------------------------------------- DEPLOY
+  deploy:
+    name: Deploy ${{ inputs.app }} to IIS (${{ inputs.mode }})
+    needs: build
+    if: github.event_name != 'pull_request' && inputs.target != ''
+    runs-on: [self-hosted, windows]
+    environment: ${{ inputs.mode }}   # GitHub environment pilot, staging or live: add required reviewers to approve every deployment
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-frontend-${{ inputs.app }}
+      cancel-in-progress: false
+    steps:
+      - name: Clean the work folder
+        shell: powershell
+        run: Remove-Item -Recurse -Force package -ErrorAction SilentlyContinue
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-${{ inputs.app }}
+          path: package
+
+      - name: Deploy to IIS
+        shell: powershell
+        env:
+          COMPONENT: ${{ inputs.app }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base        = 'C:\Inetpub\vhosts\newoptionc'
+          $name        = $env:COMPONENT
+          $target      = Join-Path $base $env:TARGET
+          $source      = Join-Path $PWD 'package'
+          $backupRoot  = Join-Path $base "_deploy_backups\frontend-$name"
+          $backup      = Join-Path $backupRoot $env:GITHUB_RUN_NUMBER
+          $keepBackups = 2          # the 2 newest backups: this deployment's (the version live before it) and the one before; older ones are deleted
+
+          if (-not (Test-Path (Join-Path $source 'index.html'))) { throw "Package not found or incomplete: $source" }
+          if (-not (Test-Path $target)) { throw "Folder not found on server: $target" }
+
+          # robocopy exit codes 0-7 are success, 8 and above are failures
+          function Invoke-Copy([string]$from, [string]$to) {
+            $rcArgs = @($from, $to, '/MIR', '/R:2', '/W:3', '/NFL', '/NDL', '/NP')
+            & robocopy @rcArgs | Out-Host
+            if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE): $from -> $to" }
+          }
+
+          Write-Host "=== backup $name ==="
+          Invoke-Copy $target $backup
+
+          $failed = $false
+          try {
+            Write-Host "=== $name -> $target ==="
+            Invoke-Copy $source $target
+          }
+          catch {
+            Write-Host "::error::$_"
+            $failed = $true
+            Write-Host "=== rollback: restoring the backup of $name ==="
+            try { Invoke-Copy $backup $target }
+            catch { Write-Host "::error::Rollback failed for ${name}: $_ (backup: $backup)" }
+          }
+
+          if (Test-Path $backupRoot) {
+            Get-ChildItem $backupRoot -Directory |
+              Sort-Object { [int]($_.Name -replace '\D', '0') } -Descending |
+              Select-Object -Skip $keepBackups |
+              Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+          if ($failed) { exit 1 }
+          Write-Host "Deployed: $name"
+          exit 0

@@ -76,6 +76,17 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Tells whether a plain-text value (a title, a name) carries HTML markup: an opening, closing or self-closing tag such as &lt;b&gt;, &lt;/p&gt; or
+        /// &lt;img src=x&gt;, or an HTML comment. A lone "&lt;" or "&gt;" as in "a &lt; b" is not markup. Used by the rule that refuses markup in a plain-text field.
+        /// </summary>
+        /// <param name="text">The text, or null.</param>
+        /// <returns>True when the text holds a tag or a comment; false for null, empty or plain text.</returns>
+        public static bool HasMarkup(string? text)
+        {
+            return !string.IsNullOrEmpty(text) && Regex.IsMatch(text, @"<\s*/?\s*[a-zA-Z][^<>]*>|<!--", RegexOptions.None, TimeSpan.FromSeconds(1));
+        }
+
+        /// <summary>
         /// Tells whether rich text holds any text once its tags are removed (an emptied editor leaves "&lt;p&gt;&lt;br&gt;&lt;/p&gt;"): the required rule of a
         /// rich-text field.
         /// </summary>
@@ -90,6 +101,22 @@ namespace CatholicConnect.Unified
 
             string text = WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]*>", " ", RegexOptions.None, TimeSpan.FromSeconds(1)));
             return !string.IsNullOrWhiteSpace(text);
+        }
+
+        /// <summary>
+        /// Counts the characters of text in rich text, the way the editor's counter in the browser counts them: the tags are not counted and a character
+        /// reference (&amp;lt;, &amp;nbsp;) counts as the one character it stands for. Used by the length rule of a rich-text field (1,000 characters).
+        /// </summary>
+        /// <param name="html">The HTML, or null.</param>
+        /// <returns>The number of characters of text; 0 when the input is null or empty.</returns>
+        public static int RichTextLength(string? html)
+        {
+            if (string.IsNullOrEmpty(html))
+            {
+                return 0;
+            }
+
+            return WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]*>", string.Empty, RegexOptions.None, TimeSpan.FromSeconds(1))).Length;
         }
 
         /// <summary>

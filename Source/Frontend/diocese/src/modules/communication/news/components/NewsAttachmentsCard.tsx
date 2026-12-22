@@ -3,7 +3,7 @@ import { FileDown, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FileDropzone, FormSection } from '@app/components/formControls'
+import { FileDropzone } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
 import { ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -29,7 +29,7 @@ export interface NewsAttachmentsCardProps {
 }
 
 /**
- * The attachments of a news item: PDF files of at most 10 MB, at most 10, downloaded through the API with the token (never a bare URL). On the form a writer
+ * The attachments of a news item: PDF files of at most 1 MB, at most 10, downloaded through the API with the token (never a bare URL). On the form a writer
  * queues new ones (sent by Save) and deletes a stored one at once after a confirmation. Read only on the view page.
  */
 export function NewsAttachmentsCard({ newsId, attachments, canWrite, pageTitle, level = 'primary', queued, onQueue, busy = false }: NewsAttachmentsCardProps) {
@@ -89,7 +89,7 @@ export function NewsAttachmentsCard({ newsId, attachments, canWrite, pageTitle, 
   const body: ReactNode = (
     <>
       <Stack gap={4}>
-        <Show when={attachments.length === 0}>
+        <Show when={attachments.length === 0 && level === 'primary'}>
           <Text id="txtNoNewsAttachments" tone="muted">No Attachments Yet.</Text>
         </Show>
         <Show when={attachments.length !== 0}>
@@ -123,7 +123,7 @@ export function NewsAttachmentsCard({ newsId, attachments, canWrite, pageTitle, 
     </>
   )
   return level === 'secondary'
-    ? <FormSection id="sectionNewsAttachments" title="Attachments" description={description} level="secondary">{body}</FormSection>
+    ? body
     : <PrimaryCard id="sectionNewsAttachments" title="Attachments" description={description}>{body}</PrimaryCard>
   //#endregion
 }

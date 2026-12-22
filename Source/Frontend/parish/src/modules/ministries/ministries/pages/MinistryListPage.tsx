@@ -16,7 +16,7 @@ import { MINISTRY_KINDS, ministryKindFromPath, toMinistryQuery } from '../utils/
 /**
  * Councils, Associations and Communities (legacy "Council", "Groups And Associations", "Communities"): the ministries of the page's kind in the signed-in
  * user's parish, paged, searched (prefix of the name) and sorted on the server (the column ids are the sort keys the API whitelists: `name`, `establishedOn`,
- * `status`), with the active directors and the number of active members. The kind comes from the route. A delete removes the members, meetings and activities with the ministry (script 944).
+ * `status`), with the active directors and the number of active members. The kind comes from the route. A delete removes the members, meetings and activities with the ministry (script 951).
  */
 export default function MinistryListPage() {
   const { pathname } = useLocation()

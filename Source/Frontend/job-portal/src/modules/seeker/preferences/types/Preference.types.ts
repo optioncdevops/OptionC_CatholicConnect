@@ -5,8 +5,8 @@ export interface PreferenceOption {
 }
 
 /**
- * A place the seeker would work in (`places[]` of `Preference/GetPreferences`, a row of `Preference/GetPreferencePlaces`). `kind`: 1 Diocese, 2 Vicariate
- * (shown as Deanery), 3 Parish. `parentName`: the diocese of a vicariate, "vicariate, diocese" of a parish, else null.
+ * A place the seeker would work in (`places[]` of `Preference/GetPreferences`, a row of `Preference/GetPreferencePlaces`). `kind`: 1 Diocese, 3 Parish,
+ * 4 School. `parentName`: the diocese of a parish, "parish, diocese" of a school, else null.
  */
 export interface PreferencePlace {
   kind: number
@@ -28,7 +28,7 @@ export interface SeekerPreferences {
   }
 }
 
-/** The query of the place search (`Preference/GetPreferencePlaces`): a kind, a name prefix, optionally a diocese for deaneries and parishes, paged. */
+/** The query of the place search (`Preference/GetPreferencePlaces`): a kind, a name prefix, optionally a diocese for parishes and schools, paged. */
 export interface PreferencePlaceQuery {
   placeKind: number
   search?: string

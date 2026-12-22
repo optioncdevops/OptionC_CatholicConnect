@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hasMarkup } from '@app/utilities/richText'
 
 /*
  * Form rules of the custom report builder: a preview of the API validators (`SaveCustomReportDTOValidator`, `UpdateCustomReportDTOValidator`, `RunCustomReportQueryValidator`,
@@ -11,6 +12,7 @@ export const CUSTOM_REPORT_FIELD_LIMITS = Object.freeze({ name: 100, description
 
 /** The texts of the form rules: Title Case sentences that name the field, the same as the server's where it has one. */
 export const CUSTOM_REPORT_MESSAGES = Object.freeze({
+  nameHasMarkup: 'Report Name Cannot Contain HTML Tags.',
   typeRequired: 'Report Type Is Required.',
   nameRequired: 'Report Name Is Required.',
   nameTooLong: 'Report Name Is Too Long.',
@@ -23,7 +25,7 @@ export const CUSTOM_REPORT_MESSAGES = Object.freeze({
 /** The schema of the builder form: the type, the name (100) and between 1 and 40 different columns are required; the description (500) is optional. */
 export const customReportSchema = z.object({
   typeId: z.string().min(1, CUSTOM_REPORT_MESSAGES.typeRequired),
-  name: z.string().trim().min(1, CUSTOM_REPORT_MESSAGES.nameRequired).max(CUSTOM_REPORT_FIELD_LIMITS.name, CUSTOM_REPORT_MESSAGES.nameTooLong),
+  name: z.string().trim().min(1, CUSTOM_REPORT_MESSAGES.nameRequired).max(CUSTOM_REPORT_FIELD_LIMITS.name, CUSTOM_REPORT_MESSAGES.nameTooLong).refine((value) => !hasMarkup(value), CUSTOM_REPORT_MESSAGES.nameHasMarkup),
   description: z.string().trim().max(CUSTOM_REPORT_FIELD_LIMITS.description, CUSTOM_REPORT_MESSAGES.descriptionTooLong),
   columnIds: z
     .array(z.string())

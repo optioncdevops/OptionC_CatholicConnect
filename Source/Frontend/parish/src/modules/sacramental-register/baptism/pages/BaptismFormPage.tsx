@@ -121,11 +121,9 @@ export default function BaptismFormPage() {
       <Form id="formBaptism" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Person" description="Choose a member of the parish, or leave Member empty and type the details of a non-member.">
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <Show when={access.canWrite}>
-              <FormSpan>
-                <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
-              </FormSpan>
+              <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
             </Show>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtBaptismCode" name="code" label="Baptism Code" required={codeRequired} disabled={isEdit} placeholder="Enter baptism code" maxLength={BAPTISM_FIELD_LIMITS.code} />
@@ -142,7 +140,7 @@ export default function BaptismFormPage() {
         </FormSection>
 
         <FormSection id="sectionBaptism" title="Baptism">
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="txtBaptismName" name="baptismName" label="Baptism Name" required placeholder="Enter baptism name" maxLength={BAPTISM_FIELD_LIMITS.name} />
             <FormTextField control={control} id="dtpBaptismDate" name="baptismDate" label="Date Of Baptism" type="date" required placeholder="Select date of baptism" min={dateOfBirth || undefined} max={today} />
             <FormTextField control={control} id="txtPlace" name="place" label="Place Of Baptism" required placeholder="Enter place of baptism" maxLength={BAPTISM_FIELD_LIMITS.personName} />
@@ -153,16 +151,16 @@ export default function BaptismFormPage() {
         </FormSection>
 
         <FormSection id="sectionRegister" title="Register">
-          <FormGrid cols={3}>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="txtBookNumber" name="bookNumber" label="Book Number" placeholder="Enter book number" maxLength={BAPTISM_FIELD_LIMITS.book} />
             <FormTextField control={control} id="txtBookPage" name="bookPage" label="Page Number" placeholder="Enter page number" maxLength={BAPTISM_FIELD_LIMITS.book} />
             <FormTextField control={control} id="txtEntryNumber" name="entryNumber" label="Entry Number" placeholder="Enter entry number" maxLength={BAPTISM_FIELD_LIMITS.book} />
           </FormGrid>
-          <FormGrid>
-            <FormSpan>
+          <FormGrid cols={4} compact>
+            <FormSpan span={2}>
               <FormTextarea control={control} id="txtaNotations" name="notations" label="Notations" placeholder="Enter notations" rows={3} maxLength={BAPTISM_FIELD_LIMITS.notations} />
             </FormSpan>
-            <FormSpan>
+            <FormSpan span={2}>
               <FormTextarea control={control} id="txtaRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={3} maxLength={BAPTISM_FIELD_LIMITS.remarks} />
             </FormSpan>
           </FormGrid>

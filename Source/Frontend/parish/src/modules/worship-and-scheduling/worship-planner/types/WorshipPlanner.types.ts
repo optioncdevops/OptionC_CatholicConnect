@@ -55,16 +55,6 @@ export interface WorshipSetting extends WorshipDefaultTimes {
 /** The query of the services and templates grids. */
 export type WorshipServiceQuery = PageQuery
 
-/** How Worship Services shows the services: a grid of cards (the default) or the table. */
-export type WorshipServiceListView = 'cards' | 'table'
-
-/** One order the card view offers: the key of its select option, its label and the table sort it sets (`serviceDate` or `title`, the keys the API whitelists). */
-export interface WorshipServiceCardSort {
-  value: string
-  label: string
-  sorting: { id: string; desc: boolean }
-}
-
 /** What the service form received in `location.state`: the service to edit, or the service or template to copy, and the tab to open. */
 export interface WorshipServiceRouteState {
   id?: number

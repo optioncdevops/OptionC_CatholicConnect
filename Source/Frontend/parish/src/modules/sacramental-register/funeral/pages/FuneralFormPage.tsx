@@ -120,11 +120,9 @@ export default function FuneralFormPage() {
       <Form id="formFuneral" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Deceased" description="Choose a member of the parish (the member and the sign-in account become inactive), or leave Member empty and type the details of a non-member.">
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <Show when={access.canWrite}>
-              <FormSpan>
-                <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
-              </FormSpan>
+              <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
             </Show>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtFuneralCode" name="code" label="Funeral Code" required={codeRequired} disabled={isEdit} placeholder="Enter funeral code" maxLength={FUNERAL_FIELD_LIMITS.code} />
@@ -137,7 +135,7 @@ export default function FuneralFormPage() {
         </FormSection>
 
         <FormSection id="sectionDeath" title="Death And Burial">
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="dtpDateOfDeath" name="dateOfDeath" label="Date Of Death" type="date" required placeholder="Select date of death" max={today} />
             <FormTextField control={control} id="txtPlaceOfDeath" name="placeOfDeath" label="Place Of Death" required placeholder="Enter place of death" maxLength={FUNERAL_FIELD_LIMITS.personName} />
             <FormTextField control={control} id="txtCauseOfDeath" name="causeOfDeath" label="Cause Of Death" placeholder="Enter cause of death" maxLength={FUNERAL_FIELD_LIMITS.personName} />
@@ -149,16 +147,16 @@ export default function FuneralFormPage() {
         </FormSection>
 
         <FormSection id="sectionRegister" title="Register">
-          <FormGrid cols={3}>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="txtBookNumber" name="bookNumber" label="Book Number" placeholder="Enter book number" maxLength={FUNERAL_FIELD_LIMITS.book} />
             <FormTextField control={control} id="txtBookPage" name="bookPage" label="Page Number" placeholder="Enter page number" maxLength={FUNERAL_FIELD_LIMITS.book} />
             <FormTextField control={control} id="txtEntryNumber" name="entryNumber" label="Entry Number" placeholder="Enter entry number" maxLength={FUNERAL_FIELD_LIMITS.book} />
           </FormGrid>
-          <FormGrid>
-            <FormSpan>
+          <FormGrid cols={4} compact>
+            <FormSpan span={2}>
               <FormTextarea control={control} id="txtaNotations" name="notations" label="Notations" placeholder="Enter notations" rows={3} maxLength={FUNERAL_FIELD_LIMITS.notations} />
             </FormSpan>
-            <FormSpan>
+            <FormSpan span={2}>
               <FormTextarea control={control} id="txtaRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={3} maxLength={FUNERAL_FIELD_LIMITS.remarks} />
             </FormSpan>
           </FormGrid>

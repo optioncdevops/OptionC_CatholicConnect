@@ -1,18 +1,17 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Eye, Megaphone, Pencil, Plus, Trash2, Video } from '@app/components/icons/fontAwesome'
-import type { ColumnDef } from '@tanstack/react-table'
+﻿import { useMemo, useState } from 'react'
+import { CalendarCheck, CalendarDays, CircleCheck, Clock, Pencil, Play, Plus, Tag, Trash2, Video } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, RowActionsMenu, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, TextLink } from '@app/components/ui'
+import { Grow, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, IconBadge, IconButton, Skeleton, TertiaryCard, TextLink } from '@app/components/ui'
 import { Card } from '@app/components/workspace'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
-import { useDeleteLivestreamEvent, useGoLiveLivestream, useLivestreamEvents } from '../../hooks/usePrayerContent'
+import { useDeleteLivestreamEvent, useLivestreamEvents } from '../../hooks/usePrayerContent'
 import type { LivestreamEventRow } from '../../types/PrayerContent.types'
-import { isAccessDenied, localTimeZoneLabel, toPrayerContentQuery } from '../../utils/prayerContentUtils'
+import { isAccessDenied, livestreamStage, livestreamWhen, localTimeZoneLabel, type LivestreamStage } from '../../utils/prayerContentUtils'
 import { ContentDetailModal } from './ContentDetailModal'
+import { CONTENT_DEFAULT_PAGE_SIZE, ContentPager } from './ContentPager'
 import { LivestreamEventModal } from './LivestreamEventModal'
 
 interface LivestreamEventsSectionProps {
@@ -20,36 +19,34 @@ interface LivestreamEventsSectionProps {
   canWrite: boolean
 }
 
-/** Livestream Events: Title, Starts At, Ends At, Tag, local time zone display context, stream/replay links in detail/edit, and Notify Subscribers confirmation. */
+/** The look of each stage: its badge text and tone, and the icon and tint of the tile before the title. */
+const STAGE: Record<LivestreamStage, { label: string; tone: 'danger' | 'success' | 'neutral'; icon: typeof Video; tile: 'danger' | 'success' | 'info' }> = {
+  live: { label: 'Live Now', tone: 'danger', icon: Video, tile: 'danger' },
+  upcoming: { label: 'Upcoming', tone: 'success', icon: CalendarCheck, tile: 'success' },
+  completed: { label: 'Completed', tone: 'neutral', icon: CircleCheck, tile: 'info' },
+}
+
+/**
+ * Livestream Events as one row per broadcast, newest first: a stage tile (Live Now, Upcoming or Completed), the title, the date, the time range and the tag,
+ * then View, Edit and Delete; a pager with the row count and the rows per page at the bottom.
+ */
 export function LivestreamEventsSection({ pageTitle, canWrite }: LivestreamEventsSectionProps) {
   //#region Hooks
   const remove = useDeleteLivestreamEvent()
-  const notifySubscribers = useGoLiveLivestream()
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [pageIndex, setPageIndex] = useState(0)
+  const [pageSize, setPageSize] = useState(CONTENT_DEFAULT_PAGE_SIZE)
   const [viewing, setViewing] = useState<LivestreamEventRow | null>(null)
   const [editing, setEditing] = useState<LivestreamEventRow | null>(null)
   const [adding, setAdding] = useState(false)
   const [toDelete, setToDelete] = useState<LivestreamEventRow | null>(null)
-  const [toNotify, setToNotify] = useState<LivestreamEventRow | null>(null)
-  const [notifyError, setNotifyError] = useState<string>()
-  const { data, isLoading, isFetching, error } = useLivestreamEvents(toPrayerContentQuery(state))
+  const { data, isLoading, error } = useLivestreamEvents({ pageNumber: pageIndex + 1, pageSize, sortBy: 'startsAt', sortDescending: true })
   const timeZone = useMemo(() => localTimeZoneLabel(), [])
   //#endregion
 
   //#region Functions
-  const rowActions = useCallback((row: LivestreamEventRow): RowActionItem[] => [
-    { key: 'view', id: 'menuItemViewLivestreamEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewing(row) } },
-    ...(canWrite
-      ? [
-          { key: 'edit', id: 'menuItemEditLivestreamEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(row) } },
-          { key: 'delete', id: 'menuItemDeleteLivestreamEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-          { key: 'notify', id: 'menuItemGoLiveLivestreamEvent', label: 'Notify Subscribers', icon: <Icon as={Megaphone} />, menuOnly: true, onSelect: () => { setToNotify(row) } },
-        ]
-      : []),
-  ], [canWrite])
   //#endregion
 
   //#region Handlers
@@ -59,44 +56,17 @@ export function LivestreamEventsSection({ pageTitle, canWrite }: LivestreamEvent
       onSuccess: (result) => {
         notify.result(pageTitle, result)
         setToDelete(null)
-        if (data?.items.length === 1 && state.pageIndex > 0) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
+        if (data?.items.length === 1 && pageIndex > 0) setPageIndex((current) => current - 1)
       },
       onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
     })
   }
 
-  const closeNotify = () => {
-    setToNotify(null)
-    setNotifyError(undefined)
-  }
-
-  const confirmNotify = () => {
-    if (!toNotify) return
-    setNotifyError(undefined)
-    notifySubscribers.mutate(toNotify.id, {
-      onSuccess: (result) => { notify.result(pageTitle, result); closeNotify() },
-      onError: (e) => { setNotifyError(errorMessage(e)) },
-    })
-  }
-  //#endregion
-
-  //#region Columns
-  const columns = useMemo<ColumnDef<LivestreamEventRow>[]>(() => [
-    { id: 'title', header: 'Title', accessorKey: 'title' },
-    { id: 'startsAt', header: 'Starts At', accessorFn: (row) => formatUtcDateTime(row.startsAt) },
-    { id: 'endsAt', header: 'Ends At', accessorFn: (row) => formatUtcDateTime(row.endsAt), enableSorting: false },
-    {
-      id: 'tag',
-      header: 'Tag',
-      accessorFn: (row) => row.tag ?? '-',
-      enableSorting: false,
-      cell: ({ row }) => (row.original.tag ? <Badge tone="primary">{row.original.tag}</Badge> : <Text tone="muted">-</Text>),
-    },
-    actionsColumn<LivestreamEventRow>(rowActions, (row) => row.title),
-  ], [rowActions])
   //#endregion
 
   //#region Render
+  const items = data?.items ?? []
+  const total = data?.totalCount ?? 0
   return (
     <Stack gap={4}>
       <Show when={error}>
@@ -109,41 +79,55 @@ export function LivestreamEventsSection({ pageTitle, canWrite }: LivestreamEvent
           description={`Scheduled broadcasts shown in local time (${timeZone}); stream and replay links appear in View or Edit.`}
           icon={<Icon as={Video} />}
           header="band"
-          actions={canWrite ? <Button id="btnAddLivestreamEvent" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add</Button> : undefined}
+          actions={canWrite ? <Button id="btnAddLivestreamEvent" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Event</Button> : undefined}
         >
-          <DataTable
-            id="tblLivestreamEvents"
-            embedded
-            columns={columns}
-            data={data?.items ?? []}
-            getRowId={(row) => String(row.id)}
-            onRowClick={(row) => { setViewing(row) }}
-            loading={isLoading || isFetching}
-            exportFileName="livestream-events"
-            emptyTitle="No Livestream Events"
-            emptyDescription="Add the broadcasts members see on the Livestream & Videos tab."
-            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-            mobileCard={(row) => (
-              <Stack gap={2}>
-                <Row justify="between" align="start" gap={2}>
-                  <Text weight="semibold">{row.title}</Text>
-                  {row.tag ? <Badge tone="primary">{row.tag}</Badge> : null}
-                </Row>
-                <Stack gap={0}>
-                  <Text size="xs" tone="muted">{`Starts: ${formatUtcDateTime(row.startsAt)} (${timeZone})`}</Text>
-                  <Text size="xs" tone="muted">{`Ends: ${formatUtcDateTime(row.endsAt)}`}</Text>
-                </Stack>
-                <Row justify="end">
-                  <RowActionsMenu
-                    rowDomId={`tblLivestreamEventsRow${intToText(row.id)}`}
-                    suffix={intToText(row.id)}
-                    rowLabel={row.title}
-                    items={rowActions(row)}
-                  />
-                </Row>
-              </Stack>
-            )}
-          />
+          <Stack gap={3}>
+            <Show when={isLoading}><Skeleton height="lg" /></Show>
+            <Show when={!isLoading && !error && items.length === 0}>
+              <EmptyState title="No Livestream Events" description="Add the broadcasts members see on the Livestream & Videos tab." icon={<Icon as={Video} />} />
+            </Show>
+            {items.map((row) => {
+              const stage = STAGE[livestreamStage(row)]
+              const when = livestreamWhen(row)
+              const key = intToText(row.id)
+              return (
+                <TertiaryCard key={row.id} id={`cardLivestreamEvent${key}`}>
+                  <Row gap={4} wrap>
+                    <IconBadge icon={<Icon as={stage.icon} />} tone={stage.tile} size="xl" />
+                    <Grow>
+                      <Stack gap={1}>
+                        <Row gap={2} wrap>
+                          <Text weight="semibold">{row.title}</Text>
+                          <Badge tone={stage.tone}>{stage.label}</Badge>
+                        </Row>
+                        <Row gap={4} wrap>
+                          <Row gap={2}>
+                            <Icon as={CalendarDays} size="sm" />
+                            <Text size="sm" tone="muted">{when.date}</Text>
+                          </Row>
+                          <Row gap={2}>
+                            <Icon as={Clock} size="sm" />
+                            <Text size="sm" tone="muted">{when.time}</Text>
+                          </Row>
+                          <Show when={Boolean(row.tag)}>
+                            <Badge tone="primary"><Icon as={Tag} size="xs" /> {row.tag}</Badge>
+                          </Show>
+                        </Row>
+                      </Stack>
+                    </Grow>
+                    <Row gap={2}>
+                      <Button id={`btnViewLivestreamEvent${key}`} size="sm" variant="outline" startIcon={<Icon as={Play} size="sm" />} onClick={() => { setViewing(row) }}>View</Button>
+                      <Show when={canWrite}>
+                        <Button id={`btnEditLivestreamEvent${key}`} size="sm" variant="outline" startIcon={<Icon as={Pencil} size="sm" />} onClick={() => { setEditing(row) }}>Edit</Button>
+                        <IconButton id={`ibtnDeleteLivestreamEvent${key}`} label={`Delete ${row.title}`} tip="Delete" tone="danger" icon={<Icon as={Trash2} size="sm" />} onClick={() => { setToDelete(row) }} />
+                      </Show>
+                    </Row>
+                  </Row>
+                </TertiaryCard>
+              )
+            })}
+            <ContentPager id="pgLivestreamEvents" noun="events" pageIndex={pageIndex} pageSize={pageSize} total={total} onPageChange={setPageIndex} onPageSizeChange={(size) => { setPageSize(size); setPageIndex(0) }} />
+          </Stack>
         </Card>
       </Show>
       {viewing ? (
@@ -175,25 +159,6 @@ export function LivestreamEventsSection({ pageTitle, canWrite }: LivestreamEvent
       {adding ? <LivestreamEventModal pageTitle={pageTitle} row={null} onClose={() => { setAdding(false) }} /> : null}
       {editing ? <LivestreamEventModal pageTitle={pageTitle} row={editing} onClose={() => { setEditing(null) }} /> : null}
       <ConfirmDialog
-        id="dlgGoLiveLivestreamEvent"
-        open={toNotify !== null}
-        title="Notify Subscribers"
-        message={(
-          <Stack gap={2}>
-            <Text>Send an in-app bell notification to parishioners who requested a reminder for this livestream event?</Text>
-            <Show when={notifyError}>
-              <Alert tone="danger" title={pageTitle}>{notifyError}</Alert>
-            </Show>
-          </Stack>
-        )}
-        recordName={toNotify?.title}
-        confirmLabel="Notify Subscribers"
-        tone="primary"
-        loading={notifySubscribers.isPending}
-        onConfirm={confirmNotify}
-        onCancel={closeNotify}
-      />
-      <ConfirmDialog
         id="dlgDeleteLivestreamEvent"
         open={toDelete !== null}
         title="Delete Livestream Event"
@@ -209,3 +174,13 @@ export function LivestreamEventsSection({ pageTitle, canWrite }: LivestreamEvent
   )
   //#endregion
 }
+
+
+
+
+
+
+
+
+
+

@@ -128,7 +128,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProgram
         /// Purpose: The delete action of the grid.
         /// Request Flow: IParishProgramService.DeleteProgramAsync() -> IParishProgramRepository.DeleteAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy (the legacy deleted by bare id); the activities of the program are deleted in the same transaction (script 944).
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy (the legacy deleted by bare id); the activities of the program are deleted in the same transaction (script 951).
         /// Repository Interaction: Runs StoredProcedure.ParishProgramManage with ActionId DefaultNumber.Three (delete) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a ParishProgramSaveStatus.
         /// </remarks>

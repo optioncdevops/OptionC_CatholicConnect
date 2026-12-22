@@ -1,12 +1,13 @@
 import { useCallback, useMemo } from 'react'
-import { Ban, CircleCheck, CircleX, Eye, Layers, Pencil, Plus, Settings, Store, TriangleAlert } from '@app/components/icons/fontAwesome'
+import { Ban, CircleCheck, CircleX, Layers, Pencil, Plus, Store, TriangleAlert } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DonutChartCard } from '@app/components/charts'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Row, Show, StatCard, Stack, Text } from '@app/components/layout'
+import { FigureBand } from '@app/components/portal'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, ProgressBar } from '@app/components/ui'
 import { formatUsDateTime } from '@app/utilities/dateFormat'
 import { useStoreOverview, useUpdateStoreItemStatus } from '../../hooks/useVirtualStore'
@@ -21,18 +22,16 @@ const RECENT_ITEM_COUNT = 5
 
 export interface StoreOverviewTabProps {
   pageTitle: string
-  /** True with a right on the Store Settings feature (118): the Store Settings quick action is shown. */
-  canOpenSettings: boolean
-  /** True with a right on the Store Inventory feature (119): the Update Stock quick action is shown. */
+  /** True with a right on the Store Inventory feature (119): the stock figures open the Inventory tab. */
   canOpenInventory: boolean
   onSelectTab: (tab: StoreStaffTab) => void
 }
 
 /**
- * The Parish Store tab of the staff page (the dashboard): six count cards, the store strip (name, location, hours, the in-person note), the Quick Actions, Items By
- * Availability (the donut with its legend), Items By Category (the bars) and the five Recently Modified Items (a click opens the item details) with a row menu (Edit, Publish or Unpublish).
+ * The Dashboard tab of the staff store page: a strip of five figures (each opens its tab), then Items By Availability, Items By Category and the five
+ * Recently Modified Items (a click opens the item details) with a row menu (Edit, Publish or Unpublish). A store without items shows one starting card instead.
  */
-export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory, onSelectTab }: StoreOverviewTabProps) {
+export function StoreOverviewTab({ pageTitle, canOpenInventory, onSelectTab }: StoreOverviewTabProps) {
   //#region Hooks
   const navigate = useNavigate()
   const overview = useStoreOverview()
@@ -74,62 +73,69 @@ export function StoreOverviewTab({ pageTitle, canOpenSettings, canOpenInventory,
   if (overview.error || !overview.data) return <Alert tone="danger" title={pageTitle}>{errorMessage(overview.error)}</Alert>
 
   const figures = overview.data
-  const widest = overviewCategoryMax(figures)
+  const stockTab: StoreStaffTab = canOpenInventory ? 'inventory' : 'items'
+  const stats = [
+    { id: 'cardStoreTotalItems', tone: 'primary' as const, label: 'Total Items', value: figures.totalItems, icon: Layers, tab: 'items' as const },
+    { id: 'cardStoreAvailableItems', tone: 'success' as const, label: 'Available Items', value: figures.availableItems, icon: Store, tab: 'items' as const },
+    { id: 'cardStoreLowStock', tone: 'warning' as const, label: 'Low Stock', value: figures.lowStockItems, icon: TriangleAlert, tab: stockTab },
+    { id: 'cardStoreOutOfStock', tone: 'danger' as const, label: 'Out Of Stock', value: figures.outOfStockItems, icon: CircleX, tab: stockTab },
+    { id: 'cardStoreDraftItems', tone: 'info' as const, label: 'Draft Items', value: figures.draftItems, icon: Pencil, tab: 'items' as const },
+  ]
   const recent = figures.recentItems.slice(0, RECENT_ITEM_COUNT)
+  const widest = overviewCategoryMax(figures)
+
   return (
-    <Stack gap={6}>
-      <Grid cols={4}>
-        <StatCard label="Total Items" value={String(figures.totalItems)} icon={<Icon as={Layers} />} tone="primary" />
-        <StatCard label="Available Items" value={String(figures.availableItems)} icon={<Icon as={Store} />} tone="info" />
-        <StatCard label="Low Stock" value={String(figures.lowStockItems)} icon={<Icon as={TriangleAlert} />} tone="warning" />
-        <StatCard label="Out Of Stock" value={String(figures.outOfStockItems)} icon={<Icon as={CircleX} />} tone="danger" />
-      </Grid>
-      <Grid cols={3}>
-        <PrimaryCard id="cardStoreQuickActions" title="Quick Actions">
-          <Stack gap={2}>
-            <Button id="btnQuickAddStoreItem" variant="outline" fullWidth startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-store-item') }}>Add New Item</Button>
-            <Button id="btnQuickManageStoreItems" variant="outline" fullWidth startIcon={<Icon as={Layers} />} onClick={() => { onSelectTab('items') }}>Manage Items</Button>
-            <Button id="btnQuickManageStoreCategories" variant="outline" fullWidth startIcon={<Icon as={Store} />} onClick={() => { onSelectTab('master') }}>Manage Categories</Button>
-            <Show when={canOpenInventory}>
-              <Button id="btnQuickUpdateStoreStock" variant="outline" fullWidth startIcon={<Icon as={Pencil} />} onClick={() => { onSelectTab('inventory') }}>Update Stock</Button>
-            </Show>
-            <Button id="btnQuickPublishStoreItems" variant="outline" fullWidth startIcon={<Icon as={Eye} />} onClick={() => { onSelectTab('items') }}>Publish / Unpublish</Button>
-            <Show when={canOpenSettings}>
-              <Button id="btnQuickStoreSettings" variant="outline" fullWidth startIcon={<Icon as={Settings} />} onClick={() => { void navigate(STORE_PATHS.settings) }}>Store Settings</Button>
-            </Show>
-          </Stack>
+    <Stack gap={4}>
+      <FigureBand
+        id="secStoreFigures"
+        items={stats.map((stat) => ({ id: stat.id, label: stat.label, value: String(stat.value), tone: stat.tone, zero: stat.value === 0, icon: <Icon as={stat.icon} />, onSelect: () => { onSelectTab(stat.tab) } }))}
+      />
+      <Show when={figures.totalItems === 0}>
+        <PrimaryCard id="cardStoreStart">
+          <EmptyState
+            title="No Items Yet"
+            description="Start with a category, then add your first item to the store."
+            icon={<Icon as={Store} />}
+            action={<Button id="btnStartStoreCategories" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { onSelectTab('master') }}>Add Category</Button>}
+          />
         </PrimaryCard>
-        <DonutChartCard title="Items By Availability" totalLabel="Items" data={overviewAvailabilityData(figures)} />
-        <PrimaryCard id="cardStoreItemsByCategory" title="Items By Category">
-          <Show when={figures.categories.length === 0}>
-            <EmptyState compact title="No Items Yet" description="Add a category and an item to see them here." />
-          </Show>
-          <Stack gap={3}>
-            {figures.categories.map((category) => (
-              <Stack key={category.id} gap={1}>
-                <Row gap={3} justify="between">
-                  <Text id={`txtStoreCategoryName${String(category.id)}`}>{category.name}</Text>
-                  <Text id={`txtStoreCategoryItems${String(category.id)}`} weight="semibold">{String(category.items)}</Text>
-                </Row>
-                <ProgressBar value={category.items} max={widest} tone="primary" />
-              </Stack>
-            ))}
-          </Stack>
+      </Show>
+      <Show when={figures.totalItems > 0}>
+        <Grid cols={2}>
+          <DonutChartCard title="Items By Availability" totalLabel="Items" data={overviewAvailabilityData(figures)} />
+          <PrimaryCard id="cardStoreItemsByCategory" title="Items By Category">
+            <Show when={figures.categories.length === 0}>
+              <EmptyState compact title="No Categories Yet" description="Add a category to group your items." />
+            </Show>
+            <Stack gap={3}>
+              {figures.categories.map((category) => (
+                <Stack key={category.id} gap={1}>
+                  <Row gap={3} justify="between">
+                    <Text id={`txtStoreCategoryName${String(category.id)}`}>{category.name}</Text>
+                    <Text id={`txtStoreCategoryItems${String(category.id)}`} weight="semibold">{String(category.items)}</Text>
+                  </Row>
+                  <ProgressBar value={category.items} max={widest} tone="primary" />
+                </Stack>
+              ))}
+            </Stack>
+          </PrimaryCard>
+        </Grid>
+        <PrimaryCard id="cardStoreRecentItems" title="Recently Modified Items" actions={<Button id="btnViewAllStoreItems" variant="outline" size="sm" onClick={() => { onSelectTab('items') }}>View All</Button>} flush>
+          <DataTable
+            id="tblStoreRecentItems"
+            columns={columns}
+            data={recent}
+            getRowId={(row) => String(row.id)}
+            embedded
+            searchable={false}
+            columnMenu={false}
+            onRowClick={(row) => { void navigate(STORE_PATHS.itemDetails, { state: { id: row.id } }) }}
+            hidePrint
+            emptyTitle="No Items Found"
+            emptyDescription="Add the first item to see it here."
+          />
         </PrimaryCard>
-      </Grid>
-      <PrimaryCard id="cardStoreRecentItems" title={`Recently Modified Items (${String(recent.length)})`} actions={<Button id="btnViewAllStoreItems" variant="outline" size="sm" onClick={() => { onSelectTab('items') }}>View All</Button>} flush>
-        <DataTable
-          id="tblStoreRecentItems"
-          columns={columns}
-          data={recent}
-          getRowId={(row) => String(row.id)}
-          embedded
-          onRowClick={(row) => { void navigate(STORE_PATHS.itemDetails, { state: { id: row.id } }) }}
-          hidePrint
-          emptyTitle="No Items Found"
-          emptyDescription="Add the first item to see it here."
-        />
-      </PrimaryCard>
+      </Show>
     </Stack>
   )
   //#endregion

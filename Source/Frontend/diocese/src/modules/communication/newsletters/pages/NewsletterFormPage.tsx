@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import {
   Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -50,6 +50,7 @@ export default function NewsletterFormPage() {
  */
 function NewsletterForm({ id }: { id: number | undefined }) {
   //#region Hooks
+  const isEdit = id !== undefined
   const navigate = useNavigate()
   const access = useFeatureAccess(NEWSLETTERS_PATH)
   const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
@@ -70,7 +71,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   //#region Form
   const storedIssueFile = issueFileOf(existing.data?.files ?? [])
   const hasIssueFile = storedIssueFile !== undefined
-  const schema = useMemo(() => newsletterSchema(hasIssueFile), [hasIssueFile])
+  const schema = useMemo(() => newsletterSchema(hasIssueFile, !isEdit), [hasIssueFile, isEdit])
   const values = useMemo(() => (existing.data ? toNewsletterFormValues(existing.data) : undefined), [existing.data])
   // A file sent or removed refetches the newsletter; `keepDirtyValues` keeps what was typed (and the files still queued) and not saved yet.
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<NewsletterFormValues>({ resolver: zodResolver(schema), defaultValues: emptyNewsletter(), values, resetOptions: { keepDirtyValues: true } })
@@ -164,7 +165,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
   const item = existing.data?.item
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Newsletter' : 'Add Newsletter'} />
       <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This newsletter is read only for you.</Alert> : undefined} id="formNewsletter" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNewsletter" title="Details">
@@ -178,7 +179,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
             <FormSelect control={control} id="ddlNewsletterPublication" name="publicationId" label="Publication" required placeholder="Select publication" options={publications} disabled={!canWrite}
               actionButton={canAddPublication ? <QuickAddButton id="ibtnAddNewsletterPublication" label="Add Publication" onClick={() => { setPublicationAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
             <FormTextField control={control} id="txtNewsletterIssuePeriod" name="issuePeriod" label="Issue Period" placeholder="Enter issue period" hint="For example: Summer/Fall 2026 or Week of Nov 23." maxLength={NEWSLETTER_FIELD_LIMITS.issuePeriod} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpNewsletterIssueDate" name="issueDate" label="Issue Date" type="date" required placeholder="Select issue date" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpNewsletterIssueDate" name="issueDate" label="Issue Date" type="date" clearable={false} required placeholder="Select issue date" disabled={!canWrite} />
             <FormRadioGroup control={control} id="rdoNewsletterSourceType" name="sourceType" legend="Source Type" options={NEWSLETTER_SOURCE_TYPE_OPTIONS} inline required disabled={!canWrite} />
             <FormSwitch control={control} id="chkNewsletterCurrent" fieldAligned name="isCurrent" label="Current Issue" description="Show this issue as the current one of its publication; the previous current issue is cleared." disabled={!canWrite} />
             <Show when={sourceType === NEWSLETTER_SOURCE_TYPE.link}>
@@ -197,28 +198,23 @@ function NewsletterForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionNewsletterPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlNewsletterStatus" name="status" label="Status" required placeholder="Select status" options={NEWSLETTER_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpNewsletterPublishAt" name="publishAt" label="Publish Date" type="datetime-local" required={status !== NEWSLETTER_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
-            <FormTextField control={control} id="dtpNewsletterExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
+            <FormSelect control={control} id="ddlNewsletterStatus" name="status" label="Status" required placeholder="Select status" options={NEWSLETTER_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
+            <FormTextField control={control} id="dtpNewsletterPublishAt" name="publishAt" label="Publish Date" type="datetime-local" clearable={false} required={status !== NEWSLETTER_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpNewsletterExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" clearable={false} placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkNewsletterFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this newsletter as featured." disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionNewsletterAudience" title="Audience">
-          <FormGrid cols={4}>
-            <FormSpan>
-              <FormSwitch control={control} id="chkNewsletterAllParishes" name="allParishes" label="All Parishes" description="Show the newsletter in every parish of the diocese." disabled={!canWrite} />
-            </FormSpan>
+          <Grid cols={3}>
+            <FormSwitch control={control} id="chkNewsletterAllParishes" fieldAligned name="allParishes" label="All Parishes" description="Show the newsletter in every parish of the diocese." disabled={!canWrite} />
             <Show when={!allParishes}>
-              <FormSpan>
-                <FormMultiSelect control={control} id="ddlNewsletterParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
-              </FormSpan>
+              <FormMultiSelect control={control} id="ddlNewsletterParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
             </Show>
-            <FormSpan>
-              <FormMultiSelect control={control} id="ddlNewsletterRoles" name="roleIds" label="Roles" hint="Leave empty to show the newsletter to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
-            </FormSpan>
-          </FormGrid>
+            <FormMultiSelect control={control} id="ddlNewsletterRoles" name="roleIds" label="Roles" hint="Leave empty to show the newsletter to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
+          </Grid>
         </FormSection>
         <FormSection id="sectionNewsletterFiles" title="Files">
+          <Grid cols={3}>
           <NewsletterCoverCard control={control} newsletterId={id} hasCover={item?.hasCover === true} coverName={item?.coverOriginalName ?? null} canWrite={canWrite} busy={isSubmitting} pageTitle={PAGE_TITLE} />
           <Show when={sourceType === NEWSLETTER_SOURCE_TYPE.file}>
             <NewsletterIssueFileCard
@@ -231,6 +227,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
               pageTitle={PAGE_TITLE}
             />
           </Show>
+          </Grid>
         </FormSection>
         <FormActions>
           <Show when={canWrite}>

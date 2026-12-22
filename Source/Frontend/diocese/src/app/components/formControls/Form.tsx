@@ -129,10 +129,22 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
   const noteSlot: { node?: ReactNode } = { node: readOnly || note ? <>{readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}{note}</> : undefined }
   const body = groupSections(children, noteSlot)
 
+  // A field that holds text it could not read (a date typed as 02/30/2026) marks itself `data-entry-invalid` and shows its own message: the save is refused and
+  // the field brought into view, instead of saving the form without that entry.
+  const submit: FormEventHandler<HTMLFormElement> = (event) => {
+    const refused = event.currentTarget.querySelector<HTMLElement>('[data-entry-invalid="true"]')
+    if (refused) {
+      event.preventDefault()
+      refused.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      return
+    }
+    onSubmit(event)
+  }
+
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
       <FormStateContext.Provider value={state}>
-      <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
+      <form id={id} onSubmit={submit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
         {noteSlot.node}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
         {body}
@@ -174,7 +186,7 @@ export function FormSection({ id, title, description, icon, footer, level = 'pri
 FormSection.displayName = 'FormSection'
 
 /** Fields laid out in columns that collapse on a phone: three to a row on a large screen by default (four on an extra large one, 1152 px of grid and wider), four (`cols={4}`) for a group of four or eight short fields, two for a dialog. */
-export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; children: ReactNode }) {
+export function FormGrid({ cols = 3, compact = false, children }: { cols?: 1 | 2 | 3 | 4; compact?: boolean; children: ReactNode }) {
   // The columns follow the width of the grid's own box (a container query), so the same grid is right in a full-width form, beside a section title and in a dialog.
   const map = {
     1: 'grid-cols-1',
@@ -182,12 +194,14 @@ export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; childre
     3: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 @6xl:grid-cols-4',
     4: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4',
   }
-  return <div className="@container"><div className={`grid gap-x-5 gap-y-4 ${map[cols]}`}>{children}</div></div>
+  // Labelled fields already reserve a line for feedback. In compact grids that line separates the rows.
+  const spacing = compact ? 'gap-x-4 gap-y-0' : 'gap-x-5 gap-y-4'
+  return <div className="@container"><div className={`grid ${spacing} ${map[cols]}`}>{children}</div></div>
 }
 
-/** A field that spans the full width of a `FormGrid` (`span="full"`, the default) or two of its columns (`span={2}`, a long text field that sits beside a short one; one column on a phone). */
-export function FormSpan({ span = 'full', children }: { span?: 'full' | 2; children: ReactNode }) {
-  return <div className={span === 2 ? '@md:col-span-2' : 'col-span-full'}>{children}</div>
+/** A field that spans the full width of a `FormGrid` (`span="full"`, the default) or two of its columns (`span={2}` or `span={3}`, a long text field that sits beside short ones; one column on a phone, and `span={3}` is two columns on a medium width). */
+export function FormSpan({ span = 'full', children }: { span?: 'full' | 2 | 3; children: ReactNode }) {
+  return <div className={span === 3 ? '@md:col-span-2 @2xl:col-span-3' : span === 2 ? '@md:col-span-2' : 'col-span-full'}>{children}</div>
 }
 
 /**

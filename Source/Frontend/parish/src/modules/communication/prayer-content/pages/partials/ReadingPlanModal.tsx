@@ -5,7 +5,7 @@ import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSwitch, FormTextField, FormTextarea, FormSpan } from '@app/components/formControls'
-import { Row, Stack } from '@app/components/layout'
+import { FilterAction, Row, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, IconButton, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useReadingPlan, useSaveReadingPlan } from '../../hooks/usePrayerContent'
@@ -80,7 +80,7 @@ function ReadingPlanForm({ pageTitle, id, initial, onClose }: ReadingPlanFormPro
               <Row key={field.key} align="end" gap={2}>
                 <FormTextField control={control} id={`txtPlanReference${index + 1}`} name={`items.${index}.reference`} label={`Passage ${index + 1}`} required placeholder="Enter reference (Luke 1:26-38)" maxLength={PRAYER_CONTENT_FIELD_LIMITS.readingReference} />
                 <FormTextField control={control} id={`txtPlanPassageTitle${index + 1}`} name={`items.${index}.title`} label="Passage Title" placeholder="Enter title" maxLength={PRAYER_CONTENT_FIELD_LIMITS.planItemTitle} />
-                <IconButton id={`ibtnRemovePassage${index + 1}`} label="Remove Passage" tone="danger" icon={<Icon as={Trash2} />} disabled={fields.length <= PRAYER_CONTENT_RANGE_LIMITS.planMinItems} onClick={() => { remove(index) }} />
+                <FilterAction><IconButton id={`ibtnRemovePassage${index + 1}`} label="Remove Passage" tone="danger" icon={<Icon as={Trash2} />} disabled={fields.length <= PRAYER_CONTENT_RANGE_LIMITS.planMinItems} onClick={() => { remove(index) }} /></FilterAction>
               </Row>
             ))}
             <Row>

@@ -129,11 +129,11 @@ export function CoursesTab({ lookups, pageTitle }: { lookups: AcademicsLookups |
         server={{ total: semester ? data?.totalCount ?? 0 : 0, state, onStateChange: setState }}
         filters={(
           <>
-            <Select id="filterAcademicYear" label="Academic Year" placeholder="Select academic year" options={yearOptions(semesters)} value={selectedYear} onChange={changeYear} searchable={false} clearable={false} />
-            <Select id="filterSemester" label="Semester" placeholder="Select semester" options={termOptions} value={selectedTerm} onChange={setDraftTerm} searchable={false} clearable={false} />
+            <Select id="filterAcademicYear" label="Academic Year" placeholder="Select academic year" options={yearOptions(semesters)} value={selectedYear} onChange={changeYear} clearable={false} />
+            <Select id="filterSemester" label="Semester" placeholder="Select semester" options={termOptions} value={selectedTerm} onChange={setDraftTerm} clearable={false} />
             <FilterButtons onFilter={applyFilter} onClear={clearFilter} />
             <Show when={semester}>
-              <FilterAction flush>
+              <FilterAction>
                 <Text size="sm" tone="muted">{semester ? semesterLabel(semester) : ''}</Text>
                 {semester ? <Badge tone={semesterTone(semester.status)} dot>{semesterStatusLabel(semester.status)}</Badge> : null}
               </FilterAction>

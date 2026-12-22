@@ -87,7 +87,7 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
       <Form note={existing && !existing.canEdit ? <Alert tone="info" title={pageTitle}>This institution belongs to another owner; the parish reads it here.</Alert> : undefined} id="formInstitution" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionInstitution" title="Institution">
-          <FormGrid cols={3}>
+          <FormGrid cols={4} compact>
             <FormTextField id="txtInstitutionName" control={control} name="name" label="Institution Name" required autoFocus placeholder="Enter institution name" maxLength={INSTITUTION_FIELD_LIMITS.name} />
             <FormSelect id="ddlInstitutionOwnedBy" control={control} name="sponsorParishId" label="Owned By" required placeholder="Select owned by" options={ownerOptions} />
             <FormTextField id="txtInstitutionCode" control={control} name="code" label="Code" placeholder="Enter code" maxLength={INSTITUTION_FIELD_LIMITS.code} />
@@ -98,7 +98,7 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
         </FormSection>
 
         <Show when={matches.length > 0}>
-          <FormSection id="sectionSimilarInstitutions" title="Similar Names In This Diocese" description="You may still save; an exact same name is refused.">
+          <FormSection key="similarInstitutions" id="sectionSimilarInstitutions" title="Similar Names In This Diocese" description="You may still save; an exact same name is refused.">
             <Stack gap={3}>
               {matches.map((match) => (
                 <Row key={match.id} justify="between" gap={3}>
@@ -119,8 +119,8 @@ function InstitutionForm({ existing, options }: { existing?: InstitutionDetail; 
         </Show>
 
         <Show when={isNew}>
-          <FormSection id="sectionInstitutionAdmin" title="First Administrator" description="The person who will look after the institution's records. The sign-in account and the invitation come with the institution portal.">
-            <FormGrid cols={3}>
+          <FormSection key="institutionAdmin" id="sectionInstitutionAdmin" title="First Administrator" description="The person who will look after the institution's records. The sign-in account and the invitation come with the institution portal.">
+            <FormGrid cols={4} compact>
               <FormTextField id="txtInstitutionAdminFirstName" control={control} name="adminFirstName" label="Admin First Name" placeholder="Enter admin first name" maxLength={INSTITUTION_FIELD_LIMITS.personName} />
               <FormTextField id="txtInstitutionAdminLastName" control={control} name="adminLastName" label="Admin Last Name" placeholder="Enter admin last name" maxLength={INSTITUTION_FIELD_LIMITS.personName} />
               <FormTextField id="txtInstitutionAdminEmail" control={control} name="adminEmail" label="Admin Email" type="email" placeholder="Enter admin email" maxLength={INSTITUTION_FIELD_LIMITS.email} />

@@ -1,24 +1,22 @@
 import { useMemo, useState } from 'react'
-import { Eye, Filter, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { DataTable, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { CommonSwitch, DateRangeField } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { ALL_DATES, DateRangeFilter, type DateRangeValue } from '@app/components/formControls'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAnnouncementList, useDeleteAnnouncement } from '../hooks/useAnnouncements'
 import type { AnnouncementDateRange, AnnouncementSummary } from '../types/Announcement.types'
-import { ANNOUNCEMENT_PATHS, ANNOUNCEMENT_TITLE, EMPTY_ANNOUNCEMENT_RANGE, toAnnouncementQuery } from '../utils/announcementUtils'
-import { validateAnnouncementRange } from '../validators/Announcement.validator'
-import { AnnouncementViewModal } from './partials/AnnouncementViewModal'
+import { ANNOUNCEMENT_PATHS, ANNOUNCEMENT_TITLE, ANNOUNCEMENT_ALL_RANGE, INITIAL_ANNOUNCEMENT_TABLE_STATE, displayAnnouncementTitle, toAnnouncementQuery, toAnnouncementRange } from '../utils/announcementUtils'
 
 /**
- * The announcements the signed-in user may see (legacy `announcement`): paged, sorted and searched on the server. The current announcements show first; a user who may write can switch
- * on Previous Announcements and filter them by a date range. View opens the text as text; Edit and Delete are offered only on the announcements the user wrote.
+ * The announcements the signed-in user may see (legacy `announcement`): paged, sorted and searched on the server, latest start date first. A user who may write gets the date filter (All, the
+ * default, This Month, Next 30 Days or a Custom range; a line says which dates are shown); a Read Only user sees the current announcements (the server refuses a range with 403). View opens the text as text; Edit and Delete are offered only on the announcements the user wrote.
  */
 export default function AnnouncementListPage() {
   //#region Hooks
@@ -28,36 +26,25 @@ export default function AnnouncementListPage() {
   //#endregion
 
   //#region States
-  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [showPrevious, setShowPrevious] = useState(false)
-  const [range, setRange] = useState<AnnouncementDateRange>(EMPTY_ANNOUNCEMENT_RANGE)
-  const [appliedRange, setAppliedRange] = useState<AnnouncementDateRange>()
-  const [viewId, setViewId] = useState<number | null>(null)
+  const [state, setState] = useState<TableState>(INITIAL_ANNOUNCEMENT_TABLE_STATE)
+  const [filter, setFilter] = useState<DateRangeValue>(ALL_DATES)
+  const [appliedRange, setAppliedRange] = useState<AnnouncementDateRange>(ANNOUNCEMENT_ALL_RANGE)
   const [toDelete, setToDelete] = useState<AnnouncementSummary | null>(null)
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error, refetch } = useAnnouncementList(toAnnouncementQuery(state, appliedRange))
+  const { data, isLoading, isFetching, error, refetch } = useAnnouncementList(toAnnouncementQuery(state, access.canWrite ? appliedRange : undefined))
   //#endregion
 
   //#region Handlers
-  const handleTogglePrevious = (checked: boolean) => {
-    setShowPrevious(checked)
-    if (checked) return
-    setRange(EMPTY_ANNOUNCEMENT_RANGE)
-    setAppliedRange(undefined)
-    setState({ ...state, pageIndex: 0 })
+  // A shortcut reloads the list at once; a Custom range arrives on Apply Filter, already checked; Clear Filter returns to All. The list goes back to page one.
+  const handleFilter = (next: DateRangeValue) => {
+    setFilter(next)
+    setAppliedRange(toAnnouncementRange(next))
+    setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
-  const handleFilter = () => {
-    const message = validateAnnouncementRange(range)
-    if (message) {
-      notify.warning(ANNOUNCEMENT_TITLE, message)
-      return
-    }
-    setAppliedRange(range)
-    setState({ ...state, pageIndex: 0 })
-  }
+  const openView = (id: number) => { void navigate(ANNOUNCEMENT_PATHS.view, { state: { id } }) }
 
   const handleConfirmDelete = () => {
     if (!toDelete) return
@@ -71,18 +58,18 @@ export default function AnnouncementListPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<AnnouncementSummary>[]>(() => [
     { id: 'postTo', header: 'Post To', accessorKey: 'postTo', enableSorting: false },
-    { id: 'title', header: 'Announcement Title', accessorKey: 'title' },
+    { id: 'title', header: 'Announcement Title', accessorFn: (announcement) => displayAnnouncementTitle(announcement.title) },
     { id: 'dateFrom', header: 'Date From', accessorFn: (announcement) => formatDate(announcement.dateFrom) },
     { id: 'dateTo', header: 'Date To', accessorFn: (announcement) => formatDate(announcement.dateTo) },
     actionsColumn<AnnouncementSummary>((announcement) => [
-      { key: 'view', id: 'menuItemViewAnnouncement', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewId(announcement.id) } },
+      { key: 'view', id: 'menuItemViewAnnouncement', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(ANNOUNCEMENT_PATHS.view, { state: { id: announcement.id } }) } },
       ...(access.canWrite && announcement.isAuthor
         ? [
             { key: 'edit', id: 'menuItemEditAnnouncement', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(ANNOUNCEMENT_PATHS.edit, { state: { id: announcement.id } }) } },
             { key: 'delete', id: 'menuItemDeleteAnnouncement', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(announcement) } },
           ]
         : []),
-    ], (announcement) => announcement.title),
+    ], (announcement) => displayAnnouncementTitle(announcement.title)),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -97,17 +84,7 @@ export default function AnnouncementListPage() {
         ) : undefined}
       />
       <Show when={access.canWrite}>
-        <FilterBar>
-          <FilterAction flush>
-            <CommonSwitch name="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onCheckedChange={handleTogglePrevious} />
-          </FilterAction>
-          <Show when={showPrevious}>
-            <DateRangeField id="dtpPreviousAnnouncements" value={range} onChange={setRange} />
-            <FilterAction flush>
-              <Button id="btnFilterAnnouncements" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
-            </FilterAction>
-          </Show>
-        </FilterBar>
+        <DateRangeFilter id="filterAnnouncementDates" label="Announcement Dates" value={filter} onChange={handleFilter} />
       </Show>
       <Show when={error}>
         <Alert tone="danger" title={ANNOUNCEMENT_TITLE}>{errorMessage(error)}</Alert>
@@ -119,20 +96,19 @@ export default function AnnouncementListPage() {
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         exportFileName="announcements"
-        onRowClick={(row) => { setViewId(row.id) }}
+        onRowClick={(row) => { openView(row.id) }}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
         emptyTitle="No Announcements Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first announcement.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <AnnouncementViewModal id={viewId} onClose={() => { setViewId(null) }} />
       <ConfirmDialog
         id="dlgDeleteAnnouncement"
         open={toDelete !== null}
         title="Delete Announcement"
         message="Are you sure to delete this Announcement? This cannot be undone."
-        recordName={toDelete?.title}
+        recordName={toDelete ? displayAnnouncementTitle(toDelete.title) : undefined}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

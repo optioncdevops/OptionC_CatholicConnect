@@ -70,7 +70,6 @@ export function StaffAccessTab({ staffId, pageTitle }: StaffAccessTabProps) {
                   key={feature.featureId}
                   id={`ddlAccess${String(feature.featureId)}`}
                   label={feature.title}
-                  searchable={false}
                   clearable={false}
                   options={ACCESS_LEVEL_OPTIONS}
                   value={levelOf(feature.featureId, feature.accessLevel)}

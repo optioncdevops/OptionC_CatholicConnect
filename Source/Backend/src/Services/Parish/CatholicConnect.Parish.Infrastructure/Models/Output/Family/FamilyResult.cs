@@ -256,7 +256,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
 
     /// <summary>
     /// An active household of the signed-in user's parish for the Add Family form (Parish.usp_Family_Manage ActionId 7, script 885), with its address,
-    /// which fills the new family's address when the household is chosen (script 945).
+    /// which fills the new family's address when the household is chosen (script 952).
     /// </summary>
     public class FamilyHouseholdResult
     {

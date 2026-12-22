@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { hasRichText } from '@app/utilities/hasRichText'
+import { richTextLength, hasMarkup } from '@app/utilities/richText'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import type { NotificationRecipientKind } from '../types/Notification.types'
 
 /*
@@ -6,8 +9,8 @@ import type { NotificationRecipientKind } from '../types/Notification.types'
  * only ones before the procedure; the limits mirror the legacy columns.
  */
 
-/** Column sizes of the legacy dbo.Notifications (Title varchar(100); Content varchar(max), so it has no limit here). */
-export const NOTIFICATION_FIELD_LIMITS = Object.freeze({ subject: 100 } as const)
+/** Column sizes of the legacy dbo.Notifications (Title varchar(100); Content varchar(max)) and the text limit of every rich-text field (1,000 characters, owner request 2026-12-17). */
+export const NOTIFICATION_FIELD_LIMITS = Object.freeze({ subject: 100, contentText: 1000 } as const)
 
 /** The school user groups a notification may address (legacy permission ids): 9 Administrators, 4 Staff. Parents and students are not offered. */
 export const NOTIFICATION_SCHOOL_USER_GROUPS: readonly { value: string; label: string }[] = Object.freeze([
@@ -32,6 +35,7 @@ export const NOTIFICATION_MESSAGES = Object.freeze({
   subjectRequired: 'Subject Is Required.',
   subjectTooLong: 'Subject Cannot Exceed 100 Characters.',
   contentRequired: 'Content Is Required.',
+  contentTooLong: 'Content Cannot Exceed 1,000 Characters.',
   startDateRequired: 'Start Date Is Required.',
   endDateRequired: 'End Date Is Required.',
   endBeforeStart: 'End Date Cannot Be Before Start Date.',
@@ -47,7 +51,7 @@ export const isNotificationRecipientKind = (value: unknown): value is Notificati
 export const notificationSchema = z
   .object({
     subject: z.string().trim().min(1, NOTIFICATION_MESSAGES.subjectRequired).max(NOTIFICATION_FIELD_LIMITS.subject, NOTIFICATION_MESSAGES.subjectTooLong),
-    content: z.string().trim().min(1, NOTIFICATION_MESSAGES.contentRequired),
+    content: z.string().trim().min(1, NOTIFICATION_MESSAGES.contentRequired).refine(hasRichText, NOTIFICATION_MESSAGES.contentRequired).refine((html) => richTextLength(html) <= NOTIFICATION_FIELD_LIMITS.contentText, NOTIFICATION_MESSAGES.contentTooLong),
     startDate: z.string().min(1, NOTIFICATION_MESSAGES.startDateRequired),
     endDate: z.string().min(1, NOTIFICATION_MESSAGES.endDateRequired),
     recipientIds: z.array(z.string()),
@@ -94,6 +98,7 @@ export const PARISH_NOTIFICATION_USER_GROUPS: readonly { value: string; label: s
 
 /** The texts of the parish form rules: Title Case sentences that name the field (the server's text where it has one). */
 export const PARISH_NOTIFICATION_MESSAGES = Object.freeze({
+  titleHasMarkup: 'Title Cannot Contain HTML Tags.',
   titleRequired: 'Title Is Required.',
   titleTooLong: 'Title Cannot Exceed 100 Characters.',
   contentRequired: 'Content Is Required.',
@@ -101,6 +106,7 @@ export const PARISH_NOTIFICATION_MESSAGES = Object.freeze({
   startDateRequired: 'Start Date Is Required.',
   endDateRequired: 'End Date Is Required.',
   endBeforeStart: 'End Date Cannot Be Before Start Date.',
+  endDateInPast: 'End Date Cannot Be In The Past.',
   usersRequired: 'Choose Parish Administrators, Staff Or Both.',
   scopeRequired: 'Send To Is Required.',
   vicariateRequired: 'Deanery Is Required.',
@@ -117,7 +123,7 @@ export const isParishNotificationScope = (value: string, scope: number): boolean
  */
 export const parishNotificationSchema = z
   .object({
-    title: z.string().trim().min(1, PARISH_NOTIFICATION_MESSAGES.titleRequired).max(PARISH_NOTIFICATION_FIELD_LIMITS.title, PARISH_NOTIFICATION_MESSAGES.titleTooLong),
+    title: z.string().trim().min(1, PARISH_NOTIFICATION_MESSAGES.titleRequired).max(PARISH_NOTIFICATION_FIELD_LIMITS.title, PARISH_NOTIFICATION_MESSAGES.titleTooLong).refine((value) => !hasMarkup(value), PARISH_NOTIFICATION_MESSAGES.titleHasMarkup),
     content: z.string().trim().min(1, PARISH_NOTIFICATION_MESSAGES.contentRequired).max(PARISH_NOTIFICATION_FIELD_LIMITS.content, PARISH_NOTIFICATION_MESSAGES.contentTooLong),
     startDate: z.string().min(1, PARISH_NOTIFICATION_MESSAGES.startDateRequired),
     endDate: z.string().min(1, PARISH_NOTIFICATION_MESSAGES.endDateRequired),
@@ -129,6 +135,10 @@ export const parishNotificationSchema = z
   .superRefine((values, context) => {
     if (values.startDate !== '' && values.endDate !== '' && values.endDate < values.startDate) {
       context.addIssue({ code: 'custom', message: PARISH_NOTIFICATION_MESSAGES.endBeforeStart, path: ['endDate'] })
+    }
+    // The form only adds (a sent notification cannot be edited), so an End Date before today is always refused, as on the server.
+    if (values.endDate !== '' && values.endDate < todayIsoDate()) {
+      context.addIssue({ code: 'custom', message: PARISH_NOTIFICATION_MESSAGES.endDateInPast, path: ['endDate'] })
     }
     if (!values.audienceIds.some((id) => PARISH_NOTIFICATION_USER_GROUPS.some((group) => group.value === id))) {
       context.addIssue({ code: 'custom', message: PARISH_NOTIFICATION_MESSAGES.usersRequired, path: ['audienceIds'] })

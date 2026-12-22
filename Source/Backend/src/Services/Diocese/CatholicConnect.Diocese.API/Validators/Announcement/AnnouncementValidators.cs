@@ -13,10 +13,12 @@ namespace CatholicConnect.Diocese.API.Validators.Announcement
         public AnnouncementBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.AnnouncementTitleRequired).MaximumLength(AnnouncementLimits.TitleMaxLength).WithMessage(DioceseMessages.AnnouncementTitleTooLong);
+            RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.AnnouncementTitleRequired).MaximumLength(AnnouncementLimits.TitleMaxLength).WithMessage(DioceseMessages.AnnouncementTitleTooLong)
+                .Must(title => !ConversionHelper.HasMarkup(title)).WithMessage(DioceseMessages.AnnouncementTitleHasMarkup);
             RuleFor(input => input.Content).NotEmpty().WithMessage(DioceseMessages.AnnouncementContentRequired).Must(content => ConversionHelper.ToSafeRichText(content) is not null).WithMessage(DioceseMessages.AnnouncementContentRequired)
                 .MaximumLength(AnnouncementLimits.ContentMaxLength).WithMessage(DioceseMessages.AnnouncementContentTooLong)
-                .Must(content => (ConversionHelper.ToSafeRichText(content) ?? string.Empty).Length <= AnnouncementLimits.ContentMaxLength).WithMessage(DioceseMessages.AnnouncementContentTooLong);
+                .Must(content => (ConversionHelper.ToSafeRichText(content) ?? string.Empty).Length <= AnnouncementLimits.ContentMaxLength).WithMessage(DioceseMessages.AnnouncementContentTooLong)
+                .Must(content => ConversionHelper.RichTextLength(ConversionHelper.ToSafeRichText(content)) <= AnnouncementLimits.ContentTextMaxLength).WithMessage(DioceseMessages.AnnouncementContentTextTooLong);
             RuleFor(input => input.DateFrom).Must(date => date != default).WithMessage(DioceseMessages.AnnouncementDateFromRequired);
             RuleFor(input => input.DateTo).Must((input, dateTo) => dateTo is null || dateTo.Value.Date >= input.DateFrom.Date).WithMessage(DioceseMessages.AnnouncementDateToBeforeFrom);
             RuleFor(input => input.AudienceIds).NotNull().WithMessage(DioceseMessages.AnnouncementAudienceRequired).Must(ids => ids.Count > 0).WithMessage(DioceseMessages.AnnouncementAudienceRequired)
@@ -27,7 +29,8 @@ namespace CatholicConnect.Diocese.API.Validators.Announcement
     }
 
     /// <summary>
-    /// FluentValidation validator for AnnouncementDTO (add): the shared rules.
+    /// FluentValidation validator for AnnouncementDTO (add): the shared rules, and a new announcement may not be over already: its last day (Date To, or Date From
+    /// when it has no end) is today or later on the server clock. An edit of an old announcement is not refused.
     /// </summary>
     public class AnnouncementDTOValidator: AbstractValidator<AnnouncementDTO>
     {
@@ -38,6 +41,7 @@ namespace CatholicConnect.Diocese.API.Validators.Announcement
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new AnnouncementBaseDTOValidator());
+            RuleFor(input => input.DateTo).Must((input, dateTo) => (dateTo ?? input.DateFrom).Date >= DateTime.Today).When(input => input.DateFrom != default).WithMessage(DioceseMessages.AnnouncementAlreadyExpired);
         }
     }
 

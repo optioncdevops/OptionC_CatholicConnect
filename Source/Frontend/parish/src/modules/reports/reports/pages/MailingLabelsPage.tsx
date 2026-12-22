@@ -46,9 +46,9 @@ export default function MailingLabelsPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PagePanel>
         <FilterBar>
-          <Select id="ddlTarget" label="Target" value={target} options={[...MAILING_LABEL_TARGET_OPTIONS]} searchable={false} clearable={false} onChange={(value) => { changeTarget((value ?? '')) }} />
-          <Select id="ddlLabelFormat" label="Label Format" value={format} options={[...mailingLabelFormatOptions(target)]} searchable={false} clearable={false} onChange={(value) => { setFormat((value ?? '')); setQuery(undefined) }} />
-          <FilterAction flush>
+          <Select id="ddlTarget" label="Target" value={target} options={[...MAILING_LABEL_TARGET_OPTIONS]} clearable={false} onChange={(value) => { changeTarget((value ?? '')) }} />
+          <Select id="ddlLabelFormat" label="Label Format" value={format} options={[...mailingLabelFormatOptions(target)]} clearable={false} onChange={(value) => { setFormat((value ?? '')); setQuery(undefined) }} />
+          <FilterAction>
             <Button id="btnGenerateLabels" variant="primary" startIcon={<Icon as={Tags} />} loading={isFetching} onClick={generate}>Generate Labels</Button>
           </FilterAction>
         </FilterBar>

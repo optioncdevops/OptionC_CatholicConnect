@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import {
   Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea, QuickAddButton, QuickAddModal,
 } from '@app/components/formControls'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -49,6 +49,7 @@ export default function CircularFormPage() {
  */
 function CircularForm({ id }: { id: number | undefined }) {
   //#region Hooks
+  const isEdit = id !== undefined
   const navigate = useNavigate()
   const access = useFeatureAccess(CIRCULARS_PATH)
   const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
@@ -73,7 +74,7 @@ function CircularForm({ id }: { id: number | undefined }) {
   //#region Form
   const values = useMemo(() => (existing.data ? toCircularFormValues(existing.data) : undefined), [existing.data])
   // A removed file refetches the circular; `keepDirtyValues` keeps what was typed and not saved yet.
-  const { control, handleSubmit, reset, setError, setValue, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, reset, setError, setValue, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema(!isEdit)), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
   const isAcknowledgmentRequired = useWatch({ control, name: 'isAcknowledgmentRequired' })
   const allParishes = useWatch({ control, name: 'allParishes' })
   const parishes = useMemo(() => lookupOptions(options.data?.parishes ?? []), [options.data])
@@ -189,14 +190,14 @@ function CircularForm({ id }: { id: number | undefined }) {
   const hasQueued = queuedFile.length > 0 || queuedAttachments.length > 0
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Circular' : 'Add Circular'} />
       <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This circular is read only for you.</Alert> : undefined} id="formCircular" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty || hasQueued} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionCircular" title="Details">
           <FormGrid cols={4}>
             <FormTextField control={control} id="txtCircularNumber" name="circularNumber" label="Circular Number" autoFocus placeholder="Enter circular number" hint="Leave empty to number it automatically." maxLength={CIRCULAR_FIELD_LIMITS.circularNumber} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpCircularIssueDate" name="issueDate" label="Issue Date" type="date" required placeholder="Select issue date" disabled={!canWrite} />
-            <FormTextField control={control} id="dtpCircularEffectiveDate" name="effectiveDate" label="Effective Date" type="date" placeholder="Select effective date" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpCircularIssueDate" name="issueDate" label="Issue Date" type="date" clearable={false} required placeholder="Select issue date" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpCircularEffectiveDate" name="effectiveDate" label="Effective Date" type="date" clearable={false} placeholder="Select effective date" disabled={!canWrite} />
             <FormSelect control={control} id="ddlCircularLanguage" name="languageId" label="Language" placeholder="Select language" options={languages} disabled={!canWrite} />
             <FormSelect control={control} id="ddlCircularIssuedBy" name="issuedById" label="Issued By" required placeholder="Select issued by" options={issuers} disabled={!canWrite}
               actionButton={canAddLookup ? <QuickAddButton id="ibtnAddCircularIssuer" label="Add Circular Issuer" onClick={() => { setIssuerAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
@@ -207,17 +208,17 @@ function CircularForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionCircularContent" title="Content">
           <FormGrid cols={4}>
-            <FormSpan>
+            <FormSpan span={2}>
               <FormTextField control={control} id="txtCircularTitle" name="title" label="Title" required placeholder="Enter title" maxLength={CIRCULAR_FIELD_LIMITS.title} disabled={!canWrite} />
+            </FormSpan>
+            <FormSpan span={2}>
+              <FormTextField control={control} id="txtCircularReadOutInstruction" name="readOutInstruction" label="Read-Out Instruction" placeholder="Enter read-out instruction" hint="For example: Read at all Masses on 6 December 2026." maxLength={CIRCULAR_FIELD_LIMITS.readOutInstruction} disabled={!canWrite} />
             </FormSpan>
             <FormSpan>
               <FormTextarea control={control} id="txtaCircularShortDescription" name="shortDescription" label="Short Description" required placeholder="Enter short description" rows={3} maxLength={CIRCULAR_FIELD_LIMITS.shortDescription} showCount disabled={!canWrite} />
             </FormSpan>
             <FormSpan>
-              <FormRichTextEditor control={control} id="txtaCircularContent" name="content" label="Content" placeholder="Enter content" minHeight={300} disabled={!canWrite} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextField control={control} id="txtCircularReadOutInstruction" name="readOutInstruction" label="Read-Out Instruction" placeholder="Enter read-out instruction" hint="For example: Read at all Masses on 6 December 2026." maxLength={CIRCULAR_FIELD_LIMITS.readOutInstruction} disabled={!canWrite} />
+              <FormRichTextEditor control={control} id="txtaCircularContent" name="content" label="Content" placeholder="Enter content" minHeight={300} maxLength={CIRCULAR_FIELD_LIMITS.contentText} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>
@@ -225,35 +226,33 @@ function CircularForm({ id }: { id: number | undefined }) {
           <FormGrid cols={4}>
             <FormSwitch control={control} id="chkCircularAcknowledgmentRequired" fieldAligned name="isAcknowledgmentRequired" label="Acknowledgment Required" description="Each target parish acknowledges the circular once for the whole parish." disabled={!canWrite} />
             <Show when={isAcknowledgmentRequired}>
-              <FormTextField control={control} id="dtpCircularAcknowledgmentDueDate" name="acknowledgmentDueDate" label="Acknowledgment Due Date" type="date" required placeholder="Select acknowledgment due date" disabled={!canWrite} />
+              <FormTextField control={control} id="dtpCircularAcknowledgmentDueDate" name="acknowledgmentDueDate" label="Acknowledgment Due Date" type="date" clearable={false} required placeholder="Select acknowledgment due date" disabled={!canWrite} />
             </Show>
           </FormGrid>
         </FormSection>
         <FormSection id="sectionCircularPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={CIRCULAR_FORM_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
-            <FormTextField control={control} id="dtpCircularPublishAt" name="publishAt" label="Publish At" type="datetime-local" required placeholder="Select publish at" disabled={!canWrite} />
-            <FormTextField control={control} id="dtpCircularExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
+            <FormSelect control={control} id="ddlCircularStatus" name="status" label="Status" required placeholder="Select status" options={CIRCULAR_FORM_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
+            <FormTextField control={control} id="dtpCircularPublishAt" name="publishAt" label="Publish At" type="datetime-local" clearable={false} required placeholder="Select publish at" disabled={!canWrite} />
+            <FormTextField control={control} id="dtpCircularExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" clearable={false} placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkCircularFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this circular as featured." disabled={!canWrite} />
           </FormGrid>
         </FormSection>
         <FormSection id="sectionCircularAudience" title="Audience">
-          <FormGrid cols={4}>
-            <FormSpan>
-              <FormSwitch control={control} id="chkCircularAllParishes" name="allParishes" label="All Parishes" description="Send the circular to every parish of the diocese." disabled={!canWrite} />
-            </FormSpan>
-            {/* Parishes take two columns and Roles one, the width of the other fields, on one row; on a narrow screen they stack. */}
+          {/* All Parishes, Parishes and Roles share one row (owner request 2026-12-18); on a narrow screen they stack. */}
+          <Grid cols={3}>
+            <FormSwitch control={control} id="chkCircularAllParishes" fieldAligned name="allParishes" label="All Parishes" description="Send the circular to every parish of the diocese." disabled={!canWrite} />
             <Show when={!allParishes}>
-              <FormSpan span={2}>
-                <FormMultiSelect control={control} id="ddlCircularParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
-              </FormSpan>
+              <FormMultiSelect control={control} id="ddlCircularParishes" name="parishIds" label="Parishes" required placeholder="Select parishes" options={parishes} disabled={!canWrite} />
             </Show>
             <FormMultiSelect control={control} id="ddlCircularRoles" name="roleIds" label="Roles" hint="Leave empty to show the circular to every user of the chosen parishes." placeholder="Select roles" options={roles} disabled={!canWrite} />
-          </FormGrid>
+          </Grid>
         </FormSection>
         <FormSection id="sectionCircularFiles" title="Files">
+          <Grid cols={2}>
           <CircularFileCard circularId={id} circularFile={storedFile} canWrite={canWrite} isPublished={item !== undefined && isPublishedCircular(item.status)} queued={queuedFile} onQueue={queueFile} error={fileError} busy={isSubmitting} pageTitle={PAGE_TITLE} />
           <CircularAttachmentsCard circularId={id} attachments={attachmentsOf(files)} canWrite={canWrite} pageTitle={PAGE_TITLE} level="secondary" queued={queuedAttachments} onQueue={setQueuedAttachments} busy={isSubmitting} />
+          </Grid>
         </FormSection>
         <FormActions>
           <Show when={canWrite}>

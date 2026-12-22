@@ -243,7 +243,7 @@ namespace CatholicConnect.JobPortal.Application.Services.Job
         /// Purpose: The Who Can See This Job step of Add / Edit Job (phase JP2).
         /// Request Flow: JobController.GetJobAudience() -> JobService.GetJobAudienceAsync() -> IJobRepository.GetJobAudienceAsync().
         /// Business Logic: A job of another unit, a deleted job or an unknown id answers NotFound; Everyone is one place { 0, 0, "Everyone" } and no audience is an
-        /// empty list; AnyPlace is false for a Parish Poster, who chooses only its own parish, deanery and diocese.
+        /// empty list; AnyPlace is false for a Parish Poster, who chooses only its own parish and diocese (a School Poster: also its school).
         /// Response Details: Success with "Data retrieved successfully." and the JobAudienceResult; NotFound with "Job not found."; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The job id.</param>
@@ -274,8 +274,8 @@ namespace CatholicConnect.JobPortal.Application.Services.Job
         /// Purpose: The place picker of the Who Can See This Job step (server-bound, F-14; phase JP2).
         /// Request Flow: JobController.GetAudiencePlaces() -> JobService.GetAudiencePlacesAsync() -> IJobRepository.GetAudiencePlacesAsync().
         /// Validation Details: AudiencePlaceQueryDTOValidator ran before the action.
-        /// Business Logic: Live dioceses, the deaneries (vicariates) of live dioceses or the main parishes, optionally of one diocese, by name prefix, sorted by name
-        /// then id; a Parish Poster gets only its own diocese, deanery and parish.
+        /// Business Logic: Live dioceses, the parishes or the schools, optionally of one diocese, by name prefix, sorted by name
+        /// then id; a Parish Poster gets only its own diocese and parish (a School Poster: also its school).
         /// Response Details: Success with "Data retrieved successfully." and a PagedResult of AudiencePlaceResult; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The kind of place, the optional diocese, the paging and the search.</param>
@@ -398,7 +398,8 @@ namespace CatholicConnect.JobPortal.Application.Services.Job
                         JobManageStatus.HiringNotAllowed => (ErrorCodes.UnprocessableEntity, JobPortalMessages.HiringUnitNotAllowed),
                         JobManageStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, JobPortalMessages.LookupInvalid),
                         JobManageStatus.WrongState => (ErrorCodes.Conflict, JobPortalMessages.JobNotEditable),
-                        JobManageStatus.Done or JobManageStatus.ClosingDatePassed or JobManageStatus.FormLocked or JobManageStatus.NameTaken or JobManageStatus.AudienceMissing or JobManageStatus.AudienceNotAllowed or JobManageStatus.AudienceGroupNotAllowed or JobManageStatus.AudienceChanged => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        JobManageStatus.ClosingDatePassed => (ErrorCodes.UnprocessableEntity, JobPortalMessages.ClosingDatePassed),
+                        JobManageStatus.Done or JobManageStatus.FormLocked or JobManageStatus.NameTaken or JobManageStatus.AudienceMissing or JobManageStatus.AudienceNotAllowed or JobManageStatus.AudienceGroupNotAllowed or JobManageStatus.AudienceChanged => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? (jobId > 0 ? jobId : saved.Result) : null;
@@ -834,14 +835,14 @@ namespace CatholicConnect.JobPortal.Application.Services.Job
         /// Purpose: Save of the Who Can See This Job step of Add / Edit Job (phase JP2).
         /// Request Flow: JobController.SaveJobAudience() -> JobService.SaveJobAudienceAsync() -> IJobRepository.SaveJobAudienceAsync().
         /// Validation Details: JobAudienceDTOValidator ran before the action.
-        /// Business Logic: The procedure checks every rule again (Everyone alone, at most 50 places, each once, each a live diocese, deanery or parish, and only its
+        /// Business Logic: The procedure checks every rule again (Everyone alone, at most 50 places, each once, each a live diocese, parish or school, and only its
         /// own places for a Parish Poster); an empty list removes the audience, after which the job cannot be published or reopened. The groups (phase JP8): at
         /// most 20, each once, each one the poster may choose now (-11 otherwise); an empty group list removes the limit. A Closed job is refused; a change of an
         /// Open job (places, groups or the flag) is logged in JobPortal.JobAudienceHistory. Nothing is logged with a group or person name. A version that is not
         /// the job's current one is refused (-12, Conflict "Who can see this job was changed by someone else. Reload, then try again.", script 778); only a
         /// group the poster adds must pass the rule, a stored group kept may stay (publish and reopen still refuse it).
         /// Response Details: Success with "Updated successfully."; Forbidden; NotFound; Conflict for a Closed job; UnprocessableEntity for an invalid place
-        /// ("Choose a diocese, deanery or parish from the list.") or a group that cannot be chosen ("Some groups cannot be chosen for this job."); InternalServerError (logged).
+        /// ("Choose a diocese, parish or school from the list.") or a group that cannot be chosen ("Some groups cannot be chosen for this job."); InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The job, the flag, its places and its groups.</param>
         /// <returns>ResultArgs with Success, or the refusal.</returns>

@@ -196,7 +196,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication
     public class SignInResult: SessionResult
     {
         /// <summary>
-        /// Gets or sets the JWT the client sends as the bearer token.
+        /// Gets or sets the JWT the client sends as the bearer token; empty when the client asked for the sign-in cookie (X-Auth-Mode: cookie), which then holds it.
         /// </summary>
         public string Token { get; set; } = string.Empty;
 
@@ -204,6 +204,11 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication
         /// Gets or sets the expiry time of the token in UTC.
         /// </summary>
         public DateTime ExpiresAt { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CSRF value of a cookie session, which the client sends back in X-CSRF-Token on every request that changes data; empty without the cookie.
+        /// </summary>
+        public string CsrfToken { get; set; } = string.Empty;
     }
 
     /// <summary>

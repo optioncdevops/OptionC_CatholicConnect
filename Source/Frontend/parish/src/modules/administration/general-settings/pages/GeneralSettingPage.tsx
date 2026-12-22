@@ -20,7 +20,7 @@ const PAGE_TITLE = 'General Settings'
 
 /**
  * General Settings (legacy `/general-settings`): the Prefix Settings of the parish (automatic codes built from what the Family and six register codes start
- * with, all optional since 2026-12-11, the number starting at 1000 (script 943), or codes typed by hand; the Member and Staff prefixes left the form on
+ * with, all optional since 2026-12-11, the number starting at 1000 (script 950), or codes typed by hand; the Member and Staff prefixes left the form on
  * 2026-12-22 but their stored values are still loaded and sent back unchanged), the Member Portal switches (script 885: what the Head of Family and a member
  * may update themselves; off makes those pages read only) and the Banner Images. The form saves the settings; the banners are
  * uploaded and deleted one by one in their card. A Read Only role sees the values and no Save, upload or delete.

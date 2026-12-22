@@ -21,8 +21,24 @@ export const richTextToPlain = (html: string | null | undefined): string => {
 /** The value an editor hands to its form: `''` when the markup holds no text (an emptied editor leaves `<p><br></p>`), else the trimmed HTML. */
 export const normalizeRichText = (html: string | null | undefined): string => (richTextToPlain(html) === '' ? '' : (html ?? '').trim())
 
-/** True when a stored text is HTML from the editor, false for plain text (a row saved before the editor existed, shown with its line breaks). */
-export const isRichText = (text: string | null | undefined): boolean => /<\/?[a-z][a-z0-9]*(\s[^>]*)?>/i.test(text ?? '')
+/**
+ * True when a stored text is HTML from the editor, false for plain text (a row saved before the editor existed, shown with its line breaks). A text with a tag
+ * or a character reference (`&lt;`, `&amp;`, `&nbsp;`, `&#39;`) is HTML: the editor writes `a &lt; b` with no tag when one line was typed, and reading that as
+ * plain text showed the codes and encoded them a second time in Edit.
+ */
+export const isRichText = (text: string | null | undefined): boolean => /<\/?[a-z][a-z0-9]*(\s[^>]*)?>|&(?:[a-z][a-z0-9]*|#\d+|#x[0-9a-f]+);/i.test(text ?? '')
+
+/** True when a plain-text value (a title, a name) carries an HTML tag or comment (`<b>`, `</p>`, `<img src=x>`, `<!--`); a lone `<` or `>` as in `a < b` is not markup. The preview of the server's `ConversionHelper.HasMarkup`. */
+export const hasMarkup = (text: string | null | undefined): boolean => /<\s*\/?\s*[a-z][^<>]*>|<!--/i.test(text ?? '')
+
+/**
+ * The number of characters of text in rich-text HTML, counted like the editor's counter: the tags are not counted and a character reference counts as one
+ * character. Used by the length rule of a rich-text field; `null`, `undefined` and blank input give 0.
+ */
+export const richTextLength = (html: string | null | undefined): number => {
+  if (!html) return 0
+  return new DOMParser().parseFromString(html, 'text/html').body.textContent?.length ?? 0
+}
 
 /**
  * The text blocks of a stored message, one per paragraph, heading, list item or quote (plain text: one per line), with the white space collapsed and empty blocks

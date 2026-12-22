@@ -68,14 +68,14 @@ export default function SchoolGroupFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={SCHOOL_GROUP_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit School Group' : 'Add School Group'} />
       <Form id="formSchoolGroup" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SCHOOL_GROUP_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
           <Grid cols={3} gap={6}>
             <FormTextField id="txtSchoolGroupName" control={control} name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={SCHOOL_GROUP_FIELD_LIMITS.name} />
-            <FormMultiSelect id="ddlSchools" scrollable control={control} name="schools" label="Schools" required placeholder="Select schools" options={details.data?.schoolOptions ?? []} />
-            <FormMultiSelect id="ddlGroupMembers" scrollable control={control} name="members" label="Group Members" placeholder="Select group members" options={details.data?.memberOptions ?? []} />
+            <FormMultiSelect id="ddlSchools" control={control} name="schools" label="Schools" required placeholder="Select schools" options={details.data?.schoolOptions ?? []} />
+            <FormMultiSelect id="ddlGroupMembers" control={control} name="members" label="Group Members" placeholder="Select group members" options={details.data?.memberOptions ?? []} />
           </Grid>
         </FormSection>
 

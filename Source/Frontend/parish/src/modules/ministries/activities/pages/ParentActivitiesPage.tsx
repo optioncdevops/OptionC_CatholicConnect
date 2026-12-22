@@ -1,8 +1,8 @@
-import { ArrowLeft, CalendarDays, Info, NotebookPen } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarDays, Info, NotebookPen, Plus } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useActivityOptions } from '../hooks/useActivities'
@@ -53,7 +53,14 @@ function ParentActivities({ kind, parentId }: { kind: ActivityKind; parentId: nu
       <PageHeader
         id="txtPageTitle"
         title={pageTitle}
-        actions={<Button id="btnBackToList" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>}
+        actions={
+          <Row gap={2}>
+            <Button id="btnBackToList" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>
+            <Show when={access.canWrite && options.data.parent.isActive}>
+              <Button id="btnAddActivity" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-activity', { state: { kind, parentId } }) }}>Add Activity</Button>
+            </Show>
+          </Row>
+        }
       />
       <Tabs id={kind === 'program' ? 'tabsProgram' : 'tabsMinistry'} items={activityTabs(kind).map((tab) => ({ ...tab, icon: <Icon as={TAB_ICONS[tab.key]} /> }))} value="activities" onChange={openTab} />
       <Show when={!options.data.parent.isActive}>

@@ -11,6 +11,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The longest circular number (nvarchar(50)); an empty number is assigned by the server as {yyyy}/{NNN}.</summary>
         public const int CircularNumberMaxLength = 50;
 
+        /// <summary>The characters a circular number may hold: letters, digits, spaces and . - / (`CIR/2026/001`; QA Communication report 2026-12-18).</summary>
+        public const string CircularNumberPattern = "^[A-Za-z0-9 ./-]*$";
+
         /// <summary>The longest read-out instruction (nvarchar(300)), for example "Read at all Masses on 6 December 2026".</summary>
         public const int ReadOutInstructionMaxLength = 300;
 

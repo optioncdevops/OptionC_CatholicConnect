@@ -28,7 +28,8 @@ import {
   type CalendarViewMode,
   DEFAULT_DATE_FORMAT,
   DATE_PICKER_CONSTRAINT_MESSAGE,
-  DATE_PICKER_INVALID_MESSAGE,
+  DATE_PICKER_YEAR_MAX,
+  DATE_PICKER_YEAR_MIN,
   baseFieldClasses,
   baseFieldShellClasses,
   baseFieldWrapperClasses,
@@ -162,7 +163,8 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
   );
 
   useEffect(() => {
-    if (isTypingRef.current) {return;}
+    // A refused entry (02/30/2020) empties the value but keeps the typed text on screen with its message, so the person can see and correct it.
+    if (isTypingRef.current || (localError && !internalValue)) {return;}
     setDraftText(
       formatStoredDateForDisplay(
         internalValue,
@@ -170,7 +172,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
         effectiveSeparator,
       ),
     );
-  }, [internalValue, effectiveOrder, effectiveSeparator]);
+  }, [internalValue, localError, effectiveOrder, effectiveSeparator]);
 
   const updatePlacement = () => {
     if (!triggerRef.current || typeof window === "undefined" || !document.body)
@@ -315,6 +317,13 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
     );
   };
 
+  /** Empties the field's value and leaves the typed text on screen (an entry that was refused). */
+  const clearCommittedValue = () => {
+    if (internalValue === undefined || internalValue === "") {return;}
+    setInternalValue(undefined);
+    onChange?.("");
+  };
+
   const commitDraft = () => {
     isTypingRef.current = false;
     const trimmed = draftText.trim();
@@ -333,9 +342,11 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
       effectiveSeparator,
     );
 
-    if (!parsed.ok) {
-      setLocalError(usesDmyMask ? DATE_PICKER_INVALID_MESSAGE : `Enter a valid date in ${effectiveDisplayFormat} format.`);
-      revertDraftToCommitted();
+    // A date that cannot be read (02/30/2026) or lies outside the years a form takes (09/09/9999) keeps the typed text and its message, and the field holds no
+    // date: the form refuses to save while the field is marked (`data-entry-invalid`), instead of dropping the entry and saving without it.
+    if (!parsed.ok || parsed.date.getFullYear() < DATE_PICKER_YEAR_MIN || parsed.date.getFullYear() > DATE_PICKER_YEAR_MAX) {
+      setLocalError(`${label} Is Invalid. Use ${effectiveDisplayFormat}.`);
+      clearCommittedValue();
       return;
     }
 
@@ -346,8 +357,11 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
         isDateDisabled,
       })
     ) {
-      setLocalError(DATE_PICKER_CONSTRAINT_MESSAGE);
-      revertDraftToCommitted();
+      // Name the field and the limit it broke ("Date To Must Be On Or After 12/01/2026."), so the person knows what to change.
+      if (minDateValue && parsed.date < minDateValue) {setLocalError(`${label} Must Be On Or After ${formatStoredDateForDisplay(minDate, effectiveOrder, effectiveSeparator)}.`);}
+      else if (maxDateValue && parsed.date > maxDateValue) {setLocalError(`${label} Must Be On Or Before ${formatStoredDateForDisplay(maxDate, effectiveOrder, effectiveSeparator)}.`);}
+      else {setLocalError(DATE_PICKER_CONSTRAINT_MESSAGE);}
+      clearCommittedValue();
       return;
     }
 
@@ -361,7 +375,8 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
   };
 
   const effectivePlaceholder = placeholder ?? effectiveDisplayFormat;
-  const mergedError = error ?? localError;
+  // The picker's own message (an unreadable or out-of-range entry) wins over the form's "Required": the field is empty because the entry was refused.
+  const mergedError = localError ?? error;
   const isExplicitReadOnly = readOnly === true;
   const isDisabled = Boolean(disabled);
   const isReadOnly = isExplicitReadOnly && !isDisabled;
@@ -469,13 +484,13 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
       if (!canNavigateToPreviousMonth(viewYear, viewMonth, minDateValue)) {
         return;
       }
-      setViewMonth((prev) => {
-        if (prev === 0) {
-          setViewYear((y) => y - 1);
-          return 11;
-        }
-        return prev - 1;
-      });
+      // Month and year set once each, outside an updater: a year change inside the month updater ran twice in development (two years per click).
+      if (viewMonth === 0) {
+        setViewYear(viewYear - 1);
+        setViewMonth(11);
+      } else {
+        setViewMonth(viewMonth - 1);
+      }
     }
   };
 
@@ -485,13 +500,12 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
       setViewYear((y) => y + 12);
     } else {
       if (!canNavigateToNextMonth(viewYear, viewMonth, maxDateValue)) {return;}
-      setViewMonth((prev) => {
-        if (prev === 11) {
-          setViewYear((y) => y + 1);
-          return 0;
-        }
-        return prev + 1;
-      });
+      if (viewMonth === 11) {
+        setViewYear(viewYear + 1);
+        setViewMonth(0);
+      } else {
+        setViewMonth(viewMonth + 1);
+      }
     }
   };
 
@@ -611,6 +625,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
             onClick={openCalendar}
             onKeyDown={handleDraftKeyDown}
             aria-invalid={!!mergedError}
+            data-entry-invalid={localError ? "true" : undefined}
             aria-haspopup="dialog"
             aria-expanded={isOpen}
             aria-describedby={
@@ -971,6 +986,7 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
         error={mergedError}
         helperId={name ? `${name}-helper` : undefined}
         errorId={name ? `${name}-error` : undefined}
+        reserve={Boolean(label) && !hideLabel}
       />
     </div>
   );

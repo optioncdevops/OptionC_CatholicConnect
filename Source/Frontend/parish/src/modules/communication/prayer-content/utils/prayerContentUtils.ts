@@ -1,7 +1,7 @@
 import { ApiError } from '@app/config/httpClient'
 import type { TableState } from '@app/components/dataTable'
 import type { FieldOption } from '@app/components/formControls'
-import { isoDatePart, localToUtcInstant, todayIsoDate, utcInstantToLocal } from '@app/utilities/dateFormat'
+import { formatDate, formatUtcDateTime, isoDatePart, localToUtcInstant, todayIsoDate, utcInstantToLocal } from '@app/utilities/dateFormat'
 import { emptyToUndefined, intToText, toNumberOrUndefined } from '@app/utilities/valueConvert'
 import type {
   AdorationHourFormValues, AdorationHourInput, AdorationHourRow, DailyReadingFormValues, DailyReadingInput, DailyReadingRow, LiturgicalDayFormValues, LiturgicalDayInput,
@@ -59,6 +59,16 @@ export const durationLabel = (seconds: number): string => {
   return `${intToText(Math.floor(whole / 60))}:${rest < 10 ? '0' : ''}${intToText(rest)}`
 }
 
+/** A CSV of the videos (Title, Type, Published On) for the Export button; a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
+export const parishVideosCsv = (rows: readonly ParishVideoRow[]): string => {
+  const cell = (value: string): string => {
+    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  }
+  const lines = [['Title', 'Type', 'Published On'].join(',')]
+  for (const row of rows) lines.push([row.title, videoKindLabel(row.kind), formatDate(row.publishedOn)].map(cell).join(','))
+  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
+}
 /** The query of a content grid: the table state. `sortBy` is the column id the API whitelists; no sort leaves the API default. */
 export const toPrayerContentQuery = (state: TableState): PrayerContentQuery => ({
   pageNumber: state.pageIndex + 1,
@@ -75,6 +85,23 @@ export const emptyLivestreamEvent = (): LivestreamEventFormValues => ({ title: '
 /** The API sends the UTC times without a `Z`; add it so they are read as UTC, as the list does (a text with a `Z` or an offset is kept). */
 const asUtcInstant = (value: string): string => (/(Z|[+-]\d{2}:?\d{2})$/i.test(value.trim()) ? value : `${value}Z`)
 
+/** Where a broadcast stands now: live between its start and end, upcoming before, completed after (the times are UTC). */
+export type LivestreamStage = 'live' | 'upcoming' | 'completed'
+
+/** The stage of a broadcast at `now`; a time that is not a date counts as completed. */
+export const livestreamStage = (row: Pick<LivestreamEventRow, 'startsAt' | 'endsAt'>, now: Date = new Date()): LivestreamStage => {
+  const start = Date.parse(asUtcInstant(row.startsAt))
+  const end = Date.parse(asUtcInstant(row.endsAt))
+  if (Number.isNaN(start) || Number.isNaN(end)) return 'completed'
+  if (now.getTime() < start) return 'upcoming'
+  return now.getTime() <= end ? 'live' : 'completed'
+}
+
+/** The local date (`12/23/2026`) and the time range (`6:00 PM – 6:05 PM`) of a broadcast, for its row. */
+export const livestreamWhen = (row: Pick<LivestreamEventRow, 'startsAt' | 'endsAt'>): { date: string; time: string } => {
+  const [date = '-', ...start] = formatUtcDateTime(row.startsAt).split(' ')
+  return { date, time: `${start.join(' ')} – ${formatUtcDateTime(row.endsAt).split(' ').slice(1).join(' ')}` }
+}
 /** The broadcast form of a row; the UTC times become the local times of the pickers. */
 export const toLivestreamEventFormValues = (row: LivestreamEventRow): LivestreamEventFormValues => ({
   title: row.title,
@@ -222,6 +249,29 @@ export const toReadingPlanInput = (id: number, v: ReadingPlanFormValues): Readin
 //#endregion
 
 //#region Novenas
+/** Where a novena stands today, by its dates. */
+export type NovenaStage = 'ongoing' | 'upcoming' | 'completed'
+
+/** The stage of a novena: upcoming before its start date, completed after its end date, ongoing in between (both days included); `today` is `yyyy-MM-dd`. */
+export const novenaStage = (row: Pick<NovenaRow, 'startDate' | 'endDate'>, today: string = todayIsoDate()): NovenaStage => {
+  if (isoDatePart(row.startDate) > today) return 'upcoming'
+  if (isoDatePart(row.endDate) < today) return 'completed'
+  return 'ongoing'
+}
+
+/** The name, badge tone and group heading of each stage. */
+export const NOVENA_STAGES: readonly { key: NovenaStage; label: string; heading: string; tone: 'success' | 'info' | 'neutral' }[] = Object.freeze([
+  { key: 'ongoing', label: 'Ongoing', heading: 'Ongoing Novenas', tone: 'success' },
+  { key: 'upcoming', label: 'Upcoming', heading: 'Upcoming Novenas', tone: 'info' },
+  { key: 'completed', label: 'Completed', heading: 'Completed Novenas', tone: 'neutral' },
+])
+
+/** The stage entry (label and badge tone) of a row by its dates; a novena or a reading plan. */
+export const stageInfo = (row: Pick<NovenaRow, 'startDate' | 'endDate'>): (typeof NOVENA_STAGES)[number] => {
+  const key = novenaStage(row)
+  return NOVENA_STAGES.find((stage) => stage.key === key) ?? { key, label: '', heading: '', tone: 'neutral' }
+}
+
 /** A new novena form: active, starting today. */
 export const emptyNovena = (): NovenaFormValues => ({ title: '', startDate: todayIsoDate(), endDate: '', prayer: '', note: '', feastNote: '', isActive: true })
 
@@ -357,6 +407,23 @@ export const liturgicalColorTone = (colour: string | null | undefined): 'primary
   return 'neutral'
 }
 
+/** The month (`DEC`), day (`22`) and year (`2026`) of the date tile of an adoration hour, from a `yyyy-MM-dd` text; empty parts when it is not a date. */
+export const adorationDateParts = (day: string): { month: string; day: string; year: string } => {
+  const [year = '', month = '', date = ''] = isoDatePart(day).split('-')
+  const names = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+  return { month: names[Number(month) - 1] ?? '', day: date === '' ? '' : intToText(Number(date)), year }
+}
+
+/** A CSV of the adoration hours (Date, Time, Location, Adorers) for the Export button; a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
+export const adorationHoursCsv = (rows: readonly AdorationHourRow[]): string => {
+  const cell = (value: string): string => {
+    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  }
+  const lines = [['Date', 'Time', 'Location', 'Adorers'].join(',')]
+  for (const row of rows) lines.push([formatDate(row.dayDate), hourLabel(row.startHour), row.location?.trim() || 'Parish Chapel', intToText(row.adorers)].map(cell).join(','))
+  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
+}
 /** Keeps rows on a page grouped together by date and location, then ordered by hour within each group. */
 export const sortAdorationHoursGrouped = (rows: readonly AdorationHourRow[]): AdorationHourRow[] => {
   const dateOrder: string[] = []
@@ -394,3 +461,14 @@ export function isAccessDenied(error: unknown): boolean {
   return error instanceof ApiError && error.status === 403
 }
 //#endregion
+
+/** A CSV of the rosary gatherings (Title, Schedule, Tag) for the Export button; a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
+export const rosaryGatheringsCsv = (rows: readonly RosaryGatheringRow[]): string => {
+  const cell = (value: string): string => {
+    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  }
+  const lines = [['Title', 'Schedule', 'Tag'].join(',')]
+  for (const row of rows) lines.push([row.title, row.whenText ?? '', row.tag ?? ''].map(cell).join(','))
+  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
+}

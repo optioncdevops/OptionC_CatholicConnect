@@ -19,12 +19,13 @@ import type { ClusterClergy, ClusterFormValues } from '../types/Cluster.types'
 import { CLUSTER_PATHS, clusterIdFromState, emptyCluster, toFormValues, toInput, toMainParishOptions, toParishOptions, toPastorOptions } from '../utils/clusterUtils'
 import { CLUSTER_FIELD_LIMITS, clusterSchema } from '../validators/Cluster.validator'
 
-const PAGE_TITLE = 'Cluster Details'
+const ADD_TITLE = 'Add Cluster'
+const EDIT_TITLE = 'Edit Cluster'
 
 /**
  * Add (`/add-cluster`) and edit (`/edit-cluster`, the id in `location.state`) a cluster: its Id, name, two or more parishes (only parishes without a parish
  * priest; a parish of another cluster cannot be chosen), the main parish (one of the chosen parishes), the parish priest (a pastor who serves no parish; he becomes
- * the parish priest of the main parish and can sign in to the Parish portal and its Cluster Dashboard) and notes. The edit page also lists the clergy serving the
+ * the parish priest of every parish of the cluster, script 927, and can sign in to the Parish portal and its Cluster Dashboard) and notes. The edit page also lists the clergy serving the
  * cluster; while other clergy serve it, the main parish stays (the server refuses the change). Other clergy are assigned on the Pastor Transfer page.
  */
 export default function ClusterFormPage() {
@@ -32,6 +33,7 @@ export default function ClusterFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === CLUSTER_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? clusterIdFromState(location.state) : undefined
   const access = useFeatureAccess(CLUSTER_PATHS.list)
   const existing = useCluster(id)
@@ -44,8 +46,11 @@ export default function ClusterFormPage() {
   //#endregion
 
   //#region Form
+  // The Id is typed (and required) on an add when the diocese types its ids; the server decides that, so the form follows the same answer.
+  const codeRequired = !isEdit && !(options.data?.isAutoCode ?? false)
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<ClusterFormValues>({
-    resolver: zodResolver(clusterSchema),
+    mode: 'onChange',
+    resolver: zodResolver(clusterSchema(codeRequired)),
     defaultValues: emptyCluster(),
     values: existing.data ? toFormValues(existing.data) : undefined,
   })
@@ -110,22 +115,22 @@ export default function ClusterFormPage() {
         <FormSection id="sectionClusterInformation" title="Cluster Information" description={isAutoCode && !isEdit ? 'The Id is generated when the cluster is saved.' : undefined}>
           <FormGrid cols={4}>
             <Show when={showCode}>
-              <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={codeIsFirst} placeholder="Enter id" maxLength={CLUSTER_FIELD_LIMITS.code} />
+              <FormTextField id="txtCode" control={control} name="code" label="Cluster Id" required={!isEdit} disabled={isEdit} autoFocus={codeIsFirst} placeholder="Enter Cluster Id" maxLength={CLUSTER_FIELD_LIMITS.code} />
             </Show>
-            <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!codeIsFirst} placeholder="Enter name" maxLength={CLUSTER_FIELD_LIMITS.name} />
+            <FormTextField id="txtName" control={control} name="name" label="Cluster Name" required autoFocus={!codeIsFirst} placeholder="Enter Cluster Name" maxLength={CLUSTER_FIELD_LIMITS.name} />
             {/* Parishes take two columns, so Id, Name and Parishes fill the first row and Main Parish and Parish Priest sit together on the second. */}
             <FormSpan span={2}>
-              <FormMultiSelect id="ddlParishes" scrollable control={control} name="parishIds" label="Parishes" required placeholder="Select parishes" hint="Only parishes without a parish priest are listed. A parish can be in one cluster only." options={parishOptions} />
+              <FormMultiSelect id="ddlParishes" control={control} name="parishIds" label="Parishes" required placeholder="Select parishes" hint="Only parishes without a parish priest are listed. A parish can be in one cluster only." options={parishOptions} />
             </FormSpan>
             <FormSelect id="ddlMainParish" control={control} name="mainParishId" label="Main Parish" required placeholder="Select main parish" options={mainParishOptions} disabled={mainParishLocked}
               hint={mainParishLocked ? 'Clergy serve this cluster: transfer them first to change the main parish.' : 'Choose one of the selected parishes.'} />
-            <FormSelect id="ddlParishPriest" control={control} name="pastorId" label="Parish Priest" placeholder="Select parish priest" options={pastorOptions}
-              hint="Only pastors who serve no parish are listed. The pastor chosen becomes the parish priest of the main parish and can sign in to the Parish portal to see the Cluster Dashboard." />
+            <FormSelect id="ddlParishPriest" control={control} name="pastorId" label="Parish Priest" required placeholder="Select parish priest" options={pastorOptions}
+              hint="Only pastors who serve no parish are listed. The pastor chosen becomes the parish priest of every selected parish and can sign in to the Parish portal to see the Cluster Dashboard." />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
+          <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} maxLength={CLUSTER_FIELD_LIMITS.notes} />
         </FormSection>
 
         <Show when={isEdit}>

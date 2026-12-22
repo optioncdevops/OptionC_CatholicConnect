@@ -23,7 +23,8 @@ import {
 import { STAFF_FIELD_LIMITS, staffSchema } from '../validators/Staff.validator'
 import { StaffImageField } from './partials/StaffImageField'
 
-const PAGE_TITLE = 'Staff Details'
+const ADD_TITLE = 'Add Staff'
+const EDIT_TITLE = 'Edit Staff'
 
 /**
  * Add (`/add-staff`) and edit (`/edit-staff`, the id in `location.state`) a staff member (legacy `/add-staff`, `/add-staff/:id`). An add creates the sign-in account with its roles; an edit
@@ -35,6 +36,7 @@ export default function StaffFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isEdit = location.pathname === STAFF_PATHS.edit
+  const PAGE_TITLE = isEdit ? EDIT_TITLE : ADD_TITLE
   const id = isEdit ? staffIdFromState(location.state) : undefined
   const access = useFeatureAccess(STAFF_PATHS.list)
   const existing = useStaffMember(id)
@@ -58,6 +60,7 @@ export default function StaffFormPage() {
   const isAutoCode = options.data?.codeSetting.isAutoCode ?? false
   const schema = useMemo(() => staffSchema(!isEdit, !isAutoCode), [isEdit, isAutoCode])
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<StaffFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(schema),
     defaultValues: emptyStaff(),
     values: existing.data ? toFormValues(existing.data) : undefined,
@@ -172,7 +175,7 @@ export default function StaffFormPage() {
               />
             </FormSpan>
             <Show when={showCode}>
-              <FormTextField id="txtStaffCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={!isEdit} placeholder="Enter id" maxLength={STAFF_FIELD_LIMITS.code} />
+              <FormTextField id="txtStaffCode" control={control} name="code" label="Staff Id" required={!isEdit} disabled={isEdit} autoFocus={!isEdit} placeholder="Enter Staff Id" maxLength={STAFF_FIELD_LIMITS.code} />
             </Show>
             <FormSelect id="ddlPrefix" control={control} name="prefixId" label="Prefix" placeholder="Select prefix" clearable options={toSelectOptions(o?.prefixes ?? [])} />
             <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus={!showCode} placeholder="Enter first name" maxLength={STAFF_FIELD_LIMITS.name} />
@@ -213,14 +216,14 @@ export default function StaffFormPage() {
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={STAFF_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(o?.countries ?? [])} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toStateOptions(states ?? [], countryId)} />
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
             <FormSpan><FormCheckbox id="chkMailingSameAsAddress" control={control} name="mailingSameAsAddress" label="Same As Physical Address" /></FormSpan>
             <Show when={!mailingSameAsAddress}>
               <FormSpan><FormAddressLines control={control} id="txtaMailingAddress" name1="mailingAddressLine1" name2="mailingAddressLine2" label="Mailing Address" required maxLength={STAFF_FIELD_LIMITS.address} /></FormSpan>
               <FormTextField id="txtMailingCity" control={control} name="mailingCity" label="Mailing City" required placeholder="Enter mailing city" maxLength={STAFF_FIELD_LIMITS.city} />
               <FormSelect id="ddlMailingCountry" control={control} name="mailingCountryId" label="Mailing Country" required placeholder="Select mailing country" options={toSelectOptions(o?.countries ?? [])} />
               <FormSelect id="ddlMailingState" control={control} name="mailingStateId" label="Mailing State" required placeholder="Select mailing state" options={toStateOptions(states ?? [], mailingCountryId)} />
-              <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Mailing Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
+              <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Mailing Zip Code" required placeholder="Enter mailing zip code" inputFormat="zip" />
             </Show>
           </FormGrid>
         </FormSection>

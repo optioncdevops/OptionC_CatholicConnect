@@ -109,7 +109,7 @@ export default function TrainingEventFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={TRAINING_TITLE} actions={toolbar} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Training' : 'Add Training'} actions={toolbar} />
       <Form id="formTrainingEvent" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={TRAINING_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
@@ -128,7 +128,7 @@ export default function TrainingEventFormPage() {
           <FormGrid cols={4}>
             <FormSelect id="ddlCategory" control={control} name="categoryId" label="Category" required clearable={false} placeholder="Select category" options={details.data?.categoryOptions ?? []} />
             <FormSelect id="ddlSubCategory" control={control} name="subCategoryId" label="Sub Category" required={subCategoryOptions.length > 0} disabled={categoryId === '' || subCategoryOptions.length === 0} loading={subCategories.isFetching} placeholder="Select sub category" options={subCategoryOptions} />
-            <FormSelect id="ddlTimeType" control={control} name="timeOfDayId" label="Time Type" required clearable={false} searchable={false} placeholder="Select time type" options={details.data?.timeOfDayOptions ?? []} />
+            <FormSelect id="ddlTimeType" control={control} name="timeOfDayId" label="Time Type" required clearable={false} placeholder="Select time type" options={details.data?.timeOfDayOptions ?? []} />
             <FormTextField id="txtCapacity" control={control} name="capacity" label="Capacity" required inputFormat="digits" inputMode="numeric" placeholder="Enter capacity" maxLength={TRAINING_FIELD_LIMITS.capacity} />
           </FormGrid>
         </FormSection>

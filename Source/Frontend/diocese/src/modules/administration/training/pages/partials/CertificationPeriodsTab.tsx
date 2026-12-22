@@ -23,8 +23,8 @@ export interface CertificationPeriodsTabProps {
 /**
  * The PD Certification Periods tab (legacy `/pd-certification-periods`): the staff of the diocese's schools that share their data, with
  * the years of their current certification period, filtered by school. The years are changed on the row and saved one row at a time. A
- * person without a current period shows the diocese's default years and cannot be saved here, as on the legacy page (Inventory E, open
- * question 32). The legacy API answers the whole list, so the table works in the browser (client mode).
+ * person without a current period can select years and save a first period, as on the original MVC page. The legacy API answers the
+ * whole list, so the table works in the browser (client mode).
  */
 export function CertificationPeriodsTab({ pageTitle, canWrite }: CertificationPeriodsTabProps) {
   //#region Hooks
@@ -76,12 +76,12 @@ export function CertificationPeriodsTab({ pageTitle, canWrite }: CertificationPe
       accessorFn: (row) => `${row.startYear} - ${row.endYear}`,
       cell: ({ row }) => {
         const range = certificationRangeOf(row.original, edits)
-        const editable = canWrite && row.original.periodId > 0
+        const editable = canWrite
         return (
           <Row gap={2} wrap>
-            <Select id={`ddlStartYear${row.original.key}`} label="Start Year" hideLabel clearable={false} searchable={false} disabled={!editable} options={row.original.startYearOptions} value={range.startYear} onChange={(value) => { if (value) handleRangeChange(row.original, { startYear: value }) }} />
+            <Select id={`ddlStartYear${row.original.key}`} label="Start Year" hideLabel clearable={false} disabled={!editable} options={row.original.startYearOptions} value={range.startYear} onChange={(value) => { if (value) handleRangeChange(row.original, { startYear: value }) }} />
             <Text as="span" tone="muted">To</Text>
-            <Select id={`ddlEndYear${row.original.key}`} label="End Year" hideLabel clearable={false} searchable={false} disabled={!editable} options={endYearOptions ?? []} value={range.endYear} onChange={(value) => { if (value) handleRangeChange(row.original, { endYear: value }) }} />
+            <Select id={`ddlEndYear${row.original.key}`} label="End Year" hideLabel clearable={false} disabled={!editable} options={endYearOptions ?? []} value={range.endYear} onChange={(value) => { if (value) handleRangeChange(row.original, { endYear: value }) }} />
           </Row>
         )
       },
@@ -91,7 +91,7 @@ export function CertificationPeriodsTab({ pageTitle, canWrite }: CertificationPe
       header: 'Action',
       enableSorting: false,
       meta: { system: true, title: 'Action' },
-      cell: ({ row }) => (row.original.periodId > 0 && canWrite
+      cell: ({ row }) => (canWrite
         ? <Button id={`btnSaveCertification${row.original.key}`} size="sm" variant="primary" startIcon={<Icon as={Save} />} loading={savingKey === row.original.key} onClick={() => { handleSave(row.original) }}>Save</Button>
         : <Text as="span" tone="muted">{row.original.periodId > 0 ? '-' : 'No Current Period'}</Text>),
     },

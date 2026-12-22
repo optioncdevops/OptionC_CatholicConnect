@@ -40,6 +40,7 @@ export default function ProgramFormPage() {
 
   //#region Form
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<ProgramFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(programSchema),
     defaultValues: emptyProgram(),
     values: existing.data ? toProgramFormValues(existing.data) : undefined,
@@ -71,7 +72,7 @@ export default function ProgramFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PROGRAM_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Program' : 'Add Program'} />
       <Form id="formProgram" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PROGRAM_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionProgramInformation" title="Basic Information">

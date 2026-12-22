@@ -49,7 +49,7 @@ function MemberAddForm({ kind, target }: { kind: CongregationKindConfig; target:
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationMemberAddFormValues>({ resolver: zodResolver(congregationMemberAddSchema), defaultValues: EMPTY_MEMBER_ADD })
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationMemberAddFormValues>({ mode: 'onChange', resolver: zodResolver(congregationMemberAddSchema), defaultValues: EMPTY_MEMBER_ADD })
   const debouncedSearch = useDebounce(search, appConfig.searchDebounceMs)
   const persons = useCongregationPersonOptions(kind, debouncedSearch)
   //#endregion
@@ -94,9 +94,7 @@ function MemberAddForm({ kind, target }: { kind: CongregationKindConfig; target:
             ))}
           </Row>
         </FormSection>
-        <FormSection id="sectionMember" title="Membership">
-          <MemberFields control={control} autoFocus />
-        </FormSection>
+        <MemberFields control={control} autoFocus />
 
         <FormActions>
           <Show when={canWrite}>

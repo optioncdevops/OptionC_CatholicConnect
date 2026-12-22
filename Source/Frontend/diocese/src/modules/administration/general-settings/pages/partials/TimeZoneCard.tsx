@@ -70,7 +70,6 @@ export function TimeZoneCard({ canWrite, pageTitle }: TimeZoneCardProps) {
               options={[...USA_TIME_ZONE_OPTIONS]}
               value={value}
               onValueChange={(next) => { setChosen(next) }}
-              searchable={false}
               clearable={false}
               required
               disabled={!canWrite}

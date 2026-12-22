@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
 import { Grid, Row, Stack, Text } from '@app/components/layout'
-import { Button, ConfirmDialog, EmptyState, Icon, Modal, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Button, ConfirmDialog, EmptyState, Icon, Modal, SecondaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { formatDate, formatLongDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -89,17 +89,17 @@ export default function PastorBulletinTab({ pageTitle, onReply }: { pageTitle: s
         </Row>
       )}
       <Grid cols={2} align="start">
-      <PrimaryCard id="cardPastorMessages" title="Pastor Messages" description="Letters of the pastor to the parish, newest first">
+      <SecondaryCard id="cardPastorMessages" title="Pastor Messages" description="Letters of the pastor to the parish, newest first">
         {letters.isLoading && <Skeleton height="lg" />}
         {!letters.isLoading && (letters.data?.items.length ?? 0) === 0 && <EmptyState compact title="No Pastor Messages Yet" description="Letters of the pastor will appear here." icon={<Icon as={Mail} />} />}
         {(letters.data?.items.length ?? 0) > 0 && <RowList id="rowPastorMessage" items={postItems(letters.data?.items ?? [])} />}
-      </PrimaryCard>
+      </SecondaryCard>
 
-      <PrimaryCard id="cardParishNewsletters" title="Parish Newsletters" description="Newsletters published for the parish, newest first">
+      <SecondaryCard id="cardParishNewsletters" title="Parish Newsletters" description="Newsletters published for the parish, newest first">
         {bulletins.isLoading && <Skeleton height="lg" />}
         {!bulletins.isLoading && (bulletins.data?.items.length ?? 0) === 0 && <EmptyState compact title="No Newsletters Yet" description="Parish newsletters will appear here." icon={<Icon as={BookOpenText} />} />}
         {(bulletins.data?.items.length ?? 0) > 0 && <RowList id="rowParishNewsletter" items={postItems(bulletins.data?.items ?? [])} />}
-      </PrimaryCard>
+      </SecondaryCard>
       </Grid>
 
       <Modal

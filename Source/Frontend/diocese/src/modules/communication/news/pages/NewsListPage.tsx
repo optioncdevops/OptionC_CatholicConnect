@@ -7,12 +7,12 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, ProgressBar } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteNews, useNewsList, useNewsOptions } from '../hooks/useNews'
 import type { NewsFilters, NewsRow } from '../types/News.types'
-import { INITIAL_NEWS_FILTERS, lookupOptions, newsStatusName, newsStatusTone, newsTypeName, toNewsQuery } from '../utils/newsUtils'
+import { INITIAL_NEWS_FILTERS, lookupOptions, newsReach, newsStatusName, newsStatusTone, newsTypeName, toNewsQuery } from '../utils/newsUtils'
 import { NEWS_STATUS_OPTIONS } from '../validators/News.validator'
 
 const PAGE_TITLE = 'News'
@@ -74,6 +74,16 @@ export default function NewsListPage() {
     },
     { id: 'publishAt', header: 'Publish At', accessorFn: (row) => formatDateTime(row.publishAt) },
     { id: 'featured', header: 'Featured', accessorFn: (row) => (row.isFeatured ? 'Yes' : 'No'), enableSorting: false },
+    {
+      id: 'viewed',
+      header: 'Viewed',
+      accessorFn: (row) => newsReach(row)?.text ?? '-',
+      enableSorting: false,
+      cell: ({ row }) => {
+        const reach = newsReach(row.original)
+        return reach ? <ProgressBar value={reach.percent} label={`${String(reach.viewed)} / ${String(reach.audience)}`} showValue tone="success" /> : '-'
+      },
+    },
     actionsColumn<NewsRow>((row) => [
       { key: 'view', id: 'menuItemViewNews', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/view-news', { state: { id: row.id } }) } },
       ...(access.canWrite && row.isEditable
@@ -103,7 +113,7 @@ export default function NewsListPage() {
       </Show>
       <FilterBar fit>
         <Select id="filterNewsCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-        <Select id="filterNewsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWS_STATUS_OPTIONS} searchable={false} />
+        <Select id="filterNewsStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={NEWS_STATUS_OPTIONS} />
       </FilterBar>
       <DataTable
         id="tblNews"

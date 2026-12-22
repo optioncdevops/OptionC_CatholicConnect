@@ -32,7 +32,6 @@ import {
   themeFormDropdownGroupOptionsClass,
   themeSelectTriggerActionsClass,
   themeSelectTriggerShellClass,
-  themeSelectTriggerValueClass,
   themeControlIconClass,
   themeFormControlPlaceholderClass,
 } from "@designSystem/theme/styles/componentStyle";
@@ -48,6 +47,7 @@ import {
 } from "./formControlDefaults";
 import { computeFixedPortalPlacement } from "@designSystem/layouts/utilities/fixedPortalPlacement";
 import { AppIcon } from "@app/components/icons";
+import { TruncatedText } from "@app/components/ui/TruncatedText";
 import { FormDropdownGroupHeading } from "./FormDropdownGroupHeading";
 import {
   areOptionIdsEqual,
@@ -773,10 +773,9 @@ const ServerSideDropdownInner = <
               }
             }}
           >
-            <span
+            <TruncatedText
+              tip={Boolean(resolvedSelectedLabel)}
               className={cn(
-                themeSelectTriggerValueClass,
-                "truncate",
                 !resolvedSelectedLabel &&
                   !mergedError &&
                   themeFormControlPlaceholderClass,
@@ -784,7 +783,7 @@ const ServerSideDropdownInner = <
               )}
             >
               {resolvedSelectedLabel || placeholder}
-            </span>
+            </TruncatedText>
             <div className={themeSelectTriggerActionsClass}>
               {allowClear && (
                 <button

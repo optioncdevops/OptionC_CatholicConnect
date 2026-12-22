@@ -24,7 +24,7 @@ namespace CatholicConnect.JobPortal.Application.Constants
         public const string LaunchFailed = "Sign-in from CFR failed. Open Job Portal from CFR again.";
 
         /// <summary>The e-mail CFR proved has no account in our system (decision JP-D2).</summary>
-        public const string LaunchNoAccount = "Job Portal is open only to people who have an account in Catholic Connect.";
+        public const string LaunchNoAccount = "Job Portal is open only to people who belong to a diocese, parish or school in CFR.";
 
         /// <summary>Signed in with the only account of the e-mail.</summary>
         public const string SignedInSuccessfully = "Signed in successfully.";
@@ -50,59 +50,14 @@ namespace CatholicConnect.JobPortal.Application.Constants
         /// <summary>The rate limit of the anonymous sign-in refused the call (429).</summary>
         public const string TooManyRequests = "Too many requests. Try again in a minute.";
 
-        /// <summary>Validation: the e-mail of a password form is missing.</summary>
-        public const string EmailRequired = "E-mail is required.";
-
-        /// <summary>Validation: the e-mail of a password form is not a valid address.</summary>
-        public const string EmailInvalid = "Enter a valid e-mail address.";
-
-        /// <summary>Validation: the e-mail of a password form is longer than AuthenticationLimits.EmailMaxLength.</summary>
-        public const string EmailTooLong = "E-mail must be at most 255 characters.";
-
-        /// <summary>Validation: the password of the sign-in form is missing.</summary>
-        public const string PasswordRequired = "Password is required.";
-
-        /// <summary>Validation: a password is longer than AuthenticationLimits.PasswordMaxLength.</summary>
-        public const string PasswordTooLong = "Password must be at most 40 characters.";
-
-        /// <summary>Validation: the new password of a reset is missing.</summary>
-        public const string NewPasswordRequired = "New password is required.";
-
-        /// <summary>Validation: the new password is shorter than AuthenticationLimits.PasswordMinLength.</summary>
-        public const string NewPasswordTooShort = "New password must be at least 8 characters.";
-
-        /// <summary>Validation: the new password does not match AuthenticationLimits.PasswordPattern.</summary>
-        public const string NewPasswordWeak = "New password must contain an upper-case letter, a lower-case letter, a digit and a special character.";
-
-        /// <summary>Validation: the token of the reset link is missing.</summary>
-        public const string ResetTokenRequired = "The reset link is not complete. Open the link of the e-mail again.";
-
-        /// <summary>Validation: the token of the reset link is longer than PasswordResetLimits.TokenMaxLength.</summary>
-        public const string ResetTokenTooLong = "The reset link is invalid or has expired.";
-
-        /// <summary>The password sign-in was refused: one text for a wrong password, an unknown e-mail and a person with no Job Portal account (no enumeration).</summary>
-        public const string SignInFailed = "The e-mail or password is incorrect.";
-
-        /// <summary>The e-mail is locked after too many wrong passwords (SignInLimits); the same text for a known and an unknown e-mail. {0} is SignInLimits.LockMinutes.</summary>
-        public static readonly System.Text.CompositeFormat SignInLocked = System.Text.CompositeFormat.Parse("Too many attempts. Try again in {0} minutes.");
-
-        /// <summary>The answer of every forgot-password request, whether or not the e-mail belongs to a user with a password.</summary>
-        public const string ForgotPasswordNeutral = "If the e-mail belongs to an account with a password, a reset link has been sent.";
-
-        /// <summary>The password was replaced with a reset link.</summary>
-        public const string PasswordResetSuccessful = "Your password has been reset. Sign in with the new password.";
-
-        /// <summary>The reset token is unknown, used or expired, or its user may no longer sign in.</summary>
-        public const string ResetLinkInvalid = "The reset link is invalid or has expired.";
-
         /// <summary>A poster action asked by an account that is not a current Poster.</summary>
-        public const string PosterOnly = "Only a job poster of a diocese, parish or organization can do this.";
+        public const string PosterOnly = "Only a job poster of a diocese, parish or school can do this.";
 
         /// <summary>The job does not exist, was deleted or belongs to another unit.</summary>
         public const string JobNotFound = "Job not found.";
 
-        /// <summary>The hiring unit is not the poster's unit or an active institution it sponsors (JobManageStatus.HiringNotAllowed).</summary>
-        public const string HiringUnitNotAllowed = "You can post jobs only for your own diocese, parish or organization, or for an institution it sponsors.";
+        /// <summary>The hiring unit is not the poster's own diocese, parish or school (JobManageStatus.HiringNotAllowed).</summary>
+        public const string HiringUnitNotAllowed = "You can post jobs only for your own diocese, parish or school.";
 
         /// <summary>A category or lookup id no longer exists (JobManageStatus.LookupInvalid).</summary>
         public const string LookupInvalid = "A chosen option is no longer available. Reload the page and try again.";
@@ -311,9 +266,9 @@ namespace CatholicConnect.JobPortal.Application.Constants
 
         /// <summary>
         /// Validation and JobManageStatus.LookupInvalid (-6) of SaveJobAudience: a place of an unknown kind, an id that does not fit its kind, a place that is
-        /// missing or deleted, or (for a Parish Poster) a place that is not its own parish, deanery or diocese.
+        /// missing or deleted, or (for a Parish Poster) a place that is not its own parish, school or diocese.
         /// </summary>
-        public const string AudienceInvalid = "Choose a diocese, deanery or parish from the list.";
+        public const string AudienceInvalid = "Choose a diocese, parish or school from the list.";
 
         /// <summary>Validation: the same place twice in the list.</summary>
         public const string AudiencePlacesNotUnique = "Each place can be chosen only once.";
@@ -324,8 +279,8 @@ namespace CatholicConnect.JobPortal.Application.Constants
         /// <summary>JobManageStatus.AudienceNotAllowed (-10): a stored place of the audience can no longer be chosen (deleted, or no longer the poster's own).</summary>
         public const string AudienceNotAllowed = "Some places this job is shown to can no longer be chosen. Check who can see it before you publish or reopen it.";
 
-        /// <summary>Validation: the place picker was asked for a kind other than diocese, deanery or parish.</summary>
-        public const string PlaceKindInvalid = "Choose diocese, deanery or parish as the kind of place.";
+        /// <summary>Validation: the place picker was asked for a kind other than diocese, parish or school.</summary>
+        public const string PlaceKindInvalid = "Choose diocese, parish or school as the kind of place.";
 
         /// <summary>Validation: the diocese filter of the place picker is not a valid id.</summary>
         public const string DioceseFilterInvalid = "Choose a diocese from the list.";
@@ -518,7 +473,7 @@ namespace CatholicConnect.JobPortal.Application.Constants
 
         /// <summary>Validation and SeekerStatus.LookupInvalid (-4) of SavePreferences: a place of an unknown kind, an id that is not valid, a place twice, or a
         /// place, employment type or workplace type that does not exist or is not live.</summary>
-        public const string PreferenceChoiceInvalid = "Choose each diocese, deanery, parish and type from the list once.";
+        public const string PreferenceChoiceInvalid = "Choose each diocese, parish, school and type from the list once.";
 
         /// <summary>SeekerStatus.OpenToWorkAdultsOnly (-6): Open to Work for an account that is not adult (422, D3-8).</summary>
         public const string OpenToWorkAdultsOnly = "Open to Work is for people aged 18 or over.";
@@ -942,43 +897,13 @@ namespace CatholicConnect.JobPortal.Application.Constants
     public static class JobPortalLogMessages
     {
         /// <summary>A CFR launch signed a person in.</summary>
-        public const string LaunchSignedIn = "Job Portal launch signed in account {AccountId} ({AccountCount} accounts for the e-mail).";
+        public const string LaunchSignedIn = "Job Portal launch signed in account {AccountId} ({AccountCount} accounts for the person).";
 
         /// <summary>A CFR launch was refused.</summary>
         public const string LaunchRefused = "Job Portal launch refused with status {StatusCode}.";
 
         /// <summary>A CFR launch failed with an exception.</summary>
         public const string LaunchSignInFailed = "Job Portal launch sign-in failed.";
-
-        /// <summary>A password sign-in signed a person in.</summary>
-        public const string PasswordSignedIn = "Job Portal password sign-in signed in account {AccountId}.";
-
-        /// <summary>A password sign-in was refused (the e-mail is never logged).</summary>
-        public const string PasswordSignInRefused = "Job Portal password sign-in refused (outcome {Outcome}).";
-
-        /// <summary>A password sign-in failed with an exception.</summary>
-        public const string PasswordSignInFailed = "Job Portal password sign-in failed.";
-
-        /// <summary>A forgot-password request failed with an exception.</summary>
-        public const string ForgotPasswordFailed = "Job Portal forgot-password request failed.";
-
-        /// <summary>PasswordReset:ResetUrl is not set: no reset link can be made.</summary>
-        public const string PasswordResetUrlMissing = "PasswordReset:ResetUrl is not set; the Job Portal reset link was not sent.";
-
-        /// <summary>Development only: the reset link, written to the log because mail is off (never in another environment).</summary>
-        public const string PasswordResetLinkDevelopment = "Development: Job Portal reset link for user {UserId}: {ResetLink}";
-
-        /// <summary>The mail service did not send the reset mail (mail switched off).</summary>
-        public const string PasswordResetMailNotSent = "The Job Portal reset mail for user {UserId} was not sent (mail is switched off).";
-
-        /// <summary>Sending the reset mail failed with an exception.</summary>
-        public const string PasswordResetMailFailed = "Sending the Job Portal reset mail for user {UserId} failed.";
-
-        /// <summary>A reset token was refused (the token is never logged).</summary>
-        public const string ResetTokenRefused = "A Job Portal reset token was refused (unknown, used or expired).";
-
-        /// <summary>A password reset failed with an exception.</summary>
-        public const string ResetPasswordFailed = "Job Portal password reset failed.";
 
         /// <summary>Reading the session failed with an exception.</summary>
         public const string GetSessionFailed = "Reading the Job Portal session of account {AccountId} failed.";
@@ -1123,13 +1048,10 @@ namespace CatholicConnect.JobPortal.Application.Constants
     }
 
     /// <summary>
-    /// Texts of the mails Job Portal sends (the reset mail uses the shared MailContents templates; the notice digest of JP6 its own templates here).
+    /// Texts of the mails Job Portal sends (the notice digest of JP6).
     /// </summary>
     public static class JobPortalMailContents
     {
-        /// <summary>The product named in the reset mail ("Reset Your Job Portal Password").</summary>
-        public const string ProductName = "Job Portal";
-
         /// <summary>The subject of a digest of one notice (phase JP6, D6-13).</summary>
         public const string NoticeDigestSubjectOne = "You have 1 new notice in Job Portal.";
 

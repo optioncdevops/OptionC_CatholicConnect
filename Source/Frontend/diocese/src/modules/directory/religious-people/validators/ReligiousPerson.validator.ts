@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { isFutureIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import { toPositiveInt } from '@app/utilities/valueConvert'
+import { containsHtmlTag, isCityName, isNameText, isPossibleZipCode, isUsPhoneNumber } from '@app/utilities/textRules'
 import type { ReligiousEducationFormRow, ReligiousFormationFormRow, ReligiousKind } from '../types/ReligiousPerson.types'
 
 /**
@@ -42,8 +43,20 @@ export const RELIGIOUS_MESSAGES = Object.freeze({
   designationRequired: 'Designation Is Required.',
   consecratorsTooLong: 'Consecrators Must Be 150 Characters Or Fewer.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
-  faxInvalid: 'Enter A Valid Fax Number.',
+  mobileInvalid: 'Enter A Valid Mobile Number, For Example (202) 555-0123.',
+  faxInvalid: 'Enter A Fax Number As (999) 999-9999.',
+  nameInvalid: 'A Name Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.',
+  consecratorsHtml: 'Consecrators Must Not Contain HTML Tags.',
+  addressHtml: 'An Address Line Must Not Contain HTML Tags.',
+  cityInvalid: 'City Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.',
+  mailingCityInvalid: 'Mailing City Must Start With A Letter And Contain Only Letters, Spaces, Periods, Apostrophes And Hyphens.',
+  sacramentNameHtml: 'A Name In The Sacrament Details Must Not Contain HTML Tags.',
+  sacramentPlaceHtml: 'A Parish Or Place In The Sacrament Details Must Not Contain HTML Tags.',
+  anointingPlaceHtml: 'An Anointing Place Or Parish Must Not Contain HTML Tags.',
+  institutionHtml: 'Institution Must Not Contain HTML Tags.',
+  educationNotesHtml: 'Education Notes Must Not Contain HTML Tags.',
+  headOfInstitutionHtml: 'Head Of Institution Must Not Contain HTML Tags.',
+  formationPlaceHtml: 'Place Must Not Contain HTML Tags.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   address1Required: 'Address Line 1 Is Required.',
@@ -56,6 +69,7 @@ export const RELIGIOUS_MESSAGES = Object.freeze({
   yearOfPassingRequired: 'Year Of Passing Is Required.',
   zipTooLong: 'Zip Code Must Be 20 Characters Or Fewer.',
   zipInvalidUnitedStates: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
+  zipImpossible: 'Enter A Valid Zip Code, For Example 45202.',
   notesTooLong: 'Notes Must Be 4000 Characters Or Fewer.',
   signInDataRequired: 'Sign-In Email And Password Are Required For Sign-In Access.',
   loginEmailInvalid: 'Enter A Valid Sign-In Email Address.',
@@ -103,17 +117,15 @@ export const sacramentMaxLength = (name: string): number => {
   return RELIGIOUS_FIELD_LIMITS.sacramentPlace
 }
 
-/** A fax number: digits only (the form shapes it while it is typed). */
-const FAX_PATTERN = /^\d+$/
-/** A mobile number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+/** A mobile or fax number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`; it must also be a possible US number. */
 const MOBILE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 
 /** A password holds an upper-case letter, a lower-case letter, a digit and a character that is none of those (`ReligiousPersonLimits.PasswordPattern`). */
 export const RELIGIOUS_PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-const validFax = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.phone && FAX_PATTERN.test(value)
-const validMobile = (value: string): boolean => MOBILE_PATTERN.test(value)
+const validFax = (value: string): boolean => MOBILE_PATTERN.test(value) && isUsPhoneNumber(value)
+const validMobile = (value: string): boolean => MOBILE_PATTERN.test(value) && isUsPhoneNumber(value)
 const validPassword = (value: string): boolean => value.length >= RELIGIOUS_FIELD_LIMITS.passwordMin && value.length <= RELIGIOUS_FIELD_LIMITS.passwordMax && RELIGIOUS_PASSWORD_PATTERN.test(value)
 const validEmail = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.email && z.email().safeParse(value).success
 
@@ -130,6 +142,9 @@ export const validateReligiousPhoto = (file: File): string | undefined => {
 
 const text = (max: number, message: string) => z.string().trim().max(max, message)
 
+/** A plain text of at most `max` characters that carries no HTML tag (empty is allowed; a required field adds its own `min`). */
+const plainText = (max: number, message: string, htmlMessage: string) => text(max, message).refine((value) => !containsHtmlTag(value), htmlMessage)
+
 /**
  * The schema of the education dialog: the level, a program above level 3, the institution, the year of passing (1900 to this year) and the notes. The
  * server checks again that the level and the program exist and belong together.
@@ -141,12 +156,12 @@ export const educationRowSchema = () =>
       educationLevelName: z.string(),
       educationProgramId: z.string(),
       educationProgramName: z.string(),
-      institution: text(RELIGIOUS_FIELD_LIMITS.institution, RELIGIOUS_MESSAGES.institutionTooLong).min(1, RELIGIOUS_MESSAGES.institutionRequired),
+      institution: plainText(RELIGIOUS_FIELD_LIMITS.institution, RELIGIOUS_MESSAGES.institutionTooLong, RELIGIOUS_MESSAGES.institutionHtml).min(1, RELIGIOUS_MESSAGES.institutionRequired),
       yearOfPassing: z.string().min(1, RELIGIOUS_MESSAGES.yearOfPassingRequired).refine((value) => {
         const year = toPositiveInt(value)
-        return year !== undefined && year >= RELIGIOUS_FIELD_LIMITS.earliestYear && year <= currentYear()
+        return /^\d{4}$/.test(value) && year !== undefined && year >= RELIGIOUS_FIELD_LIMITS.earliestYear && year <= currentYear()
       }, RELIGIOUS_MESSAGES.yearOfPassingInvalid),
-      notes: text(RELIGIOUS_FIELD_LIMITS.educationNotes, RELIGIOUS_MESSAGES.educationNotesTooLong),
+      notes: plainText(RELIGIOUS_FIELD_LIMITS.educationNotes, RELIGIOUS_MESSAGES.educationNotesTooLong, RELIGIOUS_MESSAGES.educationNotesHtml),
     })
     .superRefine((v, ctx) => {
       if ((toPositiveInt(v.educationLevelId) ?? 0) > PROGRAM_REQUIRED_ABOVE_LEVEL && v.educationProgramId === '') ctx.addIssue({ code: 'custom', path: ['educationProgramId'], message: RELIGIOUS_MESSAGES.programRequired })
@@ -158,11 +173,11 @@ export const formationRowSchema = () =>
     .object({
       formationStageId: z.string().min(1, RELIGIOUS_MESSAGES.formationStageRequired),
       formationStageName: z.string(),
-      institution: text(RELIGIOUS_FIELD_LIMITS.institution, RELIGIOUS_MESSAGES.institutionTooLong).min(1, RELIGIOUS_MESSAGES.institutionRequired),
-      headOfInstitution: text(RELIGIOUS_FIELD_LIMITS.headOfInstitution, RELIGIOUS_MESSAGES.headOfInstitutionTooLong).min(1, RELIGIOUS_MESSAGES.headOfInstitutionRequired),
+      institution: plainText(RELIGIOUS_FIELD_LIMITS.institution, RELIGIOUS_MESSAGES.institutionTooLong, RELIGIOUS_MESSAGES.institutionHtml).min(1, RELIGIOUS_MESSAGES.institutionRequired),
+      headOfInstitution: plainText(RELIGIOUS_FIELD_LIMITS.headOfInstitution, RELIGIOUS_MESSAGES.headOfInstitutionTooLong, RELIGIOUS_MESSAGES.headOfInstitutionHtml).min(1, RELIGIOUS_MESSAGES.headOfInstitutionRequired),
       dateFrom: z.string().min(1, RELIGIOUS_MESSAGES.formationDatesRequired),
       dateTo: z.string().min(1, RELIGIOUS_MESSAGES.formationDatesRequired),
-      place: text(RELIGIOUS_FIELD_LIMITS.formationPlace, RELIGIOUS_MESSAGES.formationPlaceTooLong),
+      place: plainText(RELIGIOUS_FIELD_LIMITS.formationPlace, RELIGIOUS_MESSAGES.formationPlaceTooLong, RELIGIOUS_MESSAGES.formationPlaceHtml),
     })
     .superRefine((v, ctx) => {
       if (isFutureIsoDate(v.dateFrom)) ctx.addIssue({ code: 'custom', path: ['dateFrom'], message: RELIGIOUS_MESSAGES.formationDateInFuture })
@@ -172,13 +187,13 @@ export const formationRowSchema = () =>
 
 const sacramentShape = () => ({
   ...Object.fromEntries(SACRAMENT_DATE_FIELDS.map((name) => [name, z.string()])),
-  ...Object.fromEntries(SACRAMENT_NAME_FIELDS.map((name) => [name, text(RELIGIOUS_FIELD_LIMITS.sacramentName, RELIGIOUS_MESSAGES.sacramentNameTooLong)])),
-  ...Object.fromEntries(SACRAMENT_PLACE_FIELDS.map((name) => [name, text(RELIGIOUS_FIELD_LIMITS.sacramentPlace, RELIGIOUS_MESSAGES.sacramentPlaceTooLong)])),
-  ...Object.fromEntries(SACRAMENT_ANOINTING_FIELDS.map((name) => [name, text(RELIGIOUS_FIELD_LIMITS.anointingPlace, RELIGIOUS_MESSAGES.anointingPlaceTooLong)])),
+  ...Object.fromEntries(SACRAMENT_NAME_FIELDS.map((name) => [name, plainText(RELIGIOUS_FIELD_LIMITS.sacramentName, RELIGIOUS_MESSAGES.sacramentNameTooLong, RELIGIOUS_MESSAGES.sacramentNameHtml)])),
+  ...Object.fromEntries(SACRAMENT_PLACE_FIELDS.map((name) => [name, plainText(RELIGIOUS_FIELD_LIMITS.sacramentPlace, RELIGIOUS_MESSAGES.sacramentPlaceTooLong, RELIGIOUS_MESSAGES.sacramentPlaceHtml)])),
+  ...Object.fromEntries(SACRAMENT_ANOINTING_FIELDS.map((name) => [name, plainText(RELIGIOUS_FIELD_LIMITS.anointingPlace, RELIGIOUS_MESSAGES.anointingPlaceTooLong, RELIGIOUS_MESSAGES.anointingPlaceHtml)])),
 }) as Record<(typeof SACRAMENT_DATE_FIELDS)[number] | (typeof SACRAMENT_NAME_FIELDS)[number] | (typeof SACRAMENT_PLACE_FIELDS)[number] | (typeof SACRAMENT_ANOINTING_FIELDS)[number], z.ZodString>
 
-const address = () => text(RELIGIOUS_FIELD_LIMITS.address, RELIGIOUS_MESSAGES.addressTooLong)
-const city = () => text(RELIGIOUS_FIELD_LIMITS.city, RELIGIOUS_MESSAGES.cityTooLong)
+const address = () => plainText(RELIGIOUS_FIELD_LIMITS.address, RELIGIOUS_MESSAGES.addressTooLong, RELIGIOUS_MESSAGES.addressHtml)
+const city = (invalidMessage: string) => text(RELIGIOUS_FIELD_LIMITS.city, RELIGIOUS_MESSAGES.cityTooLong).refine(isCityName, invalidMessage)
 const zip = () => text(RELIGIOUS_FIELD_LIMITS.zip, RELIGIOUS_MESSAGES.zipTooLong)
 
 /** What the person schema needs to know besides the values. */
@@ -203,26 +218,26 @@ export const religiousPersonSchema = ({ kind, choosesParish, passwordRequired, s
       parishId: z.string(),
       missionParishId: z.string(),
       prefixId: z.string(),
-      firstName: text(RELIGIOUS_FIELD_LIMITS.name, RELIGIOUS_MESSAGES.personNameTooLong).min(1, RELIGIOUS_MESSAGES.firstNameRequired),
-      middleName: text(RELIGIOUS_FIELD_LIMITS.name, RELIGIOUS_MESSAGES.personNameTooLong),
-      lastName: text(RELIGIOUS_FIELD_LIMITS.name, RELIGIOUS_MESSAGES.personNameTooLong).min(1, RELIGIOUS_MESSAGES.lastNameRequired),
+      firstName: text(RELIGIOUS_FIELD_LIMITS.name, RELIGIOUS_MESSAGES.personNameTooLong).refine(isNameText, RELIGIOUS_MESSAGES.nameInvalid).min(1, RELIGIOUS_MESSAGES.firstNameRequired),
+      middleName: text(RELIGIOUS_FIELD_LIMITS.name, RELIGIOUS_MESSAGES.personNameTooLong).refine(isNameText, RELIGIOUS_MESSAGES.nameInvalid),
+      lastName: text(RELIGIOUS_FIELD_LIMITS.name, RELIGIOUS_MESSAGES.personNameTooLong).refine(isNameText, RELIGIOUS_MESSAGES.nameInvalid).min(1, RELIGIOUS_MESSAGES.lastNameRequired),
       dateOfBirth: z.string().min(1, RELIGIOUS_MESSAGES.dateOfBirthRequired),
       bloodGroupId: z.string(),
       designationId: z.string().min(1, RELIGIOUS_MESSAGES.designationRequired),
-      consecrators: text(RELIGIOUS_FIELD_LIMITS.consecrators, RELIGIOUS_MESSAGES.consecratorsTooLong),
+      consecrators: plainText(RELIGIOUS_FIELD_LIMITS.consecrators, RELIGIOUS_MESSAGES.consecratorsTooLong, RELIGIOUS_MESSAGES.consecratorsHtml),
       mobile: z.string().trim().min(1, RELIGIOUS_MESSAGES.mobileRequired).refine(validMobile, RELIGIOUS_MESSAGES.mobileInvalid),
       email: z.string().trim().min(1, RELIGIOUS_MESSAGES.emailRequired).refine(validEmail, RELIGIOUS_MESSAGES.emailInvalid),
       fax: z.string().trim().refine((value) => value === '' || validFax(value), RELIGIOUS_MESSAGES.faxInvalid),
       addressLine1: address().min(1, RELIGIOUS_MESSAGES.address1Required),
       addressLine2: address(),
-      city: city().min(1, RELIGIOUS_MESSAGES.cityRequired),
+      city: city(RELIGIOUS_MESSAGES.cityInvalid).min(1, RELIGIOUS_MESSAGES.cityRequired),
       stateId: z.string(),
       countryId: z.string().min(1, RELIGIOUS_MESSAGES.countryRequired),
       zipCode: zip().min(1, RELIGIOUS_MESSAGES.zipRequired),
       isMailingSameAsPhysical: z.boolean(),
       mailingAddressLine1: address(),
       mailingAddressLine2: address(),
-      mailingCity: city(),
+      mailingCity: city(RELIGIOUS_MESSAGES.mailingCityInvalid),
       mailingStateId: z.string(),
       mailingCountryId: z.string(),
       mailingZipCode: zip(),
@@ -246,7 +261,8 @@ export const religiousPersonSchema = ({ kind, choosesParish, passwordRequired, s
         if (isFutureIsoDate(v[name])) ctx.addIssue({ code: 'custom', path: [name], message: RELIGIOUS_MESSAGES.sacramentDateInFuture })
       }
       if (v.countryId !== '' && stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: RELIGIOUS_MESSAGES.stateRequired })
-      if (v.countryId === RELIGIOUS_UNITED_STATES_ID && v.zipCode !== '' && !UNITED_STATES_ZIP.test(v.zipCode)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
+      if (v.zipCode !== '' && !UNITED_STATES_ZIP.test(v.zipCode)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
+      else if (!isPossibleZipCode(v.zipCode)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: RELIGIOUS_MESSAGES.zipImpossible })
       if (v.hasPortalAccess && v.loginEmail === '') ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: RELIGIOUS_MESSAGES.signInDataRequired })
       if (v.hasPortalAccess && passwordRequired && v.password === '') ctx.addIssue({ code: 'custom', path: ['password'], message: RELIGIOUS_MESSAGES.signInDataRequired })
       if (v.password !== '') {
@@ -259,6 +275,7 @@ export const religiousPersonSchema = ({ kind, choosesParish, passwordRequired, s
       if (v.mailingCountryId === '') ctx.addIssue({ code: 'custom', path: ['mailingCountryId'], message: RELIGIOUS_MESSAGES.countryRequired })
       else if (stateRequired(v.mailingCountryId) && v.mailingStateId === '') ctx.addIssue({ code: 'custom', path: ['mailingStateId'], message: RELIGIOUS_MESSAGES.stateRequired })
       if (v.mailingZipCode === '') ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipRequired })
-      else if (v.mailingCountryId === RELIGIOUS_UNITED_STATES_ID && !UNITED_STATES_ZIP.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
+      else if (!UNITED_STATES_ZIP.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipInvalidUnitedStates })
+      else if (!isPossibleZipCode(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: RELIGIOUS_MESSAGES.zipImpossible })
       if (v.mailingFax !== '' && !validFax(v.mailingFax)) ctx.addIssue({ code: 'custom', path: ['mailingFax'], message: RELIGIOUS_MESSAGES.faxInvalid })
     })

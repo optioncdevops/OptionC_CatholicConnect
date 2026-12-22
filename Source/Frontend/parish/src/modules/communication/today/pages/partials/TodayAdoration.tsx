@@ -1,10 +1,10 @@
+import { Church } from '@app/components/icons/fontAwesome'
+import { PortalCard } from '@app/components/portal'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Church } from '@app/components/icons/fontAwesome'
 import { Show, Stack, Text } from '@app/components/layout'
 import { HourButton, HourGrid } from '@app/components/prayer'
-import { Alert, Icon, Skeleton } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
+import { Alert, Skeleton, Icon } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useAdoration, useCancelAdoration, useSignUpAdoration } from '../../../livestream/hooks/useLivestream'
 import { adorationDayLine, adorersLine, hourLabel, needsAdorers } from '../../../livestream/utils/livestreamUtils'
@@ -48,14 +48,14 @@ export function TodayAdoration({ pageTitle, canWrite }: TodayAdorationProps) {
   const first = hours[0]
   const last = hours[hours.length - 1]
   return (
-    <Card
-      id="cardTodayAdoration"
+    <PortalCard
+      id="cardTodayAdoration" icon={<Icon as={Church} size="md" />}
       title="Eucharistic Adoration"
-      description={planned && data ? [adorationDayLine(data), first && last ? `${hourLabel(first.startHour)} - ${hourLabel(last.startHour + 1)}` : ''].filter((part) => part !== '').join(' · ') : undefined}
-      icon={<Icon as={Church} />}
-      header="band"
     >
       <Stack gap={3}>
+        <Show when={planned && data !== undefined}>
+          <Text size="sm" weight="semibold">{[data ? adorationDayLine(data) : '', first && last ? `${hourLabel(first.startHour)} - ${hourLabel(last.startHour + 1)}` : ''].filter((part) => part !== '').join(' · ')}</Text>
+        </Show>
         <Text size="sm" tone="muted">Choose an hour to keep watch with the Lord. Hours with fewer than two adorers are outlined.</Text>
         <Show when={adoration.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(adoration.error)}</Alert>
@@ -79,7 +79,7 @@ export function TodayAdoration({ pageTitle, canWrite }: TodayAdorationProps) {
           </HourGrid>
         </Show>
       </Stack>
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

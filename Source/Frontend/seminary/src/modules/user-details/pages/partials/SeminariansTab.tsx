@@ -67,8 +67,8 @@ export function SeminariansTab() {
         onRowClick={(row) => { void navigate(SEMINARIANS_PATHS.profile, { state: { id: row.id } }) }}
         filters={(
           <FilterBar>
-            <Select id="filterStage" label="Stage" placeholder="All stages" options={stageOptions} value={filters.stage} onChange={setFilter('stage')} searchable={false} />
-            <Select id="filterStatus" label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={filters.status} onChange={setFilter('status')} searchable={false} />
+            <Select id="filterStage" label="Stage" placeholder="All stages" options={stageOptions} value={filters.stage} onChange={setFilter('stage')} />
+            <Select id="filterStatus" label="Status" placeholder="All statuses" options={STATUS_OPTIONS} value={filters.status} onChange={setFilter('status')} />
           </FilterBar>
         )}
         emptyTitle="No Seminarians Found"

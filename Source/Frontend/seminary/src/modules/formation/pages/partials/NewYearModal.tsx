@@ -54,7 +54,7 @@ export function NewYearModal({ open, lookups, onClose }: { open: boolean; lookup
       header: 'New Year Level',
       enableSorting: false,
       cell: ({ row }) => (
-        <Select id={`ddlNewYearLevel${String(row.original.seminarianId)}`} label="New Year Level" hideLabel compact clearable={false} searchable={false} placeholder="Select year level"
+        <Select id={`ddlNewYearLevel${String(row.original.seminarianId)}`} label="New Year Level" hideLabel compact clearable={false} placeholder="Select year level"
           options={yearLevelOptions(lookups, rowOf(row.original.seminarianId)?.stageId)} value={String(row.original.yearLevelId)} onChange={(value) => { setLevel(row.original.seminarianId, value) }} />
       ),
     },

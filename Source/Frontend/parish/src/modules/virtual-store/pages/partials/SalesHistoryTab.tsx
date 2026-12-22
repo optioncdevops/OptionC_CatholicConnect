@@ -1,12 +1,13 @@
+import { FigureBand } from '@app/components/portal'
 import { useCallback, useMemo, useState } from 'react'
-import { FileSpreadsheet, Filter, Eye, Printer } from '@app/components/icons/fontAwesome'
+import { FileSpreadsheet, Filter, Eye, Printer, Layers, TrendingUp, Undo2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DateRangeField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -80,12 +81,15 @@ export function SalesHistoryTab({ pageTitle, initialSaleId }: SalesHistoryTabPro
       <Show when={error ?? summary.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? summary.error)}</Alert>
       </Show>
-      <Grid cols={3} gap={4}>
-        <StatCard label="Sales" value={String(totals?.salesCount ?? 0)} tone="primary" />
-        <StatCard label="Net Sales" value={moneyText(totals?.netSales ?? 0, null)} tone="primary" />
-        <StatCard label="Returns" value={moneyText(totals?.returnsTotal ?? 0, null)} tone="danger" muted={(totals?.returnsTotal ?? 0) === 0} />
-      </Grid>
-      <FilterBar fit tight>
+      <FigureBand
+        id="secSalesHistoryTabFigures"
+        items={[
+          { id: 'crdSalesHistorySales', label: 'Sales', value: String(totals?.salesCount ?? 0), icon: <Icon as={Layers} />, tone: 'primary' },
+          { id: 'crdSalesHistoryNetSales', label: 'Net Sales', value: moneyText(totals?.netSales ?? 0, null), icon: <Icon as={TrendingUp} />, tone: 'primary' },
+          { id: 'crdSalesHistoryReturns', label: 'Returns', value: moneyText(totals?.returnsTotal ?? 0, null), icon: <Icon as={Undo2} />, tone: 'danger', zero: (totals?.returnsTotal ?? 0) === 0 },
+        ]}
+      />
+      <FilterBar tight>
         <Select id="filterSalePaymentMethod" label="Payment Method" placeholder="All" value={filters.paymentMethod} onChange={(value) => { changeFilters({ paymentMethod: value ?? '' }) }} options={STORE_PAYMENT_METHOD_OPTIONS} />
         <Select id="filterSaleStatus" label="Status" placeholder="All" value={filters.saleStatus} onChange={(value) => { changeFilters({ saleStatus: value ?? '' }) }} options={STORE_SALE_STATUS_OPTIONS} />
         <DateRangeField id="filterSaleDate" label="Sale Date" value={{ from: filters.dateFrom, to: filters.dateTo }} onChange={(range) => { changeFilters({ dateFrom: range.from, dateTo: range.to }) }} />

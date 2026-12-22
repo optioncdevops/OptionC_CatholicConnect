@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { fitWidth, useFilterBarFit } from '@app/components/layout/filterBarFit'
 import { RequiredReporter } from './FormProgress'
-import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
+import { Controller, useController, type Control, type FieldError, type FieldPath, type FieldValues } from 'react-hook-form'
 import { Search } from '@app/components/icons/fontAwesome'
 import { ComposeBox, type ComposeBoxProps } from '@app/components/ui/ComposeBox'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
@@ -80,6 +80,8 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
   endSymbol?: string
   min?: string | number
   max?: string | number
+  /** A date field (`type="date"`) without its clear button; true by default. */
+  clearable?: boolean
 }
 
 /**
@@ -87,7 +89,7 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
  * time picker (the form keeps `yyyy-MM-ddTHH:mm`), `type="number"` stores a number
  * (or `undefined` when empty); every other type is the single-line input with the type's icon.
  */
-export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
+export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, clearable = true, ...rest }: FormTextFieldProps<T>) {
   const readOnly = useFormReadOnly()
   return (
     <>
@@ -98,7 +100,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       const disabled = Boolean(rest.disabled) || readOnly
       if (type === 'date') {
         return (
-          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
+          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} clearable={clearable} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
             minDate={typeof min === 'string' ? min : undefined} maxDate={typeof max === 'string' ? max : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
         )
       }
@@ -111,7 +113,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
       // as the native field did, an empty string when cleared, and `min` / `max` limit the days.
       if (type === 'datetime-local') {
         return (
-          <DateTimePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} displayFormat="MM/dd/yyyy hh:mm a" outputFormat="yyyy-MM-ddTHH:mm"
+          <DateTimePicker name={fieldId} label={label} required={rest.required} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : rest.placeholder} infoTooltip={hint} disabled={disabled} displayFormat="MM/dd/yyyy hh:mm a" outputFormat="yyyy-MM-ddTHH:mm" showClearButton={clearable}
             minDate={typeof min === 'string' ? min.slice(0, 10) : undefined} maxDate={typeof max === 'string' ? max.slice(0, 10) : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value ?? '') }} error={error} />
         )
       }
@@ -181,8 +183,11 @@ export function FormComposeBox<T extends FieldValues>({ control, name, disabled,
   )
 }
 
-/** The rich-text field: the form keeps the HTML ('' when the editor holds no text). */
-export function FormRichTextEditor<T extends FieldValues>({ control, name, id, label, hint, placeholder, minHeight, required, disabled }: Bind<T> & {
+/** The default text limit of every rich-text field (owner request 2026-12-17). */
+const RICH_TEXT_MAX_LENGTH = 1000
+
+/** The rich-text field: the form keeps the HTML ('' when the editor holds no text). At most `maxLength` characters of text (1,000 by default), counted at the top right. */
+export function FormRichTextEditor<T extends FieldValues>({ control, name, id, label, hint, placeholder, minHeight, required, disabled, maxLength = RICH_TEXT_MAX_LENGTH }: Bind<T> & {
   id?: string
   label: string
   hint?: string
@@ -190,15 +195,17 @@ export function FormRichTextEditor<T extends FieldValues>({ control, name, id, l
   minHeight?: number | string
   required?: boolean
   disabled?: boolean
+  /** The most characters of text (the tags not counted); 1,000 unless a page sets another. */
+  maxLength?: number
   /** Accepted for the pages that ask for it; the editor takes focus when the person clicks into it. */
   autoFocus?: boolean
 }) {
   const readOnly = useFormReadOnly()
   return (
     <>
-      <RequiredReporter control={control} name={name} required={required} />
+      <RequiredReporter control={control} name={name} required={required} maxTextLength={maxLength} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly}
+      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly} maxLength={maxLength}
         value={(field.value as string | undefined) ?? ''} onChange={field.onChange} error={fieldState.error?.message} />
     )} />
     </>
@@ -392,11 +399,21 @@ export function Select({ id, label, hint, options, value, onChange, placeholder,
 //#endregion
 
 //#region Composites
+/** The message of a tag list: the list's own rule, else the first rule of one tag (a rule on one tag sits on the item, `tags.0`, not on the list). */
+const tagListError = (error: FieldError | undefined): string | undefined => {
+  if (!error) return undefined
+  if (error.message) return error.message
+  for (const item of Object.values(error as unknown as Record<string, unknown>)) {
+    if (typeof item === 'object' && item !== null && 'message' in item && typeof item.message === 'string') return item.message
+  }
+  return undefined
+}
+
 export function FormTagInput<T extends FieldValues>({ control, name, disabled, ...rest }: Bind<T> & Omit<TagInputProps, 'value' | 'onChange' | 'error'> & { disabled?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
     <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <Lockable locked={Boolean(disabled) || readOnly}><TagInput {...rest} value={(field.value as string[] | undefined) ?? []} onChange={field.onChange} error={fieldState.error?.message} /></Lockable>
+      <Lockable locked={Boolean(disabled) || readOnly}><TagInput {...rest} value={(field.value as string[] | undefined) ?? []} onChange={field.onChange} error={tagListError(fieldState.error)} /></Lockable>
     )} />
   )
 }

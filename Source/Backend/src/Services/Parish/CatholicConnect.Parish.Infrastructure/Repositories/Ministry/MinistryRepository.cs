@@ -265,7 +265,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Ministry
         /// Purpose: The delete action of the grid.
         /// Request Flow: IMinistryService.DeleteMinistryAsync() -> IMinistryRepository.DeleteAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; the members, meetings and activities are deleted in the same transaction (script 944).
+        /// Business Logic: Passes UserContextData.ParishId and UserContextData.UserId as UpdatedBy; the members, meetings and activities are deleted in the same transaction (script 951).
         /// Repository Interaction: Runs StoredProcedure.MinistryManage with ActionId DefaultNumber.Three (delete) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a MinistrySaveStatus.
         /// </remarks>

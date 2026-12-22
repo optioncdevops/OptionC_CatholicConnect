@@ -47,6 +47,12 @@ export const formatUsDateTime = (value: string | null | undefined): string => {
   return date ? format(date, 'MM/dd/yyyy hh:mm a') : '-'
 }
 
+/** The parts of a date tile on a view page (`DEC`, `2026`, `19`, `SAT`), or `undefined` when the value is empty or not a date (same date-only rule as `formatDate`). */
+export const dateTileParts = (value: string | Date | null | undefined): { month: string; year: string; day: string; weekday: string } | undefined => {
+  const date = toDate(value)
+  return date ? { month: format(date, 'MMM').toUpperCase(), year: format(date, 'yyyy'), day: format(date, 'd'), weekday: format(date, 'EEE').toUpperCase() } : undefined
+}
+
 /** The short US date `11/18/2026`, or `-` when the value is empty or not a date (same date-only rule as `formatDate`). */
 export const formatDateMedium = (value: string | Date | null | undefined): string => {
   const date = toDate(value)

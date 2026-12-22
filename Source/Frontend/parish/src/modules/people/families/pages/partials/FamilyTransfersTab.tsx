@@ -106,7 +106,7 @@ export function FamilyTransfersTab() {
   return (
     <Stack gap={6}>
       <FilterBar>
-        <Select id="filterFamilyTransferBox" label="Requests" value={boxFilter} options={FAMILY_TRANSFER_BOXES} onChange={selectBox} clearable={false} searchable={false} />
+        <Select id="filterFamilyTransferBox" label="Requests" value={boxFilter} options={FAMILY_TRANSFER_BOXES} onChange={selectBox} clearable={false} />
         <Select id="filterFamilyTransferStatus" label="Filter By Status" placeholder="All statuses" value={statusFilter} options={FAMILY_TRANSFER_STATUS_FILTERS} onChange={selectStatus} />
       </FilterBar>
       <Show when={error}>

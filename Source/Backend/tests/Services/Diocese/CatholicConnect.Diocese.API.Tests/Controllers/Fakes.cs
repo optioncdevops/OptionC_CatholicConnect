@@ -73,6 +73,13 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(ConsumeLoginTransferAsync), input);
         }
 
+        /// <summary>Records a call of SignOutAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SignOutAsync()
+        {
+            return Record(nameof(SignOutAsync));
+        }
+
         /// <summary>Records GetDioceseAsync.</summary>
         /// <returns>The configured answer.</returns>
         public Task<ResultArgs> GetDioceseAsync()

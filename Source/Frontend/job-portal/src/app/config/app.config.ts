@@ -4,8 +4,8 @@ import type { ApiService } from './apiRoutes'
 import type { PagePreviewResolver } from '@app/components/layout/PageHeader'
 
 /**
- * The API that issues the sign-in token of this app: the Job Portal API, through the CFR launch (`Authentication/AuthenticateLaunch`) and, since JP0b, the
- * password of the parish site (`Authentication/SignIn`), both in module `sign-in`. Its answer is an account and a portal role, not the shared `SignInAnswer`,
+ * The API that issues the sign-in token of this app: the Job Portal API, through the CFR launch only (`Authentication/AuthenticateLaunch`, module `sign-in`;
+ * JP11 removed the password sign-in). Its answer is an account and a portal role, not the shared `SignInAnswer`,
  * and it has no role switch, so the shared `authService` is not used (a person with several accounts switches with `ChooseAccount`).
  */
 const authApi: ApiService | null = 'jobPortal'
@@ -19,7 +19,7 @@ const accountPhoto: AccountPhotoSource | null = null
 /** Where the menu shows on a large screen: 'side' = the left sidebar, 'top' = a bar of section dropdowns under the top bar. */
 const navLayout: NavLayout = 'side'
 
-/** The Job Portal portal roles that post jobs (2 Diocese Poster, 3 Parish Poster, 4 Organization Poster); 1 Job Seeker does not. */
+/** The Job Portal portal roles that post jobs (2 Diocese Poster, 3 Parish Poster, 4 School Poster); 1 Job Seeker does not. */
 const posterRoles: readonly number[] = Object.freeze([2, 3, 4])
 
 /**

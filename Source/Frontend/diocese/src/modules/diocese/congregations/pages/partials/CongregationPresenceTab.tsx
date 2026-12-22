@@ -63,7 +63,7 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
     { id: 'awayNow', header: 'Away Now', accessorKey: 'awayNowCount', enableSorting: false, meta: { align: 'right' } },
     {
       id: 'pending',
-      header: 'Pending Approvals',
+      header: 'Pending Proposals',
       accessorFn: (row) => pendingCounts?.get(row.id) ?? 0,
       enableSorting: false,
       meta: { align: 'right' },
@@ -95,7 +95,7 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
   return (
     <Stack gap={4}>
       <FilterBar>
-        <Select id={`filter${kind.label}CongregationStatus`} label="Status" placeholder="All" clearable searchable={false} options={[...PRESENCE_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
+        <Select id={`filter${kind.label}CongregationStatus`} label="Status" placeholder="All" clearable options={[...PRESENCE_STATUS_OPTIONS]} value={status} onChange={handleStatusChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={kind.title}>{errorMessage(error)}</Alert>

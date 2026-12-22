@@ -77,7 +77,7 @@ export default function FileLibraryFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={FILE_LIBRARY_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit File' : 'Add File'} />
       <Form id="formLibraryFile" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={FILE_LIBRARY_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
@@ -85,8 +85,8 @@ export default function FileLibraryFormPage() {
             <FormTextField id="txtFileTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={FILE_LIBRARY_FIELD_LIMITS.title} />
             <FormTextField id="dtpFileStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={savedStartDate !== '' && savedStartDate < today ? savedStartDate : today} />
             <FormTextField id="dtpFileEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || today} />
-            <FormSelect id="ddlTargetSchools" control={control} name="targetSchools" label="Target Schools" searchable={false} clearable={false} placeholder="Select target schools" options={details.data?.schoolOptions ?? []} />
-            <FormSelect id="ddlTargetAudience" control={control} name="targetAudience" label="Target Audience" required searchable={false} clearable={false} placeholder="Select target audience" options={details.data?.audienceOptions ?? []} />
+            <FormSelect id="ddlTargetSchools" control={control} name="targetSchools" label="Target Schools" clearable={false} placeholder="Select target schools" options={details.data?.schoolOptions ?? []} />
+            <FormSelect id="ddlTargetAudience" control={control} name="targetAudience" label="Target Audience" required clearable={false} placeholder="Select target audience" options={details.data?.audienceOptions ?? []} />
             <FormCheckbox fieldAligned id="chkFileIsAvailable" control={control} name="isAvailable" label="Is Available" />
             <FormSpan>
               {file ? (

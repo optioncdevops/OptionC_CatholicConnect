@@ -123,11 +123,9 @@ export default function EucharistFormPage() {
       <Form id="formEucharist" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Person" description="Choose a baptised member of the parish, or leave Member empty and type the details of a non-member.">
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <Show when={access.canWrite}>
-              <FormSpan>
-                <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
-              </FormSpan>
+              <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
             </Show>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtEucharistCode" name="code" label="Eucharist Code" required={codeRequired} disabled={isEdit} placeholder="Enter eucharist code" maxLength={EUCHARIST_FIELD_LIMITS.code} />
@@ -141,7 +139,7 @@ export default function EucharistFormPage() {
         </FormSection>
 
         <FormSection id="sectionEucharist" title="Holy Eucharist">
-          <FormGrid cols={4}>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="dtpEucharistDate" name="eucharistDate" label="Date Of Holy Eucharist" type="date" required placeholder="Select date of holy eucharist" max={today} />
             <FormTextField control={control} id="dtpReconciliationDate" name="reconciliationDate" label="Date Of Reconciliation" type="date" placeholder="Select date of reconciliation" max={eucharistDate || today} />
             <FormTextField control={control} id="txtPlace" name="place" label="Place Of Holy Eucharist" required placeholder="Enter place of holy eucharist" maxLength={EUCHARIST_FIELD_LIMITS.personName} />
@@ -150,16 +148,16 @@ export default function EucharistFormPage() {
         </FormSection>
 
         <FormSection id="sectionRegister" title="Register">
-          <FormGrid cols={3}>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="txtBookNumber" name="bookNumber" label="Book Number" placeholder="Enter book number" maxLength={EUCHARIST_FIELD_LIMITS.book} />
             <FormTextField control={control} id="txtBookPage" name="bookPage" label="Page Number" placeholder="Enter page number" maxLength={EUCHARIST_FIELD_LIMITS.book} />
             <FormTextField control={control} id="txtEntryNumber" name="entryNumber" label="Entry Number" placeholder="Enter entry number" maxLength={EUCHARIST_FIELD_LIMITS.book} />
           </FormGrid>
-          <FormGrid>
-            <FormSpan>
+          <FormGrid cols={4} compact>
+            <FormSpan span={2}>
               <FormTextarea control={control} id="txtaNotations" name="notations" label="Notations" placeholder="Enter notations" rows={3} maxLength={EUCHARIST_FIELD_LIMITS.notations} />
             </FormSpan>
-            <FormSpan>
+            <FormSpan span={2}>
               <FormTextarea control={control} id="txtaRemarks" name="remarks" label="Remarks" placeholder="Enter remarks" rows={3} maxLength={EUCHARIST_FIELD_LIMITS.remarks} />
             </FormSpan>
           </FormGrid>

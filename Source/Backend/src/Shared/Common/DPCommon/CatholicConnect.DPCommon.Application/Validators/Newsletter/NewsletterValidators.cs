@@ -20,7 +20,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.Newsletter
             RuleFor(input => input.PublicationId).GreaterThan(0).WithMessage(DPCommonMessages.NewsletterPublicationRequired);
             RuleFor(input => input.Title).Must(title => !string.IsNullOrWhiteSpace(title)).WithMessage(DPCommonMessages.NewsTitleRequired).MaximumLength(NewsLimits.TitleMaxLength).WithMessage(DPCommonMessages.NewsTitleTooLong);
             RuleFor(input => input.IssuePeriod).MaximumLength(NewsletterLimits.IssuePeriodMaxLength).WithMessage(DPCommonMessages.NewsletterIssuePeriodTooLong);
-            RuleFor(input => input.IssueDate).Must(date => ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) is not null).WithMessage(DPCommonMessages.NewsletterIssueDateInvalid);
+            RuleFor(input => input.IssueDate).Must(date => ConversionHelper.ToDateOnlyNull(date, NewsLimits.DateFormat) is { Year: >= NewsLimits.DateYearMin and <= NewsLimits.DateYearMax }).WithMessage(DPCommonMessages.NewsletterIssueDateInvalid);
             RuleFor(input => input.ShortDescription).MaximumLength(NewsLimits.ShortDescriptionMaxLength).WithMessage(DPCommonMessages.NewsShortDescriptionTooLong);
             RuleFor(input => input.SourceType).InclusiveBetween(NewsletterLimits.SourceTypeFile, NewsletterLimits.SourceTypeExternalLink).WithMessage(DPCommonMessages.NewsletterSourceTypeInvalid);
             RuleFor(input => input.ExternalUrl).Must(url => !string.IsNullOrWhiteSpace(url)).WithMessage(DPCommonMessages.NewsletterExternalUrlRequired)

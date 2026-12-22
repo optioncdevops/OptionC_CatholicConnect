@@ -108,7 +108,7 @@ export default function DocumentListPage() {
         }
       />
       <FilterBar>
-        <Select id="filterDocumentType" label="Type" placeholder="All" clearable searchable={false} loading={types.isLoading} options={typeOptions} value={documentTypeId} onChange={handleTypeChange} />
+        <Select id="filterDocumentType" label="Type" placeholder="All" clearable loading={types.isLoading} options={typeOptions} value={documentTypeId} onChange={handleTypeChange} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

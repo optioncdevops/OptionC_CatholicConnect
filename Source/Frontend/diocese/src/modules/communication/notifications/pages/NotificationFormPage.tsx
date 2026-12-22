@@ -104,7 +104,7 @@ export default function NotificationFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={NOTIFICATION_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Notification' : 'Add Notification'} />
       <Show when={!isEdit}>
         <FormSection id="sectionRecipientType" title="Recipient Type">
           <RadioGroup name="rdoRecipientType" label="Recipient Type" hideLabel direction="horizontal" options={toDropdownOptions(kindOptions)} value={recipientKind} onValueChange={handleRecipientKind} />
@@ -129,10 +129,10 @@ export default function NotificationFormPage() {
           <FormSection id="sectionNotificationDetails" title="Notification Details">
             <FormGrid cols={3}>
               <FormTextField id="txtNotificationSubject" control={control} name="subject" label="Subject" required autoFocus placeholder="Enter subject" maxLength={NOTIFICATION_FIELD_LIMITS.subject} />
-              <FormTextField id="dtpNotificationStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" />
-              <FormTextField id="dtpNotificationEndDate" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} />
+              <FormTextField id="dtpNotificationStartDate" control={control} name="startDate" label="Start Date" type="date" clearable={false} required placeholder="Select start date" />
+              <FormTextField id="dtpNotificationEndDate" control={control} name="endDate" label="End Date" type="date" clearable={false} required placeholder="Select end date" min={startDate || undefined} />
               <FormSpan>
-                <FormRichTextEditor id="txtaNotificationContent" control={control} name="content" label="Content" required placeholder="Enter content" minHeight={220} />
+                <FormRichTextEditor id="txtaNotificationContent" control={control} name="content" label="Content" required placeholder="Enter content" minHeight={220} maxLength={NOTIFICATION_FIELD_LIMITS.contentText} />
               </FormSpan>
             </FormGrid>
           </FormSection>

@@ -65,10 +65,10 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
   const today = todayIsoDate()
 
   return (
-    <Modal id="dlgFamilyMember" open={open} onClose={onClose} title={initial ? 'Edit Member' : 'Add Member'} size="lg">
+    <Modal id="dlgFamilyMember" open={open} onClose={onClose} title={initial ? 'Edit Member' : 'Add Member'} size="2xl">
       <Form id="formFamilyMember" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} errorTitle={pageTitle}>
         <FormRequiredNote id="txtFamilyMemberRequiredNote" placement="inline" />
-        <FormGrid cols={2}>
+        <FormGrid cols={4} compact>
           <Show when={codeRequired}>
             <FormTextField control={control} id="txtMemberCode" name="code" label="Code" required placeholder="Enter code" maxLength={FAMILY_MEMBER_FIELD_LIMITS.code} />
           </Show>
@@ -86,10 +86,12 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
           <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" placeholder="Select blood group" options={options.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
           <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
         </FormGrid>
-        <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" hint="At most one member is the head; the first member becomes the head when none is chosen." />
-        <FormCheckbox fieldAligned control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created with the email and password below. Only a member aged 18 or above can sign in." />
+        <FormGrid cols={2} compact>
+          <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" hint="At most one member is the head; the first member becomes the head when none is chosen." />
+          <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created with the email and password below. Only a member aged 18 or above can sign in." />
+        </FormGrid>
         <Show when={hasPortalAccess}>
-          <FormGrid cols={2}>
+          <FormGrid cols={4} compact>
             <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={FAMILY_MEMBER_FIELD_LIMITS.email} autoComplete="off" />
             <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" required placeholder="Enter password" maxLength={FAMILY_MEMBER_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
           </FormGrid>

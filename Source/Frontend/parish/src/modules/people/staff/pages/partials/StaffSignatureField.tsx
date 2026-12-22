@@ -1,7 +1,7 @@
 import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
-import { Row, Show, Stack } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Button, ImagePreview, Icon } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { STAFF_SIGNATURE_LIMITS } from '../../validators/Staff.validator'
@@ -46,11 +46,11 @@ export function StaffSignatureField({ saved, loading, pending, onPendingChange, 
   //#endregion
 
   //#region Render
+  const preview = <ImagePreview id="imgStaffSignature" src={url} alt="Signature" loading={loading} aspect="thumb" fit="contain" />
+
   return (
-    <Row gap={4} align="start">
-      <ImagePreview id="imgStaffSignature" src={url} alt="Signature" loading={loading} aspect="thumb" fit="contain" />
-      <Show when={canWrite}>
-        <Stack gap={3}>
+    <Show when={canWrite} fallback={preview}>
+      <Stack gap={3}>
           <FileDropzone
             id="fileStaffSignature"
             label="Upload Signature"
@@ -59,13 +59,13 @@ export function StaffSignatureField({ saved, loading, pending, onPendingChange, 
             extensions={STAFF_SIGNATURE_LIMITS.extensions}
             maxSizeMb={STAFF_SIGNATURE_LIMITS.maxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}
+            preview={preview}
           />
           <Show when={immediate && Boolean(saved)}>
             <Button id="btnRemoveStaffSignature" variant="danger" startIcon={<Icon as={Trash2} />} loading={busy} onClick={() => { void onRemove() }}>Remove Signature</Button>
           </Show>
         </Stack>
-      </Show>
-    </Row>
+    </Show>
   )
   //#endregion
 }

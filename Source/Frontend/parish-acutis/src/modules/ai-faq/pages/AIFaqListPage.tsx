@@ -140,10 +140,10 @@ export default function AIFaqListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterAIFaqPortal" label="Portal" placeholder="All Portals" searchable={false} value={filters.portalCode} options={[...AI_FAQ_PORTAL_OPTIONS]} onChange={handleFilterChange('portalCode')} />
-        <Select id="filterAIFaqLanguage" label="Language" placeholder="All Languages" searchable={false} value={filters.language} options={[...AI_FAQ_LANGUAGE_OPTIONS]} onChange={handleFilterChange('language')} />
-        <Select id="filterAIFaqStatus" label="Status" placeholder="All Statuses" searchable={false} value={filters.status} options={[...AI_FAQ_STATUS_OPTIONS]} onChange={handleFilterChange('status')} />
-        <Select id="filterAIFaqNeedsReview" label="Needs Review" placeholder="Any" searchable={false} value={filters.needsReview} options={[...AI_FAQ_YES_NO_OPTIONS]} onChange={handleFilterChange('needsReview')} />
+        <Select id="filterAIFaqPortal" label="Portal" placeholder="All Portals" value={filters.portalCode} options={[...AI_FAQ_PORTAL_OPTIONS]} onChange={handleFilterChange('portalCode')} />
+        <Select id="filterAIFaqLanguage" label="Language" placeholder="All Languages" value={filters.language} options={[...AI_FAQ_LANGUAGE_OPTIONS]} onChange={handleFilterChange('language')} />
+        <Select id="filterAIFaqStatus" label="Status" placeholder="All Statuses" value={filters.status} options={[...AI_FAQ_STATUS_OPTIONS]} onChange={handleFilterChange('status')} />
+        <Select id="filterAIFaqNeedsReview" label="Needs Review" placeholder="Any" value={filters.needsReview} options={[...AI_FAQ_YES_NO_OPTIONS]} onChange={handleFilterChange('needsReview')} />
       </FilterBar>
       <DataTable
         id="tblAIFaq"

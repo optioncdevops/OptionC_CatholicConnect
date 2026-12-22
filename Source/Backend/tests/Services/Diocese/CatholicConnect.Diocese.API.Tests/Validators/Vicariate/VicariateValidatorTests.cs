@@ -17,13 +17,42 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
             Assert.True(new VicariateDTOValidator().Validate(Valid()).IsValid);
         }
 
+        /// <summary>A mobile that fits the mask but cannot exist, and a landline that cannot exist, are refused; real numbers pass.</summary>
+        /// <param name="number">The typed number.</param>
+        /// <param name="valid">Whether it is accepted.</param>
+        [Theory]
+        [InlineData("(000) 000-0000", false)]
+        [InlineData("(123) 456-7890", false)]
+        [InlineData("(415) 555-2671", true)]
+        public void Add_MobileAndLandline_FollowTheUsNumberRule(string number, bool valid)
+        {
+            var input = Valid();
+            input.Mobile = number;
+            input.Landline = number;
+
+            var messages = new VicariateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage).ToList();
+
+            Assert.Equal(valid, !messages.Contains(DioceseMessages.PhoneNumberImpossible.Replace("{PropertyName}", "Mobile")));
+            Assert.Equal(valid, !messages.Contains(DioceseMessages.PhoneNumberImpossible.Replace("{PropertyName}", "Landline")));
+        }
+
+        /// <summary>The name refuses an HTML tag.</summary>
+        [Fact]
+        public void Add_NameWithHtml_Fails()
+        {
+            var input = Valid();
+            input.Name = "<b>North</b>";
+
+            Assert.Contains(new VicariateDTOValidator().Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"));
+        }
+
         [Fact]
         public void Add_EmptyForm_ListsEveryRequiredField()
         {
             var messages = new VicariateDTOValidator().Validate(new VicariateDTO()).Errors.Select(error => error.ErrorMessage).ToList();
 
             Assert.Contains(DioceseMessages.VicariateNameRequired, messages);
-            Assert.DoesNotContain(DioceseMessages.VicarRequired, messages);
+            Assert.Contains(DioceseMessages.VicarRequired, messages);
             Assert.Contains(DioceseMessages.StartDateRequired, messages);
             Assert.Contains(DioceseMessages.EstablishmentDateRequired, messages);
             Assert.Contains(DioceseMessages.MobileRequired, messages);
@@ -31,12 +60,12 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
         }
 
         [Fact]
-        public void Add_WithoutVicarGeneral_IsValid()
+        public void Add_WithoutVicarGeneral_FailsWithTheRequiredMessage()
         {
             var input = Valid();
             input.VicarId = null;
 
-            Assert.True(new VicariateDTOValidator().Validate(input).IsValid);
+            Assert.Contains(new VicariateDTOValidator().Validate(input).Errors, error => error.ErrorMessage == DioceseMessages.VicarRequired);
         }
 
         [Fact]
@@ -131,6 +160,19 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Vicariate
             var result = new VicariateQueryDTOValidator().Validate(new VicariateQueryDTO { PageSize = Constant.Paging.MaxPageSize + 1 });
 
             Assert.Contains(result.Errors, error => error.ErrorMessage == ValidationMessages.PageSizeInvalid);
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithTheHtmlMessage(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new VicariateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
         }
     }
 }

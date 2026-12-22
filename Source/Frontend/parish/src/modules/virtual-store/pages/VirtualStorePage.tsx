@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChartColumn, CreditCard, FileText, LayoutDashboard, Layers, Plus, RotateCcw, Settings, Tag } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { PageHeader, PagePanel, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Button, Tabs, Icon, TabPanel, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { StoreInventoryTab as StoreInventorySubTab, StoreMasterTab as StoreMasterSubTab, StoreStaffTab } from '../types/VirtualStore.types'
@@ -85,9 +85,7 @@ export default function VirtualStorePage() {
     ...(reportsAccess.canRead ? [{ key: 'reports' as const, id: 'tabStoreReports', label: 'Reports', icon: <Icon as={ChartColumn} /> }] : []),
   ], [inventoryAccess.canRead, ordersAccess.canRead, paymentsAccess.canRead, returnsAccess.canRead, reportsAccess.canRead])
   const activeTab = tabs.some((item) => item.key === tab) ? tab : 'overview'
-  const tabLabel = tabs.find((item) => item.key === activeTab)?.label
   // Each tab names itself in the header of its card (Receipts, Orders ...); the Dashboard, the landing tab, keeps the name of the page, and a settings section keeps its own name.
-  const headerTitle = typeof tabLabel === 'string' ? tabLabel : PAGE_TITLE
   //#endregion
 
   //#region Render
@@ -95,8 +93,9 @@ export default function VirtualStorePage() {
     return (
       <Stack gap={6}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-        <Text id="txtStoreSubtitle" tone="muted">Browse items available at our Parish Store</Text>
-        {shopAccess.canRead ? <StoreShopView pageTitle={PAGE_TITLE} /> : <StoreMemberView />}
+        <PagePanel>
+          {shopAccess.canRead ? <StoreShopView pageTitle={PAGE_TITLE} /> : <StoreMemberView />}
+        </PagePanel>
       </Stack>
     )
   }
@@ -105,10 +104,13 @@ export default function VirtualStorePage() {
     <Stack gap={6}>
       <PageHeader
         id="txtPageTitle"
-        title={headerTitle}
+        title={PAGE_TITLE}
         actions={(
           <>
-            <Show when={activeTab === 'items'}>
+            <Show when={activeTab === 'overview' && settingsAccess.canRead}>
+              <Button id="btnQuickStoreSettings" variant="outline" startIcon={<Icon as={Settings} />} onClick={() => { void navigate(STORE_PATHS.settings) }}>Store Settings</Button>
+            </Show>
+            <Show when={activeTab === 'items' || activeTab === 'overview'}>
               <Button id="btnAddStoreItem" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-store-item') }}>Add Item</Button>
             </Show>
             <Show when={activeTab === 'master'}>
@@ -127,7 +129,7 @@ export default function VirtualStorePage() {
         <Tabs id="navVirtualStore" items={tabs} value={activeTab} onChange={changeTab} />
       </PagePanel>
       <TabPanel tabsId="tabsVirtualStore" tabKey={activeTab} tabId={tabs.find((item) => item.key === activeTab)?.id}>
-        {activeTab === 'overview' ? <StoreOverviewTab pageTitle={PAGE_TITLE} canOpenSettings={settingsAccess.canRead} canOpenInventory={inventoryAccess.canRead} onSelectTab={changeTab} /> : null}
+        {activeTab === 'overview' ? <StoreOverviewTab pageTitle={PAGE_TITLE} canOpenInventory={inventoryAccess.canRead} onSelectTab={changeTab} /> : null}
         {activeTab === 'items' ? <StaffItemsTab pageTitle={PAGE_TITLE} canWrite /> : null}
         {activeTab === 'master' ? <StoreMasterTab pageTitle={PAGE_TITLE} subTab={masterSubTab} addRequest={masterAddRequest} onSubTabChange={setMasterSubTab} /> : null}
         {activeTab === 'inventory' ? <StoreInventoryTab pageTitle={PAGE_TITLE} canWrite={inventoryAccess.canWrite} initialTab={inventoryOpen.inventoryTab} stockInRequest={stockInRequest} onSubTabChange={setInventorySubTab} /> : null}

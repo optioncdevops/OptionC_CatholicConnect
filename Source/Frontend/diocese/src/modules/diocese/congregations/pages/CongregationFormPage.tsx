@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormRichTextEditor, FormTextField, InputField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -55,7 +55,7 @@ function CongregationAddForm({ kind }: { kind: CongregationKindConfig }) {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationPresenceFormValues>({ resolver: zodResolver(congregationPresenceSchema), defaultValues: EMPTY_PRESENCE })
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationPresenceFormValues>({ mode: 'onChange', resolver: zodResolver(congregationPresenceSchema), defaultValues: EMPTY_PRESENCE })
   const congregationId = useWatch({ control, name: 'congregationId' })
   const debouncedSearch = useDebounce(search, appConfig.searchDebounceMs)
   const masters = useCongregationMasterOptions(kind, debouncedSearch)
@@ -147,6 +147,7 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
 
   //#region Form
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<CongregationPresenceEditFormValues>({
+    mode: 'onChange',
     resolver: zodResolver(congregationPresenceEditSchema),
     defaultValues: EMPTY_PRESENCE_EDIT,
     values: toPresenceEditFormValues(presence),
@@ -189,7 +190,7 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
             <InputField id="txtCongregation" label="Congregation" value={presence.abbreviation ? `${presence.congregationName} (${presence.abbreviation})` : presence.congregationName} readOnly disabled />
             <FormSelect id="ddlProvince" control={control} name="provinceId" label="Province" placeholder="Select province" clearable options={provinceOptions} loading={provinces.isFetching} />
             <FormTextField id="dtpArrivedOn" control={control} name="arrivedOn" label="Arrived On" type="date" placeholder="Select arrived on" max={today} autoFocus />
-            <FormSelect id="ddlStatus" control={control} name="status" label="Status" required placeholder="Select status" searchable={false} options={[...PRESENCE_STATUS_OPTIONS]} />
+            <FormSelect id="ddlStatus" control={control} name="status" label="Status" required placeholder="Select status" options={[...PRESENCE_STATUS_OPTIONS]} />
             <Show when={status === PRESENCE_STATUS_WITHDRAWN_VALUE}>
               <FormTextField id="dtpWithdrawnOn" control={control} name="withdrawnOn" label="Withdrawn On" type="date" required placeholder="Select withdrawn on" max={today} />
             </Show>
@@ -209,7 +210,10 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
             <FormTextField id="txtContactEmail" control={control} name="contactEmail" label="Contact Email" type="email" placeholder="Enter contact email" maxLength={CONGREGATION_DETAIL_LIMITS.email} />
             <FormTextField id="txtContactPhone" control={control} name="contactPhone" label="Contact Phone" type="tel" placeholder="Enter contact phone" inputFormat="phone" />
           </FormGrid>
-          <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.presenceNotes} showCount />
+        </FormSection>
+
+        <FormSection id="sectionNotes" title="Notes">
+          <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={CONGREGATION_DETAIL_LIMITS.presenceNotes} minHeight={140} />
         </FormSection>
 
         <FormActions>

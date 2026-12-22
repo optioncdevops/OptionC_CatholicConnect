@@ -93,19 +93,17 @@ export default function ProgramFormPage() {
       <Form id="formProgram" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <FormGrid>
-            <FormTextField control={control} id="txtProgramName" name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={PROGRAM_FIELD_LIMITS.name} />
+          <FormGrid cols={4} compact>
+            <FormSpan span={2}>
+              <FormTextField control={control} id="txtProgramName" name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={PROGRAM_FIELD_LIMITS.name} />
+            </FormSpan>
             <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" />
             <FormSelect control={control} id="ddlProgramStatus" name="status" label="Status" required clearable={false} placeholder="Select status" options={[...PROGRAM_STATUS_OPTIONS]} />
-            <FormSpan>
-              <FormTextarea control={control} id="txtaVision" name="vision" label="Vision" placeholder="Enter vision" rows={3} maxLength={PROGRAM_FIELD_LIMITS.text} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextarea control={control} id="txtaMission" name="mission" label="Mission" placeholder="Enter mission" rows={3} maxLength={PROGRAM_FIELD_LIMITS.text} />
-            </FormSpan>
-            <FormSpan>
-              <FormTextarea control={control} id="txtaDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={PROGRAM_FIELD_LIMITS.text} />
-            </FormSpan>
+          </FormGrid>
+          <FormGrid cols={3} compact>
+            <FormTextarea control={control} id="txtaVision" name="vision" label="Vision" placeholder="Enter vision" rows={4} maxLength={PROGRAM_FIELD_LIMITS.text} />
+            <FormTextarea control={control} id="txtaMission" name="mission" label="Mission" placeholder="Enter mission" rows={4} maxLength={PROGRAM_FIELD_LIMITS.text} />
+            <FormTextarea control={control} id="txtaDescription" name="description" label="Description" placeholder="Enter description" rows={4} maxLength={PROGRAM_FIELD_LIMITS.text} />
           </FormGrid>
         </FormSection>
 

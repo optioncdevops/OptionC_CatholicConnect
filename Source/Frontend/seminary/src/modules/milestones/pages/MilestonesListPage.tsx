@@ -103,7 +103,7 @@ export default function MilestonesListPage() {
         onRowClick={(row) => { void navigate(MILESTONES_PATHS.details, { state: { id: row.id } }) }}
         filters={(
           <Row gap={3} wrap align="end">
-            <Select id="filterMilestone" label="Milestone" placeholder="All milestones" options={MILESTONE_OPTIONS} value={filters.milestone} onChange={handleMilestone} searchable={false} />
+            <Select id="filterMilestone" label="Milestone" placeholder="All milestones" options={MILESTONE_OPTIONS} value={filters.milestone} onChange={handleMilestone} />
           </Row>
         )}
         emptyTitle="No Petitions"

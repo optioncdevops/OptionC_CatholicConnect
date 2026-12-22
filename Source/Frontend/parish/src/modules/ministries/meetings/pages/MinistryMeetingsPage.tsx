@@ -1,8 +1,8 @@
-import { ArrowLeft, CalendarDays, Info, NotebookPen } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarDays, Info, NotebookPen, Plus } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useMeetingOptions } from '../hooks/useMeetings'
@@ -53,7 +53,14 @@ function MinistryMeetings({ kind, ministryId }: { kind: MeetingKind; ministryId:
       <PageHeader
         id="txtPageTitle"
         title={pageTitle}
-        actions={<Button id="btnBackToList" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>}
+        actions={
+          <Row gap={2}>
+            <Button id="btnBackToList" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(config.menuPath) }}>Back</Button>
+            <Show when={access.canWrite && options.data.ministry.isActive}>
+              <Button id="btnAddMeeting" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-meeting', { state: { kind, ministryId } }) }}>Add Meeting</Button>
+            </Show>
+          </Row>
+        }
       />
       <Tabs id="tabsMinistry" items={MEETING_TABS.map((tab) => ({ ...tab, icon: <Icon as={TAB_ICONS[tab.key]} /> }))} value="meetings" onChange={openTab} />
       <Show when={!options.data.ministry.isActive}>

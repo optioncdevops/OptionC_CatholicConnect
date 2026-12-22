@@ -85,7 +85,7 @@ function PaymentMethodForm({ pageTitle, onSubmit, onClose }: Omit<PaymentMethodM
       </FormGrid>
       <Show when={isCard}>
         <FormGrid cols={2}>
-          <FormSelect id="ddlCardType" control={control} name="cardType" label="Card Type" required placeholder="Select card type" options={[...CARD_TYPE_OPTIONS]} clearable={false} searchable={false} />
+          <FormSelect id="ddlCardType" control={control} name="cardType" label="Card Type" required placeholder="Select card type" options={[...CARD_TYPE_OPTIONS]} clearable={false} />
           <FormTextField
             id="txtCardNumber"
             control={control}
@@ -98,14 +98,14 @@ function PaymentMethodForm({ pageTitle, onSubmit, onClose }: Omit<PaymentMethodM
             startIcon={<Icon as={CreditCard} />}
             placeholder="Enter card number"
           />
-          <FormSelect id="ddlExpiryMonth" control={control} name="expirationMonth" label="Expiry Month" required placeholder="Select expiry month" options={[...EXPIRY_MONTH_OPTIONS]} clearable={false} searchable={false} />
-          <FormSelect id="ddlExpiryYear" control={control} name="expirationYear" label="Expiry Year" required placeholder="Select expiry year" options={yearOptions} clearable={false} searchable={false} />
+          <FormSelect id="ddlExpiryMonth" control={control} name="expirationMonth" label="Expiry Month" required placeholder="Select expiry month" options={[...EXPIRY_MONTH_OPTIONS]} clearable={false} />
+          <FormSelect id="ddlExpiryYear" control={control} name="expirationYear" label="Expiry Year" required placeholder="Select expiry year" options={yearOptions} clearable={false} />
           <FormTextField id="txtCvv" control={control} name="cvv" label="CVV" required inputFormat="digits" autoComplete="cc-csc" maxLength={PAYMENT_METHOD_LIMITS.cvvMax} placeholder="Enter CVV" />
         </FormGrid>
       </Show>
       <Show when={!isCard}>
         <FormGrid cols={2}>
-          <FormSelect id="ddlAccountHolderType" control={control} name="achHolderType" label="Account Holder Type" required placeholder="Select account holder type" options={[...ACH_HOLDER_OPTIONS]} clearable={false} searchable={false} />
+          <FormSelect id="ddlAccountHolderType" control={control} name="achHolderType" label="Account Holder Type" required placeholder="Select account holder type" options={[...ACH_HOLDER_OPTIONS]} clearable={false} />
           <FormTextField
             id="txtRoutingNumber"
             control={control}

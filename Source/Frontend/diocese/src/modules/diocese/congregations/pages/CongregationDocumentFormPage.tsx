@@ -50,7 +50,7 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationDocumentFormValues>({ resolver: zodResolver(congregationDocumentSchema), defaultValues: EMPTY_DOCUMENT })
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<CongregationDocumentFormValues>({ mode: 'onChange', resolver: zodResolver(congregationDocumentSchema), defaultValues: EMPTY_DOCUMENT })
   //#endregion
 
   //#region Functions
@@ -109,7 +109,7 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionDocument" title="Document">
           <FormGrid cols={3}>
-            <FormSelect id="ddlDocumentType" control={control} name="documentTypeId" label="Document Type" required placeholder="Select document type" searchable={false} options={toLookupOptions(types.data ?? [])} loading={types.isFetching} />
+            <FormSelect id="ddlDocumentType" control={control} name="documentTypeId" label="Document Type" required placeholder="Select document type" options={toLookupOptions(types.data ?? [])} loading={types.isFetching} />
             <FormTextField id="txtDocumentTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={CONGREGATION_DETAIL_LIMITS.documentTitle} />
             <FormSelect id="ddlDocumentHouse" control={control} name="houseId" label="House" placeholder="Select house" clearable options={toLookupOptions(houses.data?.houses ?? [])} loading={houses.isFetching}
               actionButton={canWrite && canWriteHouses ? <QuickAddButton id="ibtnAddDocumentHouse" label="Add House" onClick={() => { setHouseAddOpen(true) }} disabled={isSubmitting} /> : undefined} />

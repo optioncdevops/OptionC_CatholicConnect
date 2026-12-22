@@ -27,7 +27,7 @@ export function RecordReturnModal({ kind, absence, onClose }: RecordReturnModalP
 
   //#region Form
   const startDate = toInputDate(absence.startDate)
-  const { control, handleSubmit } = useForm<CongregationAbsenceReturnFormValues>({ resolver: zodResolver(congregationAbsenceReturnSchema(startDate)), defaultValues: { returnDate: '' } })
+  const { control, handleSubmit } = useForm<CongregationAbsenceReturnFormValues>({ mode: 'onChange', resolver: zodResolver(congregationAbsenceReturnSchema(startDate)), defaultValues: { returnDate: '' } })
   //#endregion
 
   //#region Handlers

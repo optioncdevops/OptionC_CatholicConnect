@@ -111,7 +111,7 @@ export interface FamilyOptions {
   relationshipTypes: LookupOption[]
 }
 
-/** One active household of the parish the Add Family form may join a new family to (`Family/GetFamilyHouseholds`, script 885), with its address (script 945). */
+/** One active household of the parish the Add Family form may join a new family to (`Family/GetFamilyHouseholds`, script 885), with its address (script 952). */
 export interface FamilyHousehold {
   id: number
   code: string

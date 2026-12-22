@@ -146,8 +146,8 @@ export default function AIQuestionListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterAIQuestionPortal" label="Portal" placeholder="All Portals" searchable={false} value={filters.portalCode} options={[...AI_FAQ_PORTAL_OPTIONS]} onChange={handleFilterChange('portalCode')} />
-        <Select id="filterAIQuestionLanguage" label="Language" placeholder="All Languages" searchable={false} value={filters.language} options={[...AI_FAQ_LANGUAGE_OPTIONS]} onChange={handleFilterChange('language')} />
+        <Select id="filterAIQuestionPortal" label="Portal" placeholder="All Portals" value={filters.portalCode} options={[...AI_FAQ_PORTAL_OPTIONS]} onChange={handleFilterChange('portalCode')} />
+        <Select id="filterAIQuestionLanguage" label="Language" placeholder="All Languages" value={filters.language} options={[...AI_FAQ_LANGUAGE_OPTIONS]} onChange={handleFilterChange('language')} />
         <CommonSwitch name="chkAIQuestionNotPromoted" label="Not Yet In FAQ" fieldAligned checked={filters.notPromoted} onCheckedChange={handleFilterChange('notPromoted')} />
         <CommonSwitch name="chkAIQuestionIncludeDismissed" label="Show Dismissed" fieldAligned checked={filters.includeDismissed} onCheckedChange={handleFilterChange('includeDismissed')} />
       </FilterBar>

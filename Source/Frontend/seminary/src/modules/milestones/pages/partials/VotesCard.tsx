@@ -91,7 +91,7 @@ export function VotesCard({ petition, votes }: { petition: Petition; votes: Peti
           <TertiaryCard id="cardMyVote" title={petition.myVote ? 'Change My Vote' : 'My Vote'}>
             <Form id="formVote" onSubmit={(e) => { void submit(e) }}>
               <FormGrid cols={2}>
-                <FormSelect control={control} id="ddlVote" name="vote" label="Vote" placeholder="Select vote" options={VOTE_OPTIONS} searchable={false} required />
+                <FormSelect control={control} id="ddlVote" name="vote" label="Vote" placeholder="Select vote" options={VOTE_OPTIONS} required />
                 <FormTextarea control={control} id="txtaVoteComment" name="comment" label="Comment" placeholder="Enter comment" rows={2} maxLength={MILESTONE_FIELD_LIMITS.comment} />
               </FormGrid>
               <FormActions variant="inline">

@@ -153,7 +153,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Repositories.Job
         /// <remarks>
         /// Repository Interaction: JobPortal.usp_JobAudience_Manage with ActionId 3 (DefaultNumber.Three) through QueryMultipleAsync: the page, then the total count.
         /// The search is a name prefix (the procedure escapes the wildcards); the places are always sorted by name, then id. A Parish Poster gets only its own
-        /// diocese, vicariate and parish.
+        /// diocese, parish and school.
         /// </remarks>
         /// <param name="query">The kind of place, the optional diocese, the paging and the search.</param>
         /// <returns>The page.</returns>

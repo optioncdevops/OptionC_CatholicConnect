@@ -1,8 +1,9 @@
-import { X } from '@app/components/icons/fontAwesome'
+import { FigureBand } from '@app/components/portal'
+import { X, Users, ClipboardList, CircleCheck } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BarChartCard } from '@app/components/charts'
-import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'
 import { useSurveyResults } from '../hooks/useSurveys'
@@ -37,11 +38,14 @@ export default function SurveyResultsPage() {
         description={data.name}
         actions={<Button startIcon={<Icon as={X} />} id="btnBackToSurveys" variant="outline" onClick={() => { void navigate('/surveys') }}>Back</Button>}
       />
-      <Grid cols={3}>
-        <StatCard label="Responses" value={intToText(data.responseCount)} />
-        <StatCard label="Questions" value={intToText(data.questions.length)} tone="info" />
-        <StatCard label="Status" value={data.isActive ? 'Active' : 'Inactive'} tone={data.isActive ? 'primary' : 'warning'} />
-      </Grid>
+      <FigureBand
+        id="secSurveyResultsPageFigures"
+        items={[
+          { id: 'crdSurveyResultsResponses', label: 'Responses', value: intToText(data.responseCount), icon: <Icon as={Users} /> },
+          { id: 'crdSurveyResultsQuestions', label: 'Questions', value: intToText(data.questions.length), icon: <Icon as={ClipboardList} />, tone: 'info' },
+          { id: 'crdSurveyResultsStatus', label: 'Status', value: data.isActive ? 'Active' : 'Inactive', icon: <Icon as={CircleCheck} />, tone: data.isActive ? 'primary' : 'warning' },
+        ]}
+      />
       {data.questions.map((question, index) => (
         <Stack key={question.id} gap={4}>
           <Show when={isTextFieldType(question.fieldType)}>

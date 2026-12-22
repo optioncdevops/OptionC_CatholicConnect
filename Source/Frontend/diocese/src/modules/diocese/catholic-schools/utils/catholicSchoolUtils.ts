@@ -16,6 +16,7 @@ import type {
   LegacyStudentSearchPage,
   StudentHit,
   UsDiocese,
+  UsDioceseKind,
   YearEnrollment,
 } from '../types/CatholicSchool.types'
 
@@ -148,6 +149,9 @@ const websiteText = (website: string | null | undefined): string => {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
 }
 
+/** The kind of a diocese from its name: "Archdiocese of ..." is an archdiocese, "Diocese of ..." (also "Roman Catholic Diocese of ...") a diocese, anything else (an eparchy, a military ordinariate) other. */
+export const dioceseKindOf = (name: string): UsDioceseKind => (/\barchdiocese\b/i.test(name) ? 'archdiocese' : /\bdiocese\b/i.test(name) ? 'diocese' : 'other')
+
 /** The U.S. dioceses from the legacy answer, in its order (by letter, then by name). The rows carry no id, so the key is the name plus a counter. */
 export const toUsDioceses = (data: LegacyDioceseDirectory | null | undefined): UsDiocese[] => {
   const seen = new Map<string, number>()
@@ -158,8 +162,12 @@ export const toUsDioceses = (data: LegacyDioceseDirectory | null | undefined): U
     return {
       key: `${name}|${String(count)}`,
       name,
+      kind: dioceseKindOf(name),
+      city: (diocese.address?.city ?? '').trim(),
+      state: (diocese.address?.state ?? '').trim().toUpperCase(),
       phone: phoneText(diocese.workPhone),
       fax: phoneText(diocese.workFax),
+      email: (diocese.email ?? '').trim(),
       website: websiteText(diocese.website),
       address: joinFilled([diocese.address?.street, diocese.address?.city, joinFilled([diocese.address?.state, diocese.address?.zip], ' ')]),
     }
@@ -175,17 +183,35 @@ const searchText = (value: string): string => value.normalize('NFD').replace(/[\
 /** The digits of a value (a phone number, a fax number or a zip code written with spaces, dashes or brackets). */
 const digitsOf = (value: string): string => value.replace(/\D/g, '')
 
+/** The filters of the Diocese Directory: the search text, the kind (all, diocese or archdiocese) and the state code ('' for every state). */
+export interface DioceseFilters {
+  text: string
+  kind: UsDioceseKind | ''
+  state: string
+}
+
+/** No filter at all. */
+export const NO_DIOCESE_FILTERS: DioceseFilters = { text: '', kind: '', state: '' }
+
+/** Whether any filter is set (the Clear Filters button shows then). */
+export const hasDioceseFilters = (filters: DioceseFilters): boolean => filters.text.trim() !== '' || filters.kind !== '' || filters.state !== ''
+
+/** The state codes of the dioceses, once each, in alphabetical order (the options of the State filter, so only states that have a diocese are offered). */
+export const dioceseStates = (dioceses: readonly UsDiocese[]): string[] => [...new Set(dioceses.map((diocese) => diocese.state).filter((state) => state !== ''))].sort((a, b) => a.localeCompare(b))
+
 /**
- * The dioceses that match the search text, ignoring case and accents; every diocese when the text is empty. The text is looked for in the name and
- * the address (street, city, state and zip code); text that is only digits and phone punctuation (e.g. '(305) 555', '555-12', '33132') is also looked
- * for in the digits of the phone and fax numbers, so a number matches however it is written.
+ * The dioceses that match every filter together: the kind and the state exactly, and the search text, ignoring case and accents, in the name, the
+ * city, the state and the rest of the address (street and zip code); text that is only digits and phone punctuation (e.g. '(305) 555', '555-12',
+ * '33132') is also looked for in the digits of the phone and fax numbers, so a number matches however it is written. Every diocese when no filter is set.
  */
-export function filterDioceses(dioceses: UsDiocese[], text: string): UsDiocese[] {
-  const words = searchText(text.trim())
-  if (words === '') return dioceses
+export function filterDioceses(dioceses: UsDiocese[], filters: DioceseFilters): UsDiocese[] {
+  const words = searchText(filters.text.trim())
   const digits = /^[\d\s()+.-]+$/.test(words) ? digitsOf(words) : ''
   return dioceses.filter((diocese) => {
-    if (searchText(diocese.name).includes(words) || searchText(diocese.address).includes(words)) return true
+    if (filters.kind !== '' && diocese.kind !== filters.kind) return false
+    if (filters.state !== '' && diocese.state !== filters.state) return false
+    if (words === '') return true
+    if (searchText(diocese.name).includes(words) || searchText(diocese.city).includes(words) || searchText(diocese.state) === words || searchText(diocese.address).includes(words)) return true
     if (digits === '') return false
     return digitsOf(diocese.phone).includes(digits) || digitsOf(diocese.fax).includes(digits) || digitsOf(diocese.address).includes(digits)
   })

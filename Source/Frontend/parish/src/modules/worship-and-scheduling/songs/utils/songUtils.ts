@@ -1,25 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Song, SongCardSort, SongCategory, SongFormValues, SongInput, SongListView, SongQuery, SongUpdateInput } from '../types/Song.types'
-
-/** The two views of the list, cards first (the default view). */
-export const SONG_LIST_VIEWS: readonly { key: SongListView; label: string }[] = Object.freeze([
-  { key: 'cards', label: 'Cards' },
-  { key: 'table', label: 'Table' },
-])
-
-/** The orders of the card view (the table sorts by its column headers instead). */
-export const SONG_CARD_SORTS: readonly SongCardSort[] = Object.freeze([
-  { value: 'title', label: 'Song Name', sorting: { id: 'title', desc: false } },
-  { value: 'titleDesc', label: 'Song Name (Z To A)', sorting: { id: 'title', desc: true } },
-  { value: 'category', label: 'Category', sorting: { id: 'category', desc: false } },
-])
-
-/** The card-view order that matches the table state, or `''` for the API's default order. */
-export const songCardSortValue = (state: TableState): string => {
-  const current = state.sorting[0]
-  return SONG_CARD_SORTS.find((option) => option.sorting.id === current?.id && option.sorting.desc === current.desc)?.value ?? ''
-}
+import type { Song, SongCategory, SongRow, SongFormValues, SongInput, SongQuery, SongUpdateInput } from '../types/Song.types'
 
 /** The id the edit screen received in `location.state` (`{ id }`), or `undefined`. */
 export const songIdFromState = (state: unknown): number | undefined => {
@@ -56,3 +37,23 @@ export const toSongInput = (v: SongFormValues): SongInput => ({
 
 /** The JSON body of an update. */
 export const toSongUpdateInput = (id: number, v: SongFormValues): SongUpdateInput => ({ ...toSongInput(v), id })
+
+/** A CSV of the songs on the page (Song Name, Category, Song Link) for the Export button; a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
+export const songsCsv = (rows: readonly SongRow[]): string => {
+  const cell = (value: string): string => {
+    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+  }
+  const lines = [['Song Name', 'Category', 'Song Link'].join(',')]
+  for (const row of rows) lines.push([row.title, row.categoryName, row.link].map(cell).join(','))
+  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
+}
+/** The text of a song's link: `Watch on YouTube` for a YouTube address, `Open Song Link` for any other. */
+export const songLinkLabel = (link: string): string => {
+  try {
+    const host = new URL(link).hostname.toLowerCase()
+    return host === 'youtu.be' || host.endsWith('youtube.com') ? 'Watch on YouTube' : 'Open Song Link'
+  } catch {
+    return 'Open Song Link'
+  }
+}

@@ -1,9 +1,10 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { CommonSwitch, FieldActionButton, InputField } from '@app/components/formControls'
-import { Check, Copy } from '@app/components/icons/fontAwesome'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Check, Copy, Link } from '@app/components/icons/fontAwesome'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { PortalCard } from '@app/components/portal'
+import { Alert, Badge, Icon, Skeleton } from '@app/components/ui'
 import { useCopyRegistrationLink } from '../../hooks/useCopyRegistrationLink'
 import { useRegistrationLink, useSetRegistrationLink } from '../../hooks/useRegistrations'
 import { registrationLinkUrl } from '../../utils/registrationUtils'
@@ -44,7 +45,24 @@ export function RegistrationLinkCard({ canWrite, pageTitle }: RegistrationLinkCa
 
   //#region Render
   return (
-    <SecondaryCard title="Registration Link" description="Share this address with the families who want to register with the parish.">
+    <PortalCard
+      id="cardRegistrationLink"
+      title="Registration Link"
+      icon={<Icon as={Link} size="md" />}
+      tone="soft"
+      actions={link.data ? (
+        <Row gap={3} align="center">
+          <Badge tone={checked ? 'success' : 'neutral'}>{checked ? 'Open' : 'Closed'}</Badge>
+          <CommonSwitch
+            name="chkRegistrationLink"
+            label="Enable Registration Link"
+            checked={checked}
+            onCheckedChange={(isOpen) => { void handleToggle(isOpen) }}
+            disabled={!canWrite || setLink.isPending}
+          />
+        </Row>
+      ) : undefined}
+    >
       <Stack gap={3}>
         <Show when={link.isLoading}>
           <Skeleton />
@@ -53,26 +71,20 @@ export function RegistrationLinkCard({ canWrite, pageTitle }: RegistrationLinkCa
           <Alert tone="danger" title={pageTitle}>{errorMessage(link.error)}</Alert>
         </Show>
         <Show when={link.data}>
-          <CommonSwitch
-            name="chkRegistrationLink"
-            label="Enable Registration Link"
-            helperText="When it is on, families can register online with the address below; when it is off, the address shows that registration is closed."
-            checked={checked}
-            onCheckedChange={(isOpen) => { void handleToggle(isOpen) }}
-            disabled={!canWrite || setLink.isPending}
-          />
+          <Grid cols="1-2" gap={4} align="center">
+          <Text tone="muted" size="sm">Share this address with the families who want to register with the parish. When the link is off, the address shows that registration is closed.</Text>
           <InputField
             id="txtRegistrationLink"
             label="Registration Link"
             value={linkUrl}
             readOnly
             onChange={() => undefined}
-            helperText="Copy the address and share it with the families."
             actionButton={<FieldActionButton id="btnCopyRegistrationLink" label="Copy Link" icon={<Icon as={clipboard.copied ? Check : Copy} />} disabled={linkUrl === ''} onClick={() => { void clipboard.copy(linkUrl) }}>{clipboard.copied ? 'Copied' : 'Copy'}</FieldActionButton>}
           />
+          </Grid>
         </Show>
       </Stack>
-    </SecondaryCard>
+    </PortalCard>
   )
   //#endregion
 }

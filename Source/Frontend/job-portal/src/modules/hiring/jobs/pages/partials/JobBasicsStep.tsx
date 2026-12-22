@@ -16,7 +16,7 @@ export interface JobBasicsStepProps {
   showCuriaOffice: boolean
 }
 
-/** Step 1, Basics: who the job is for (the poster's unit or an institution it sponsors), the Curia office of a diocese job, the title, category, type and openings. */
+/** Step 1, Basics: who the job is for (the poster's own diocese, parish or school), the Curia office of a diocese job, the title, category, type and openings. */
 export function JobBasicsStep({ footer, control, hiringUnits, categories, employmentTypes, showCuriaOffice }: JobBasicsStepProps) {
   //#region Render
   return (
@@ -30,7 +30,7 @@ export function JobBasicsStep({ footer, control, hiringUnits, categories, employ
           <FormTextField control={control} id="txtJobCuriaOffice" name="curiaOffice" label="Curia Office" placeholder="Enter curia office" maxLength={JOB_FIELD_LIMITS.curiaOffice} />
         </Show>
         <FormSelect control={control} id="ddlJobCategory" name="categoryId" label="Category" required placeholder="Select category" options={categories} />
-        <FormSelect control={control} id="ddlJobEmploymentType" name="employmentTypeId" label="Employment Type" required placeholder="Select employment type" options={employmentTypes} searchable={false} />
+        <FormSelect control={control} id="ddlJobEmploymentType" name="employmentTypeId" label="Employment Type" required placeholder="Select employment type" options={employmentTypes} />
         <FormTextField control={control} id="txtJobOpenings" name="openings" label="Openings" required placeholder="Enter openings" inputFormat="digits" maxLength={JOB_FIELD_LIMITS.openingsDigits} />
       </FormGrid>
     </FormSection>

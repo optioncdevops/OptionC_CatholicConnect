@@ -1,8 +1,8 @@
-import { Mic, Play } from '@app/components/icons/fontAwesome'
+import { PortalCard } from '@app/components/portal'
+import { Play, Mic } from '@app/components/icons/fontAwesome'
 import { Show, Text } from '@app/components/layout'
 import { ListRow, ListRows } from '@app/components/prayer'
 import { Button, Icon } from '@app/components/ui'
-import { Card } from '@app/components/workspace'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { intToText } from '@app/utilities/valueConvert'
 import type { LivestreamHomily } from '../../types/Livestream.types'
@@ -16,7 +16,7 @@ interface HomiliesCardProps {
 export function HomiliesCard({ homilies }: HomiliesCardProps) {
   //#region Render
   return (
-    <Card id="cardRecordedHomilies" title="Recorded Homilies" icon={<Icon as={Mic} />} header="band">
+    <PortalCard id="cardRecordedHomilies" icon={<Icon as={Mic} size="md" />} title="Recorded Homilies">
       <Show when={homilies.length === 0}>
         <Text id="txtNoHomilies" tone="muted">{LIVESTREAM_TEXT.noHomilies}</Text>
       </Show>
@@ -31,7 +31,7 @@ export function HomiliesCard({ homilies }: HomiliesCardProps) {
           />
         ))}
       </ListRows>
-    </Card>
+    </PortalCard>
   )
   //#endregion
 }

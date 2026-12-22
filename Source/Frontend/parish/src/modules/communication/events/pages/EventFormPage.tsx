@@ -152,7 +152,7 @@ function EventForm({ id }: { id: number | undefined }) {
               <FormTextarea control={control} id="txtaEventShortDescription" name="shortDescription" label="Short Description" required placeholder="Enter short description" rows={3} maxLength={EVENT_FIELD_LIMITS.shortDescription} showCount disabled={!canWrite} />
             </FormSpan>
             <FormSpan>
-              <FormRichTextEditor control={control} id="txtaEventDescription" name="description" label="Description" placeholder="Enter description" minHeight={300} disabled={!canWrite} />
+              <FormRichTextEditor control={control} id="txtaEventDescription" name="description" label="Description" placeholder="Enter description" minHeight={300} maxLength={EVENT_FIELD_LIMITS.descriptionText} disabled={!canWrite} />
             </FormSpan>
           </FormGrid>
         </FormSection>
@@ -165,7 +165,7 @@ function EventForm({ id }: { id: number | undefined }) {
               <FormTextField control={control} id="dtpEventTimeTo" name="timeTo" label="Time To" type="time" placeholder="Select time to" disabled={!canWrite} />
             </Show>
             <FormSwitch control={control} id="chkEventAllDay" fieldAligned name="isAllDay" label="All Day" description="The event has no start or end time." disabled={!canWrite} />
-            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} clearable={false} disabled={!canWrite} />
             <Show when={recurrence !== EVENT_RECURRENCE.none}>
               <FormTextField control={control} id="dtpEventRecurrenceUntil" name="recurrenceUntil" label="Repeat Until" type="date" required placeholder="Select repeat until" disabled={!canWrite} />
             </Show>
@@ -199,7 +199,7 @@ function EventForm({ id }: { id: number | undefined }) {
         </FormSection>
         <FormSection id="sectionEventPublishing" title="Publishing">
           <FormGrid cols={4}>
-            <FormSelect control={control} id="ddlEventStatus" name="status" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} searchable={false} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventStatus" name="status" label="Status" required placeholder="Select status" options={EVENT_STATUS_OPTIONS} clearable={false} disabled={!canWrite} />
             <FormTextField control={control} id="dtpEventPublishAt" name="publishAt" label="Publish Date" type="datetime-local" required={status !== EVENT_STATUS.draft} placeholder="Select publish date" disabled={!canWrite} />
             <FormTextField control={control} id="dtpEventExpiresAt" name="expiresAt" label="Expires At" type="datetime-local" placeholder="Select expires at" disabled={!canWrite} />
             <FormSwitch control={control} id="chkEventFeatured" fieldAligned name="isFeatured" label="Featured" description="Mark this event as featured." disabled={!canWrite} />

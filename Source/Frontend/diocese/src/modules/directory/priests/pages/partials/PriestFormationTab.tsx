@@ -32,6 +32,7 @@ interface FormationDialogProps {
 /** The dialog of one formation row. It is mounted only while open, so it always starts from the row being edited. */
 function FormationDialog({ row, stages, pageTitle, onSave, onClose }: FormationDialogProps) {
   const { control, handleSubmit } = useForm<FormationDialogValues>({
+    mode: 'onChange',
     resolver: zodResolver(formationRowSchema),
     defaultValues: row ? { formationStageId: row.formationStageId, institution: row.institution, dateFrom: row.dateFrom, dateTo: row.dateTo, place: row.place, head: row.head } : EMPTY_DIALOG,
   })
@@ -54,10 +55,10 @@ function FormationDialog({ row, stages, pageTitle, onSave, onClose }: FormationD
       <Stack gap={3}>
         <FormTextField id="txtFormationInstitution" control={control} name="institution" label="Institution" required autoFocus placeholder="Enter institution" maxLength={PRIEST_FIELD_LIMITS.institution} />
         <FormSelect id="ddlFormationStage" control={control} name="formationStageId" label="Stage" required placeholder="Select stage" options={toSelectOptions(stages)} />
-        <FormTextField id="txtFormationHead" control={control} name="head" label="Head Of Institution" required placeholder="Enter head of institution" maxLength={PRIEST_FIELD_LIMITS.head} />
+        <FormTextField id="txtFormationHead" control={control} name="head" label="Head of Institution" required placeholder="Enter head of institution" maxLength={PRIEST_FIELD_LIMITS.head} />
         <FormTextField id="dtpFormationDateFrom" control={control} name="dateFrom" label="Date From" type="date" required placeholder="Select date from" max={today} />
         <FormTextField id="dtpFormationDateTo" control={control} name="dateTo" label="Date To" type="date" required placeholder="Select date to" max={today} />
-        <FormTextField id="txtFormationPlace" control={control} name="place" label="Name Of The Place" placeholder="Enter name of the place" maxLength={PRIEST_FIELD_LIMITS.formationPlace} />
+        <FormTextField id="txtFormationPlace" control={control} name="place" label="Name of The Place" placeholder="Enter name of the place" maxLength={PRIEST_FIELD_LIMITS.formationPlace} />
       </Stack>
     </Modal>
   )

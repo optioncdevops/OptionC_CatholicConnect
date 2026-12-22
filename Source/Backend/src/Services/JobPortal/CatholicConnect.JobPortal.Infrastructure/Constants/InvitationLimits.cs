@@ -73,12 +73,6 @@ namespace CatholicConnect.JobPortal.Infrastructure.Constants
         /// <summary>The most rows of one page of the Talent Search and invitation lists.</summary>
         public const int PageSizeMax = 50;
 
-        /// <summary>The lowest place kind of the search filter (AudienceKind.Diocese).</summary>
-        public const int PlaceKindMin = (int)AudienceKind.Diocese;
-
-        /// <summary>The highest place kind of the search filter (AudienceKind.Parish).</summary>
-        public const int PlaceKindMax = (int)AudienceKind.Parish;
-
         /// <summary>The lowest employer (unit) kind (HiringKind.Diocese).</summary>
         public const int EmployerKindMin = (int)HiringKind.Diocese;
 

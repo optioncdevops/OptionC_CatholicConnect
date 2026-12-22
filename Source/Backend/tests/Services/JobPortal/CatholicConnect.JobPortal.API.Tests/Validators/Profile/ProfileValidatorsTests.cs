@@ -183,7 +183,7 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.Profile
         [Fact]
         public void Badges_ValidAndEmpty_AreValid()
         {
-            Assert.Empty(ErrorsOf(new BadgesDTOValidator(), new BadgesDTO { Items = [new BadgeChoiceDTO { Kind = (int)ProfileBadgeKind.Parishioner, SourceId = 5, IsShown = true }, new BadgeChoiceDTO { Kind = (int)ProfileBadgeKind.Organization, SourceId = 5 }] }));
+            Assert.Empty(ErrorsOf(new BadgesDTOValidator(), new BadgesDTO { Items = [new BadgeChoiceDTO { Kind = (int)ProfileBadgeKind.Parent, SourceId = 5, IsShown = true }, new BadgeChoiceDTO { Kind = (int)ProfileBadgeKind.ParishStaff, SourceId = 5 }] }));
             Assert.Empty(ErrorsOf(new BadgesDTOValidator(), new BadgesDTO { Items = [] }));
         }
 

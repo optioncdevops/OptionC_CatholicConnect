@@ -1,6 +1,6 @@
 import { Church, Map, MapPin, UserRound } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Row, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Row, Stack } from '@app/components/layout'
 import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
 import { SectionPanel } from '@app/components/workspace'
 import { Alert, Avatar, EmptyState, Icon, PageSpinner } from '@app/components/ui'
@@ -28,13 +28,9 @@ export default function VicariatePage() {
     return (
       <Stack gap={6}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-        <SectionPanel>
-          <PanelBody>
-            <PortalCard id="cardVicariateNone" title="Deanery Information" description="The deanery this parish belongs to" icon={<Icon as={Map} size="md" />}>
+        <PagePanel>
           <EmptyState icon={<Icon as={Map} size="lg" />} title={errorMessage(vicariate.error)} />
-        </PortalCard>
-          </PanelBody>
-        </SectionPanel>
+        </PagePanel>
       </Stack>
     )
   }
@@ -52,12 +48,12 @@ export default function VicariatePage() {
           <IdentityHero id="crdVicariateHero" name={data.name} eyebrow={data.dioceseName} />
         </BentoCell>
         <BentoCell span={5}>
-          <PortalCard id="cardVicariateGlance" title="Deanery At A Glance" description="The parishes grouped in this deanery" icon={<Icon as={Map} size="md" />}>
+          <PortalCard id="cardVicariateGlance" title="Deanery At A Glance" icon={<Icon as={Map} size="md" />}>
             <MetricCard id="crdVicariateParishes" label="Parishes" value={intToText(data.parishCount)} zero={data.parishCount === 0} hint="In the deanery" icon={<Icon as={Church} size="md" />} />
           </PortalCard>
         </BentoCell>
         <BentoCell span={7}>
-          <PortalCard id="cardVicariateInformation" title="Deanery Information" description="Name, identity and key dates" icon={<Icon as={Map} size="md" />}>
+          <PortalCard id="cardVicariateInformation" title="Deanery Information" icon={<Icon as={Map} size="md" />}>
             <DefinitionGrid
               columns={3}
               items={[
@@ -72,7 +68,7 @@ export default function VicariatePage() {
         </BentoCell>
 
         <BentoCell span={5}>
-          <PortalCard id="cardVicariateVicar" title="Vicar" description="The head of the deanery" icon={<Icon as={UserRound} size="md" />}>
+          <PortalCard id="cardVicariateVicar" title="Vicar" icon={<Icon as={UserRound} size="md" />}>
             <Row gap={4}>
               <Avatar name={data.vicarName === '' ? data.name : data.vicarName} size="lg" />
               <DefinitionGrid
@@ -86,7 +82,7 @@ export default function VicariatePage() {
           </PortalCard>
         </BentoCell>
         <BentoCell span={12}>
-          <PortalCard id="cardVicariateContact" title="Contact Details" description="How to reach the deanery" icon={<Icon as={MapPin} size="md" />}>
+          <PortalCard id="cardVicariateContact" title="Contact Details" icon={<Icon as={MapPin} size="md" />}>
             <DefinitionGrid
               columns={3}
               items={[

@@ -70,8 +70,8 @@ export default function AIFeedbackPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="The thumbs up and down users gave the AI assistant, and how they help it learn FAQ answers." />
       <FilterBar>
         <DateRangeField id="dtpFeedbackRange" label="Date Range" value={filters.range} onChange={handleRangeChange} error={rangeError} />
-        <Select id="filterFeedbackType" label="Customer Type" placeholder="All Types" searchable={false} value={filters.tenantType} options={[...AI_FEEDBACK_TYPE_OPTIONS]} onChange={handleFilterChange('tenantType')} />
-        <Select id="filterFeedbackPortal" label="Portal" placeholder="All Portals" searchable={false} value={filters.portal} options={[...AI_FEEDBACK_PORTAL_OPTIONS]} onChange={handleFilterChange('portal')} />
+        <Select id="filterFeedbackType" label="Customer Type" placeholder="All Types" value={filters.tenantType} options={[...AI_FEEDBACK_TYPE_OPTIONS]} onChange={handleFilterChange('tenantType')} />
+        <Select id="filterFeedbackPortal" label="Portal" placeholder="All Portals" value={filters.portal} options={[...AI_FEEDBACK_PORTAL_OPTIONS]} onChange={handleFilterChange('portal')} />
       </FilterBar>
       <Show when={summary.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>

@@ -41,6 +41,12 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Summary of AuthenticateLaunch.</summary>
             public const string AuthenticateLaunchSummary = "Sign in from CFR";
 
+            /// <summary>Summary of SignOut.</summary>
+            public const string SignOutSummary = "Sign out";
+
+            /// <summary>Description of SignOut.</summary>
+            public const string SignOutDescription = "Removes the HttpOnly sign-in cookies of the Diocese app, so the cookie session ends in this browser.";
+
             /// <summary>Description of AuthenticateLaunch.</summary>
             public const string AuthenticateLaunchDescription = "Signs a diocese user in with the one-time code CFR put in the launch URL: the API exchanges the code with CFR, which proves the e-mail and the diocese the person chose, and signs in the matching Diocese portal account without a password.";
 

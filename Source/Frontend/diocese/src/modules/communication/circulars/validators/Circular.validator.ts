@@ -1,14 +1,15 @@
 import { z } from 'zod'
+import { richTextLength, hasMarkup } from '@app/utilities/richText'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { CircularFile } from '../types/Circular.types'
 
 /** The column sizes of dbo.Circular and the rules of the Circular validators (DPCommon, Circulars contract section 1); the API is authoritative. */
-export const CIRCULAR_FIELD_LIMITS = Object.freeze({ circularNumber: 50, title: 200, shortDescription: 500, content: 100000, readOutInstruction: 300 } as const)
+export const CIRCULAR_FIELD_LIMITS = Object.freeze({ circularNumber: 50, title: 200, shortDescription: 500, content: 100000, contentText: 1000, readOutInstruction: 300 } as const)
 
-/** The file rules of the API: one circular file PDF of at most 10 MB, at most 10 attachments PDF, PNG or JPEG of at most 10 MB each. */
+/** The file rules of the API: one circular file PDF and at most 10 attachments PDF, PNG or JPEG, each at most 1 MB on this form (the API allows 10 MB). */
 export const CIRCULAR_FILE_LIMITS = Object.freeze({
-  circularFile: { maxSizeMb: 10, extensions: ['pdf'], maxCount: 1 },
-  attachment: { maxSizeMb: 10, extensions: ['pdf', 'png', 'jpg', 'jpeg'], maxCount: 10 },
+  circularFile: { maxSizeMb: 1, extensions: ['pdf'], maxCount: 1 },
+  attachment: { maxSizeMb: 1, extensions: ['pdf', 'png', 'jpg', 'jpeg'], maxCount: 10 },
 } as const)
 
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Withdrawn. */
@@ -36,7 +37,12 @@ export const CIRCULAR_ACKNOWLEDGMENT_STATUS_OPTIONS = Object.freeze([
 ] as const)
 
 /** The texts of the form and file rules, the same as the server's (`DPCommonMessageCatalog`; Status, Publish At, Expires At and the content as News). */
+/** The characters a circular number may hold (`CIR/2026/001`, `2026-14`): the same rule as `CircularLimits.CircularNumberPattern` of the API. */
+export const CIRCULAR_NUMBER_PATTERN = /^[A-Za-z0-9 ./-]*$/
+
 export const CIRCULAR_MESSAGES = Object.freeze({
+  expiresAtInPast: 'Expires At Cannot Be In The Past.',
+  titleHasMarkup: 'Title Cannot Contain HTML Tags.',
   titleRequired: 'Title Is Required.',
   titleTooLong: 'Title Must Be 200 Characters Or Fewer.',
   issueDateInvalid: 'Issue Date Is Required And Must Be A Valid Date.',
@@ -47,6 +53,8 @@ export const CIRCULAR_MESSAGES = Object.freeze({
   circularNumberTooLong: 'Circular Number Must Be 50 Characters Or Fewer.',
   readOutInstructionTooLong: 'Read-Out Instruction Must Be 300 Characters Or Fewer.',
   contentTooLong: 'Content Must Be 100,000 Characters Or Fewer.',
+  contentTextTooLong: 'Content Must Be 1,000 Characters Or Fewer.',
+  circularNumberInvalid: 'Circular Number Can Hold Only Letters, Digits, Spaces And . - /',
   effectiveDateBeforeIssueDate: 'Effective Date Must Be On Or After Issue Date.',
   acknowledgmentDueDateRequired: 'Acknowledgment Due Date Is Required When Acknowledgment Is Required.',
   acknowledgmentDueDateBeforeIssueDate: 'Acknowledgment Due Date Must Be On Or After Issue Date.',
@@ -55,9 +63,9 @@ export const CIRCULAR_MESSAGES = Object.freeze({
   expiresAtBeforePublishAt: 'Expires At Must Be After Publish At.',
   parishesRequired: 'Select All Parishes Or At Least One Parish.',
   circularFileInvalidType: 'Circular File Must Be A PDF File.',
-  circularFileTooLarge: 'Circular File Must Be 10 MB Or Smaller.',
+  circularFileTooLarge: 'Circular File Must Be 1 MB Or Smaller.',
   attachmentInvalidType: 'Attachment Must Be A PDF, PNG Or JPEG File.',
-  attachmentTooLarge: 'Attachment Must Be 10 MB Or Smaller.',
+  attachmentTooLarge: 'Attachment Must Be 1 MB Or Smaller.',
   tooManyAttachments: 'A Circular Holds At Most 10 Attachments.',
   circularFileRequiredToPublish: 'Upload The Circular File Before Publishing.',
 } as const)
@@ -91,16 +99,16 @@ export const circularCategorySchema = z.object({
  * date) when acknowledgment is required, and the parishes are required when All Parishes is off (the Diocese controller's rule). "Upload The Circular File Before
  * Publishing." is previewed on Save by `circularPublishFileError` (the file is not a form value); "This Circular Number Is Already Used." is checked by the server only. The dates are `yyyy-MM-dd`, so they compare as text.
  */
-export const circularSchema = z
+export const circularSchema = (isNew: boolean) => z
   .object({
-    circularNumber: z.string().trim().max(CIRCULAR_FIELD_LIMITS.circularNumber, CIRCULAR_MESSAGES.circularNumberTooLong),
-    title: z.string().trim().min(1, CIRCULAR_MESSAGES.titleRequired).max(CIRCULAR_FIELD_LIMITS.title, CIRCULAR_MESSAGES.titleTooLong),
+    circularNumber: z.string().trim().max(CIRCULAR_FIELD_LIMITS.circularNumber, CIRCULAR_MESSAGES.circularNumberTooLong).regex(CIRCULAR_NUMBER_PATTERN, CIRCULAR_MESSAGES.circularNumberInvalid),
+    title: z.string().trim().min(1, CIRCULAR_MESSAGES.titleRequired).max(CIRCULAR_FIELD_LIMITS.title, CIRCULAR_MESSAGES.titleTooLong).refine((value) => !hasMarkup(value), CIRCULAR_MESSAGES.titleHasMarkup),
     issueDate: z.string().min(1, CIRCULAR_MESSAGES.issueDateInvalid),
     issuedById: z.string().min(1, CIRCULAR_MESSAGES.issuedByRequired),
     categoryId: z.string().min(1, CIRCULAR_MESSAGES.categoryRequired),
     languageId: z.string(),
     shortDescription: z.string().trim().min(1, CIRCULAR_MESSAGES.shortDescriptionRequired).max(CIRCULAR_FIELD_LIMITS.shortDescription, CIRCULAR_MESSAGES.shortDescriptionTooLong),
-    content: z.string().max(CIRCULAR_FIELD_LIMITS.content, CIRCULAR_MESSAGES.contentTooLong),
+    content: z.string().max(CIRCULAR_FIELD_LIMITS.content, CIRCULAR_MESSAGES.contentTooLong).refine((html) => richTextLength(html) <= CIRCULAR_FIELD_LIMITS.contentText, CIRCULAR_MESSAGES.contentTextTooLong),
     effectiveDate: z.string(),
     readOutInstruction: z.string().trim().max(CIRCULAR_FIELD_LIMITS.readOutInstruction, CIRCULAR_MESSAGES.readOutInstructionTooLong),
     supersedesId: z.string(),
@@ -115,6 +123,8 @@ export const circularSchema = z
     roleIds: z.array(z.string()),
   })
   .superRefine((v, ctx) => {
+    // On add only, a set Expires At must lie ahead (the server skips it when Expires At is not after Publish At, which the rule below reports).
+    if (isNew && v.expiresAt !== '' && !(v.publishAt !== '' && v.expiresAt <= v.publishAt) && new Date(v.expiresAt).getTime() <= Date.now()) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: CIRCULAR_MESSAGES.expiresAtInPast })
     if (v.issueDate !== '' && v.effectiveDate !== '' && v.effectiveDate < v.issueDate) ctx.addIssue({ code: 'custom', path: ['effectiveDate'], message: CIRCULAR_MESSAGES.effectiveDateBeforeIssueDate })
     if (v.isAcknowledgmentRequired) {
       if (v.acknowledgmentDueDate === '') ctx.addIssue({ code: 'custom', path: ['acknowledgmentDueDate'], message: CIRCULAR_MESSAGES.acknowledgmentDueDateRequired })
@@ -134,8 +144,8 @@ export interface CircularFilesCheck {
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''
 
 /**
- * The files of a kind (`CIRCULAR_FILE_KIND`) that may be sent for a circular that already holds `existing`: the circular file one PDF of at most 10 MB (a new one
- * replaces the stored one, so only the first valid file is kept), an attachment a PDF, PNG or JPEG of at most 10 MB and no more than the room left of 10. A file of the
+ * The files of a kind (`CIRCULAR_FILE_KIND`) that may be sent for a circular that already holds `existing`: the circular file one PDF of at most 1 MB (a new one
+ * replaces the stored one, so only the first valid file is kept), an attachment a PDF, PNG or JPEG of at most 1 MB and no more than the room left of 10. A file of the
  * wrong type or size is left out; past the room the rest is left out. The server checks the bytes and the count again.
  */
 export const validateCircularFiles = (existing: CircularFile[], next: File[], kind: number): CircularFilesCheck => {

@@ -1,10 +1,11 @@
-import { useState } from 'react'
 import { ExternalLink } from '@app/components/icons/fontAwesome'
+import { PortalCard } from '@app/components/portal'
+import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { ListRow, ListRows, ResourceLink } from '@app/components/prayer'
-import { Alert, Button, FileViewerModal, Icon, Skeleton, TextLink } from '@app/components/ui'
-import { Card, SubSection } from '@app/components/workspace'
+import { Alert, Button, FileViewerModal, Skeleton, TextLink, Icon } from '@app/components/ui'
+import { SubSection } from '@app/components/workspace'
 import { saveFile } from '@app/utilities/fileDownload'
 import { intToText } from '@app/utilities/valueConvert'
 import { useResourceFile, useResources } from '../../hooks/useResources'
@@ -38,14 +39,14 @@ export function ResourcesSection({ pageTitle }: ResourcesSectionProps) {
       <Show when={resources.isLoading}>
         <Skeleton height="lg" />
       </Show>
-      <Card id="cardCatholicResources" title={RESOURCE_TEXT.linksTitle} icon={<Icon as={ExternalLink} />} header="band">
+      <PortalCard id="cardCatholicResources" icon={<Icon as={ExternalLink} size="md" />} title={RESOURCE_TEXT.linksTitle}>
         <Stack gap={4}>
           <Show when={loaded && links.length === 0}>
             <Text id="txtNoResourceLinks" tone="muted">{RESOURCE_TEXT.noLinks}</Text>
           </Show>
           <Grid cols={3} gap={3}>
             {links.map((item) => (
-              <ResourceLink key={item.id} id={`lnkResource${intToText(item.id)}`} title={item.title} description={item.description} href={item.url} onOpen={item.hasFile ? () => { setViewing(item) } : undefined} icon={<Icon as={ExternalLink} />} />
+              <ResourceLink key={item.id} id={`lnkResource${intToText(item.id)}`} title={item.title} description={item.description} href={item.url} onOpen={item.hasFile ? () => { setViewing(item) } : undefined} />
             ))}
           </Grid>
           <SubSection id="secParishResources" title={RESOURCE_TEXT.parishTitle}>
@@ -67,7 +68,7 @@ export function ResourcesSection({ pageTitle }: ResourcesSectionProps) {
             </ListRows>
           </SubSection>
         </Stack>
-      </Card>
+      </PortalCard>
       <FileViewerModal
         id="dlgResourceFile"
         open={viewing !== undefined}

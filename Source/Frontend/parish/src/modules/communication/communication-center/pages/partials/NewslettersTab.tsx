@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { CommonSwitch } from '@app/components/formControls'
 import { Row, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, SecondaryCard, Skeleton } from '@app/components/ui'
 import { RowList } from '@app/components/workspace'
 import { useCommunicationAction, useNewsletterSubscriptions } from '../../hooks/useCommunicationCenter'
 import { communicationCenterService } from '../../services/communicationCenterService'
@@ -49,7 +49,7 @@ export default function NewslettersTab({ pageTitle }: { pageTitle: string }) {
 
   //#region Render
   return (
-    <PrimaryCard id="cardNewsletters" title="Newsletter Subscription" description="Sent to your email address on file.">
+    <SecondaryCard id="cardNewsletters" title="Newsletter Subscription" description="Sent to your email address on file.">
       <Stack gap={4}>
         {newsletters.isLoading && <Skeleton height="lg" />}
         {newsletters.error && <Alert tone="danger" title={pageTitle}>{errorMessage(newsletters.error)}</Alert>}
@@ -86,7 +86,7 @@ export default function NewslettersTab({ pageTitle }: { pageTitle: string }) {
         onConfirm={confirm}
         onCancel={close}
       />
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

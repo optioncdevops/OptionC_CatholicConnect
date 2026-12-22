@@ -6,6 +6,28 @@ namespace CatholicConnect.Unified.Tests
     /// </summary>
     public class ConversionHelperRichTextTests
     {
+        [Theory]
+        [InlineData("<b>bold</b>")]
+        [InlineData("Title</p>")]
+        [InlineData("<img src=x onerror=alert(1)>")]
+        [InlineData("a < br/>")]
+        [InlineData("Hidden <!-- note -->")]
+        public void HasMarkup_TagOrComment_IsTrue(string text)
+        {
+            Assert.True(ConversionHelper.HasMarkup(text));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("Grades < 5 & > 2")]
+        [InlineData("Mass at 9 <> 10")]
+        [InlineData("é ñ 中文 😀")]
+        public void HasMarkup_PlainText_IsFalse(string? text)
+        {
+            Assert.False(ConversionHelper.HasMarkup(text));
+        }
+
         [Fact]
         public void ToSafeRichText_AllowedFormatting_IsKept()
         {
@@ -120,6 +142,14 @@ namespace CatholicConnect.Unified.Tests
 
             Assert.Equal(html, ConversionHelper.ToSafeRichText(html));
             Assert.DoesNotContain("<img", html, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void RichTextLength_CountsTheTextWithoutTagsAndEntitiesAsOneCharacter()
+        {
+            Assert.Equal(0, ConversionHelper.RichTextLength(null));
+            Assert.Equal(0, ConversionHelper.RichTextLength(string.Empty));
+            Assert.Equal(4, ConversionHelper.RichTextLength("<p><strong>a</strong> &lt;&amp;</p>"));
         }
     }
 }

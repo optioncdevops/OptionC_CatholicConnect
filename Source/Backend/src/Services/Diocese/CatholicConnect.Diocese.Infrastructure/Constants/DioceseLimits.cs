@@ -59,11 +59,26 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// <summary>A phone number holds at least 10 digits (the legacy rule); spaces, brackets, dashes and a plus sign may surround them.</summary>
         public const string PhonePattern = @"^[+()\-\s]*(\d[+()\-\s]*){10,}$";
 
+        /// <summary>Maximum length of the landline country calling code: a plus sign and up to four digits (the length of dbo.Diocese.LandlineCountryCode).</summary>
+        public const int LandlineCountryCodeMaxLength = 5;
+
+        /// <summary>Format of the landline country calling code: a plus sign and one to four digits, the first one not zero (+1, +91, +1242).</summary>
+        public const string LandlineCountryCodePattern = @"^\+[1-9]\d{0,3}$";
+
+        /// <summary>The country calling code of the United States (the North American numbering plan), the code whose numbers get the US landline rule.</summary>
+        public const string UsCountryCode = "+1";
+
+        /// <summary>The characters a typed landline number may hold: digits, spaces, hyphens, dots, brackets and a leading plus sign.</summary>
+        public const string PhoneCharactersPattern = @"^\+?[\d\s().\-]+$";
+
+        /// <summary>A US landline after normalising: ten digits, the area code and the exchange code each starting with 2 to 9, then four digits.</summary>
+        public const string UsLandlineDigitsPattern = @"^[2-9]\d{2}[2-9]\d{2}\d{4}$";
+
+        /// <summary>A landline of another country after normalising: four to fourteen digits.</summary>
+        public const string InternationalLandlineDigitsPattern = @"^\d{4,14}$";
+
         /// <summary>Maximum length of the fax number.</summary>
         public const int FaxMaxLength = 15;
-
-        /// <summary>The fax number holds digits only (the legacy rule).</summary>
-        public const string FaxPattern = @"^\d+$";
 
         /// <summary>Maximum length of the website address.</summary>
         public const int WebsiteMaxLength = 255;

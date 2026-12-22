@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BarChartCard } from '@app/components/charts'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Row, Show, Stack, Text, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Icon, Skeleton } from '@app/components/ui'
 import { Card, CardCell, CardGrid, CardLink } from '@app/components/workspace'
 import { idToText, intToText } from '@app/utilities/valueConvert'
@@ -108,17 +108,21 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
           when={data}
           fallback={<><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell><CardCell span="3"><Skeleton height="lg" /></CardCell></>}
         >
-          <DashboardTile id="cardOpenJobs" tone="success" label="Open Jobs" value={countText(data?.jobs.open)} zero={isZero(data?.jobs.open)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={Briefcase} size="lg" />} />
-          <DashboardTile id="cardScheduledJobs" tone="info" label="Scheduled" value={countText(data?.jobs.scheduled)} zero={isZero(data?.jobs.scheduled)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={CalendarClock} size="lg" />} />
-          <DashboardTile id="cardDraftJobs" tone="warning" label="Drafts" value={countText(data?.jobs.draft)} zero={isZero(data?.jobs.draft)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={FilePen} size="lg" />} />
-          <DashboardTile
-            id="cardClosedJobs" tone="primary"
-            label="Closed (Last 30 Days)"
-            value={countText(data?.jobs.closedLast30Days)}
-            zero={isZero(data?.jobs.closedLast30Days)}
-            to={DASHBOARD_PATHS.myJobs}
-            icon={<Icon as={Archive} size="lg" />}
-          />
+          <CardCell span="12">
+            <MetricBar>
+              <DashboardTile id="cardOpenJobs" tone="success" label="Open Jobs" value={countText(data?.jobs.open)} zero={isZero(data?.jobs.open)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={Briefcase} size="lg" />} />
+              <DashboardTile id="cardScheduledJobs" tone="info" label="Scheduled" value={countText(data?.jobs.scheduled)} zero={isZero(data?.jobs.scheduled)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={CalendarClock} size="lg" />} />
+              <DashboardTile id="cardDraftJobs" tone="warning" label="Drafts" value={countText(data?.jobs.draft)} zero={isZero(data?.jobs.draft)} to={DASHBOARD_PATHS.myJobs} icon={<Icon as={FilePen} size="lg" />} />
+              <DashboardTile
+                id="cardClosedJobs" tone="primary"
+                label="Closed (Last 30 Days)"
+                value={countText(data?.jobs.closedLast30Days)}
+                zero={isZero(data?.jobs.closedLast30Days)}
+                to={DASHBOARD_PATHS.myJobs}
+                icon={<Icon as={Archive} size="lg" />}
+              />
+            </MetricBar>
+          </CardCell>
         </Show>
         <CardCell span="7" stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
@@ -127,28 +131,30 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
         </CardCell>
         <CardCell span="5" stretch>
           <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
-            <CardGrid>
-              <DashboardTile
-                id="cardApplicantsTotal" tone="primary"
-                label="Applicants On Open Jobs"
-                value={countText(data?.applicants.total)}
-                zero={isZero(data?.applicants.total)}
-                to={DASHBOARD_PATHS.applicants}
-                linkText="View Applicants"
-                icon={<Icon as={Users} size="lg" />}
-                span="12"
-              />
-              <DashboardTile
-                id="cardApplicantsNotViewed" tone="warning"
-                label="Not Yet Viewed"
-                value={countText(data?.applicants.notViewed)}
-                zero={isZero(data?.applicants.notViewed)}
-                to={DASHBOARD_PATHS.applicants}
-                linkText="View Applicants"
-                icon={<Icon as={EyeOff} size="lg" />}
-                span="12"
-              />
-            </CardGrid>
+            <MetricBar>
+              <CardCell span="12">
+                <MetricBar>
+                  <DashboardTile
+                    id="cardApplicantsTotal" tone="primary"
+                    label="Applicants On Open Jobs"
+                    value={countText(data?.applicants.total)}
+                    zero={isZero(data?.applicants.total)}
+                    to={DASHBOARD_PATHS.applicants}
+                    linkText="View Applicants"
+                    icon={<Icon as={Users} size="lg" />}
+                  />
+                  <DashboardTile
+                    id="cardApplicantsNotViewed" tone="warning"
+                    label="Not Yet Viewed"
+                    value={countText(data?.applicants.notViewed)}
+                    zero={isZero(data?.applicants.notViewed)}
+                    to={DASHBOARD_PATHS.applicants}
+                    linkText="View Applicants"
+                    icon={<Icon as={EyeOff} size="lg" />}
+                  />
+                </MetricBar>
+              </CardCell>
+            </MetricBar>
           </Show>
         </CardCell>
         <CardCell span="12">
@@ -202,25 +208,27 @@ export function PosterDashboardView({ pageTitle }: PosterDashboardViewProps) {
           </Card>
         </CardCell>
         <Show when={data}>
-          <DashboardTile
-            id="cardInvitationsPending" tone="info"
-            label="Pending Invitations"
-            value={countText(data?.invitations.pending)}
-            zero={isZero(data?.invitations.pending)}
-            to={DASHBOARD_PATHS.sentInvitations}
-            icon={<Icon as={Send} size="lg" />}
-            span="4"
-          />
-          <DashboardTile
-            id="cardInvitationsApplied" tone="success"
-            label="Applied (Last 30 Days)"
-            value={countText(data?.invitations.appliedLast30Days)}
-            zero={isZero(data?.invitations.appliedLast30Days)}
-            hint="From Invitations"
-            to={DASHBOARD_PATHS.sentInvitations}
-            icon={<Icon as={UserPlus} size="lg" />}
-            span="4"
-          />
+          <CardCell span="12">
+            <MetricBar>
+              <DashboardTile
+                id="cardInvitationsPending" tone="info"
+                label="Pending Invitations"
+                value={countText(data?.invitations.pending)}
+                zero={isZero(data?.invitations.pending)}
+                to={DASHBOARD_PATHS.sentInvitations}
+                icon={<Icon as={Send} size="lg" />}
+              />
+              <DashboardTile
+                id="cardInvitationsApplied" tone="success"
+                label="Applied (Last 30 Days)"
+                value={countText(data?.invitations.appliedLast30Days)}
+                zero={isZero(data?.invitations.appliedLast30Days)}
+                hint="From Invitations"
+                to={DASHBOARD_PATHS.sentInvitations}
+                icon={<Icon as={UserPlus} size="lg" />}
+              />
+            </MetricBar>
+          </CardCell>
           <CardCell span="4" stretch>
             <Card id="cardReports" title="Reports" description={DASHBOARD_HINTS.reports} icon={<Icon as={Activity} />}>
               <CardLink id="lnkReports" to={DASHBOARD_PATHS.reports} arrow primary description="Open Reports">Open Reports</CardLink>

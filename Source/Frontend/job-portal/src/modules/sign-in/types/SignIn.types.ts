@@ -1,25 +1,29 @@
 import type { MenuEntry, SessionUser } from '@app/types/session'
 import type { CfrSession } from '@app/utilities/cfrSession'
 
-/** The role of an account in the Job Portal: 1 Job Seeker, 2 Diocese Poster, 3 Parish Poster, 4 Organization Poster. */
+/** The role of an account in the Job Portal: 1 Job Seeker, 2 Diocese Poster, 3 Parish Poster, 4 School Poster. */
 export type PortalRole = 1 | 2 | 3 | 4
 
-/** Where the account comes from in Catholic Connect: 1 parish user, 2 parishioner, 3 organization user. */
-export type SourceKind = 1 | 2 | 3
+/** The kind of CFR place of an account: 1 diocese, 2 parish, 3 school (JP11). */
+export type UnitKind = 1 | 2 | 3
 
-/** One Job Portal account of the signed-in person (`AccountResult` of the Job Portal API). The ids and the role come from the API, never from the browser. */
+/**
+ * One Job Portal account of the signed-in person (`AccountResult` of the Job Portal API): one per CFR place (a diocese, a parish or a school, JP11). The ids
+ * and the role come from the API, never from the browser.
+ */
 export interface AccountResult {
   accountId: number
+  cfrUserId: string
   email: string
   firstName: string
   lastName: string
-  sourceKind: SourceKind
+  productId: string
   sourceRoleId: number | null
+  unitKind: UnitKind
+  unitId: number
   portalRole: PortalRole
   dioceseId: number | null
   dioceseName: string | null
-  vicariateId: number | null
-  vicariateName: string | null
   parishId: number | null
   parishName: string | null
   organizationId: number | null
@@ -69,58 +73,12 @@ export interface LaunchOutcome {
   cfr: CfrSession
 }
 
-/** What the sign-in page sends to `Authentication/SignIn` (JP0b): the e-mail and the password of the parish site. Never stored, logged or put in a URL. */
-export interface PasswordSignInInput {
-  email: string
-  password: string
-}
-
-/** The answer of `Authentication/SignIn`: the launch answer without the CFR widget values (the session of the first account and whether the person chooses one). */
-export interface PasswordSignInAnswer extends AccountTokenAnswer {
-  /** True when the person has more than one account and chooses the one to work with. */
-  requiresChoice: boolean
-}
-
-/** A password sign-in as the page uses it: the session to keep and whether the person still chooses an account. */
-export interface PasswordSignInOutcome {
-  session: AccountSession
-  requiresChoice: boolean
-}
-
-/** The values of the sign-in form. */
-export interface SignInFormValues {
-  email: string
-  password: string
-}
-
-/** What the Forgot Password page sends to `Authentication/ForgotPassword`. */
-export interface ForgotPasswordInput {
-  email: string
-}
-
-/** The values of the Forgot Password form. */
-export interface ForgotPasswordFormValues {
-  email: string
-}
-
-/** What the Reset Password page sends to `Authentication/ResetPassword`: the one-time token of the mail link and the new password. */
-export interface ResetPasswordInput {
-  token: string
-  newPassword: string
-}
-
-/** The values of the Reset Password form (the confirmation stays in the form). */
-export interface ResetPasswordFormValues {
-  newPassword: string
-  confirmPassword: string
-}
-
 /** What the launch page hands to the No Access page: the API's message, shown unchanged. */
 export interface NoAccessState {
   message: string
 }
 
-/** One place of an account as the page shows it (Diocese, Deanery, Parish, Organization). */
+/** One place of an account as the page shows it (Diocese, Parish, School). */
 export interface AccountPlace {
   key: string
   label: string

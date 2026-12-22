@@ -121,7 +121,7 @@ export function ApplicantReportTab({ pageTitle }: ApplicantReportTabProps) {
     <>
       <FilterBar tight>
         <ReportJobFilter id="filterApplicantReportJob" value={filters.jobId} onChange={(value) => { changeFilter('jobId', value) }} />
-        <Select id="filterApplicantReportStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={REPORT_APPLICATION_STATUS_OPTIONS} searchable={false} />
+        <Select id="filterApplicantReportStatus" label="Status" placeholder="All" value={filters.status} onChange={(value) => { changeFilter('status', value ?? '') }} options={REPORT_APPLICATION_STATUS_OPTIONS} />
         <DatePicker
           id="dtpApplicantReportAppliedFrom"
           name="dtpApplicantReportAppliedFrom"
@@ -152,7 +152,6 @@ export function ApplicantReportTab({ pageTitle }: ApplicantReportTabProps) {
           value={filters.notQualified}
           onChange={(value) => { changeFilter('notQualified', value ?? '') }}
           options={REPORT_QUALIFIED_OPTIONS}
-          searchable={false}
         />
         <Select
           id="filterApplicantReportSort"
@@ -160,7 +159,6 @@ export function ApplicantReportTab({ pageTitle }: ApplicantReportTabProps) {
           value={filters.sortBy}
           onChange={(value) => { changeFilter('sortBy', value ?? DEFAULT_REPORT_SORT) }}
           options={APPLICANT_REPORT_SORT_OPTIONS}
-          searchable={false}
           clearable={false}
         />
       </FilterBar>

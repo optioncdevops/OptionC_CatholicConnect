@@ -116,7 +116,7 @@ export default function CircularViewPage() {
             <Show when={item.readOutInstruction}>
               <Alert tone="info" title="Read-Out Instruction">{item.readOutInstruction}</Alert>
             </Show>
-            <Text id="txtCircularShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
+            <Text id="txtCircularShortDescription" size="md" weight="semibold" breakWords>{item.shortDescription}</Text>
             <RichTextView id="txtCircularContent" value={item.content} />
             <Row gap={2} wrap>
               <CircularOpenButton id="btnOpenCircular" circularId={item.id} title={item.title} hasFile={item.hasFile} fileName={circularFileOf(files)?.originalName} pageTitle={PAGE_TITLE} />

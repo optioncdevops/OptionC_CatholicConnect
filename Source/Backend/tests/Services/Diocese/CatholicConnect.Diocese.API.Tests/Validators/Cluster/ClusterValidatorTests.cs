@@ -94,6 +94,17 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Cluster
             Assert.Equal(DioceseMessages.ClusterPastorInvalid, Assert.Single(new ClusterUpdateDTOValidator().Validate(input).Errors).ErrorMessage);
         }
 
+        /// <summary>The name refuses an HTML tag and accepts plain text.</summary>
+        [Fact]
+        public void Add_NameWithHtml_Fails()
+        {
+            var input = Valid();
+            Assert.DoesNotContain(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"), Messages(input));
+
+            input.Name = "<b>North</b>";
+            Assert.Contains(DioceseMessages.HtmlTagNotAllowed.Replace("{PropertyName}", "Name"), Messages(input));
+        }
+
         [Fact]
         public void Add_LongNameAndCode_Fail()
         {
@@ -135,6 +146,19 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.Cluster
         public void Query_NoFilter_IsValid()
         {
             Assert.True(new ClusterQueryDTOValidator().Validate(new ClusterQueryDTO()).IsValid);
+        }
+
+        [Theory]
+        [InlineData("Text <b>bold</b>")]
+        [InlineData("Text<img src=x onerror=alert(1)>")]
+        public void Name_WithMarkup_FailsWithTheHtmlMessage(string value)
+        {
+            var input = Valid();
+            input.Name = value;
+
+            string[] messages = [.. new ClusterDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(messages, message => message.EndsWith(" Must Not Contain HTML Tags.", StringComparison.Ordinal));
         }
     }
 }

@@ -7,12 +7,12 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Job
     public class JobDTO
     {
         /// <summary>
-        /// Gets or sets the kind of the hiring unit: 1 diocese, 2 parish, 3 organization, 4 institution (HiringKind).
+        /// Gets or sets the kind of the hiring unit: 1 diocese, 2 parish, 3 school (HiringKind).
         /// </summary>
         public int HiringKind { get; set; }
 
         /// <summary>
-        /// Gets or sets the id of the hiring unit: the poster's own unit or an institution it sponsors (checked by the procedure).
+        /// Gets or sets the id of the hiring unit: the poster's own unit (checked by the procedure).
         /// </summary>
         public int HiringId { get; set; }
 
@@ -27,7 +27,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Job
         public string? Title { get; set; }
 
         /// <summary>
-        /// Gets or sets the category (dbo.InstitutionRoleCategory id).
+        /// Gets or sets the category (JobPortal.JobCategory id).
         /// </summary>
         public int CategoryId { get; set; }
 

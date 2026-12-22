@@ -17,10 +17,16 @@ import {
 } from "./richTextEditor.toolbarConfig";
 import { RichTextToolbarButton } from "./RichTextToolbarButton";
 import {
-  applyLink,
+  applyLinkSelection,
+  captureLinkSelection,
   formatBlockCommandValue,
+  removeLinkSelection,
   runEditorCommand,
+  runIndentCommand,
+  type LinkSelection,
 } from "./richTextEditor.utils";
+import { RichTextLinkDialog } from "./RichTextLinkDialog";
+import { useId, useState } from "react";
 import { AppIcon } from "@app/components/icons";
 
 export interface RichTextToolbarProps {
@@ -38,6 +44,11 @@ export function RichTextToolbar({
 }: RichTextToolbarProps) {
   const editor = editorRef.current;
   const isDisabled = disabled;
+  // The selection the link dialog works on, saved when it opens (null while it is closed).
+  const [linkTarget, setLinkTarget] = useState<LinkSelection | null>(null);
+  const dialogId = useId().replace(/:/g, "");
+
+  const closeLink = () => { setLinkTarget(null); };
 
   const run = (command: string, value?: string) => {
     runEditorCommand(editor, command, value);
@@ -47,7 +58,11 @@ export function RichTextToolbar({
   const handleAction = (id: RichTextToolbarActionId) => {
     const action = RICH_TEXT_TOOLBAR_ACTIONS[id];
     if (id === "link") {
-      applyLink(editor);
+      setLinkTarget(captureLinkSelection(editor));
+      return;
+    }
+    if (id === "indent" || id === "outdent") {
+      runIndentCommand(editor, id);
       onAfterCommand();
       return;
     }
@@ -169,6 +184,16 @@ export function RichTextToolbar({
           ) : null}
         </div>
       ))}
+      <RichTextLinkDialog
+        id={`dlgRichTextLink${dialogId}`}
+        open={linkTarget !== null}
+        initialText={linkTarget?.text ?? ""}
+        initialUrl={linkTarget?.anchor?.getAttribute("href") ?? ""}
+        editing={Boolean(linkTarget?.anchor)}
+        onApply={(text, url) => { if (linkTarget) {applyLinkSelection(editor, linkTarget, text, url);} closeLink(); onAfterCommand(); }}
+        onRemove={() => { if (linkTarget) {removeLinkSelection(linkTarget);} closeLink(); onAfterCommand(); }}
+        onClose={closeLink}
+      />
     </div>
   );
 }

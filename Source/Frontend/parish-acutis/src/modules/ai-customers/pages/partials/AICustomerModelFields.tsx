@@ -77,7 +77,6 @@ export function AICustomerModelFields({ control, setValue, rows, accountId, keys
         name="defaultModelId"
         label="Default Model"
         placeholder="Provider default"
-        searchable={false}
         disabled={!hasKey || modelIds.length === 0}
         options={defaultModelChoiceOptions(optionModels, modelIds, providerNames)}
         hint="The model chat users start with. Choose models first; leave empty to let the platform decide."

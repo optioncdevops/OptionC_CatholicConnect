@@ -93,6 +93,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Diocese
             parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: DioceseLimits.EmailMaxLength);
             parameters.Add(Params.Common.Mobile, input.Mobile, DbType.String, size: DioceseLimits.PhoneMaxLength);
+            parameters.Add(Params.Diocese.LandlineCountryCode, input.LandlineCountryCode, DbType.String, size: DioceseLimits.LandlineCountryCodeMaxLength);
             parameters.Add(Params.Common.Phone, input.Phone, DbType.String, size: DioceseLimits.PhoneMaxLength);
             parameters.Add(Params.Diocese.Fax, input.Fax, DbType.String, size: DioceseLimits.FaxMaxLength);
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: DioceseLimits.WebsiteMaxLength);

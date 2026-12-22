@@ -25,14 +25,11 @@ export function ProfileCompletenessCard({ profile }: ProfileCompletenessCardProp
             <Fact id="txtProfileName" label="Name" value={accountName(profile)} />
             <Fact id="txtProfileEmail" label="E-mail" value={account.email} />
             <Fact id="txtProfileParish" label="Parish" value={account.parishName} />
-            <Show when={account.vicariateName}>
-              <Fact id="txtProfileDeanery" label="Deanery" value={account.vicariateName} />
-            </Show>
             <Show when={account.dioceseName}>
               <Fact id="txtProfileDiocese" label="Diocese" value={account.dioceseName} />
             </Show>
             <Show when={account.organizationName}>
-              <Fact id="txtProfileOrganization" label="Organization" value={account.organizationName} />
+              <Fact id="txtProfileSchool" label="School" value={account.organizationName} />
             </Show>
           </Grid>
         </Row>

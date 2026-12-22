@@ -89,7 +89,7 @@ export default function MemberDirectoryPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <Select id="ddlDirectoryType" label="Directory" value={intToText(type)} options={[...DIRECTORY_TYPE_OPTIONS]} searchable={false} clearable={false} onChange={(value) => { changeType((value ?? '')) }} />
+        <Select id="ddlDirectoryType" label="Directory" value={intToText(type)} options={[...DIRECTORY_TYPE_OPTIONS]} clearable={false} onChange={(value) => { changeType((value ?? '')) }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
