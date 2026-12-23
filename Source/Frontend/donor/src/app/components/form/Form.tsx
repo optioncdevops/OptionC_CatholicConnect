@@ -140,8 +140,8 @@ export function FormSection({ id, title, description, icon, footer, actions, lev
   if (level === 'primary') return <FormPanel footer={footer}><FormPanelSection id={id} title={title} description={description} icon={icon} actions={actions}>{children}</FormPanelSection></FormPanel>
   return (
     <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', CARD_SURFACE[level], CARD_SPACING[level].body)}>
-      <div className="grid gap-y-4">
-        <header className="flex flex-col gap-1 border-b border-line pb-3">
+      <div className="grid gap-y-1">
+        <header className="flex flex-col gap-1 border-b border-line pb-1.5">
           <div className="flex items-center gap-2.5">
             {icon && <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300" aria-hidden>{icon}</span>}
             <Heading id={headingId} className={CARD_SPACING[level].title}>{title}</Heading>

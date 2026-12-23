@@ -35,7 +35,7 @@ export function FormPanelSection({ note, id, title, description, icon, actions, 
   const headingId = useId()
   return (
     <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', !flush && 'px-3 py-2.5 sm:px-4')}>
-      <div className="mb-3 flex flex-col gap-1 border-b-2 border-line-strong pb-2">
+      <div className="mb-1 flex flex-col gap-1 border-b-2 border-line-strong pb-1.5">
         <div className="flex items-center gap-2.5">
           <span className="flex text-primary-600 dark:text-primary-300 [&>svg]:size-5" aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
           <h2 id={headingId} className="font-sans text-base leading-6 font-semibold text-fg">{title}</h2>

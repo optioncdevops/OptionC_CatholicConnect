@@ -59,7 +59,7 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
   const complete = hasProgress && progress.done >= progress.total
   return (
     <section id={id} role="group" aria-labelledby={headingId} className="min-w-0 px-3 py-3 sm:px-4">
-      <div className="mb-4 flex items-center gap-2.5 border-b-2 border-line-strong pb-3">
+      <div className="mb-1 flex items-center gap-2.5 border-b-2 border-line-strong pb-1.5">
         <span className="flex text-primary-600 dark:text-primary-300 [&>svg]:size-6" aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
         <div className="flex items-center gap-1">
           <h2 id={headingId} className="font-sans text-lg leading-7 font-bold text-fg">{title}</h2>

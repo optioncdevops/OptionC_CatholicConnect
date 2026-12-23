@@ -169,8 +169,8 @@ export function FormSection({ id, title, description, icon, footer, level = 'pri
   const flat = level === 'secondary'
   return (
     <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', flat ? '[&:not(:first-child)]:border-t [&:not(:first-child)]:border-line [&:not(:first-child)]:pt-7' : cn(CARD_SURFACE[level], CARD_SPACING[level].body))}>
-      <div className="grid gap-x-6 gap-y-4">
-        <header className={cn('flex flex-col gap-1.5 border-b pb-3', flat ? 'border-line' : 'border-line-strong/50')}>
+      <div className="grid gap-x-6 gap-y-1">
+        <header className={cn('flex flex-col gap-1.5 border-b pb-1.5', flat ? 'border-line' : 'border-line-strong/50')}>
           <div className="flex items-center gap-2.5">
             <span className={cn('flex text-primary-600 dark:text-primary-300', '[&>svg]:size-5')} aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
             <Heading id={headingId} className={flat ? 'font-sans text-base leading-6 font-semibold text-fg' : CARD_SPACING[level].title}>{title}</Heading>

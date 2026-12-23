@@ -77,7 +77,7 @@ export function FormPanelSection({ note, id, title, description, icon, progress:
         </Tooltip>
       )}{status}</>}
     >
-      <SectionProgressContext.Provider value={report}><div className="flex min-w-0 flex-col gap-4">{note}{children}</div></SectionProgressContext.Provider>
+      <SectionProgressContext.Provider value={report}><div className="flex min-w-0 flex-col gap-4 pt-1!">{note}{children}</div></SectionProgressContext.Provider>
     </PortalCard>
   )
 }
