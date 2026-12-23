@@ -61,7 +61,7 @@ function WorshipServicePage({ mode, route }: { mode: 'add' | 'edit' | 'clone'; r
         id="txtPageTitle"
         title={title}
         description={mode === 'edit' ? existing.data?.title : undefined}
-        actions={<Button id="btnBackToWorshipServices" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/worship-services') }}>Back</Button>}
+        actions={tab === 'details' ? undefined : <Button id="btnBackToWorshipServices" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/worship-services') }}>Back</Button>}
       />
       <Show when={defaults.error}>
         <Alert tone="warning" title={title}>{errorMessage(defaults.error)}</Alert>

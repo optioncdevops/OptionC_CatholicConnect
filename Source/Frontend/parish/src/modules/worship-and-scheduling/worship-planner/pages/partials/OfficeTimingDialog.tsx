@@ -1,4 +1,4 @@
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -40,12 +40,12 @@ export function OfficeTimingDialog({ open, row, pageTitle, onSave, onClose }: Of
       <Form id="formOfficeTiming" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
         <FormSelect control={control} id="ddlOfficeDay" name="dayId" label="Day" required placeholder="Select day" options={OFFICE_DAY_OPTIONS} />
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtOfficeOpensAt" name="opensAt" label="Opening Time" type="time" required placeholder="Enter opening time" />
-          <FormTextField control={control} id="txtOfficeClosesAt" name="closesAt" label="Closing Time" type="time" required placeholder="Enter closing time" />
+          <FormTextField control={control} id="txtOfficeOpensAt" name="opensAt" label="Opening Time" type="time" required placeholder="Select opening time" />
+          <FormTextField control={control} id="txtOfficeClosesAt" name="closesAt" label="Closing Time" type="time" required placeholder="Select closing time" />
         </FormGrid>
         <FormRequiredNote id="txtOfficeTimingRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveOfficeTiming" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveOfficeTiming" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelOfficeTiming" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>

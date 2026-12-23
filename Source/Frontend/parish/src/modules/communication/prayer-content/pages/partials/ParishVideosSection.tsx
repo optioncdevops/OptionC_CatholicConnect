@@ -1,22 +1,17 @@
-﻿import { useState } from 'react'
-import { CalendarDays, Download, Pencil, Play, Plus, RefreshCw, Search, Trash2 } from '@app/components/icons/fontAwesome'
+import { useMemo, useState } from 'react'
+import { Pencil, Play, Plus, Trash2 } from '@app/components/icons/fontAwesome'
+import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { downloadCsv } from '@app/components/dataTable'
-import { InputField } from '@app/components/formControls'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grow, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, IconButton, Skeleton, TertiaryCard } from '@app/components/ui'
-import { VideoThumb } from '@app/components/prayer'
-import { Card } from '@app/components/workspace'
-import { useDebounce } from '@app/hooks/useDebounce'
+import { Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
-import { intToText } from '@app/utilities/valueConvert'
+import { emptyToUndefined } from '@app/utilities/valueConvert'
 import { useDeleteParishVideo, useParishVideos } from '../../hooks/usePrayerContent'
 import type { ParishVideoRow } from '../../types/PrayerContent.types'
-import { isAccessDenied, VIDEO_KIND, parishVideosCsv, videoKindLabel } from '../../utils/prayerContentUtils'
-import { videoThumbnailUrl } from '../../../livestream/utils/livestreamUtils'
-import { CONTENT_DEFAULT_PAGE_SIZE, ContentPager } from './ContentPager'
+import { isAccessDenied, videoKindLabel } from '../../utils/prayerContentUtils'
 import { ParishVideoModal } from './ParishVideoModal'
 import { VideoPlayerModal, canPlayInPage } from './VideoPlayerModal'
 
@@ -25,111 +20,71 @@ interface ParishVideosSectionProps {
   canWrite: boolean
 }
 
-/** The search wait in milliseconds before the list is asked again. */
-const SEARCH_DELAY_MS = 300
-
-/**
- * Videos: a search box with Export and Refresh, then one row per video, newest first: a play tile, the title, the video type and the published date,
- * with View (plays the video), Edit and Delete; the pager with the row count and the rows per page at the bottom.
- */
+/** Parish videos in one table, newest first; Play shows a YouTube video in the page and opens any other link in a new tab. */
 export function ParishVideosSection({ pageTitle, canWrite }: ParishVideosSectionProps) {
   //#region Hooks
   const remove = useDeleteParishVideo()
   //#endregion
 
   //#region States
-  const [search, setSearch] = useState('')
-  const [pageIndex, setPageIndex] = useState(0)
-  const [pageSize, setPageSize] = useState(CONTENT_DEFAULT_PAGE_SIZE)
+  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [editing, setEditing] = useState<ParishVideoRow | null>(null)
   const [adding, setAdding] = useState(false)
   const [toDelete, setToDelete] = useState<ParishVideoRow | null>(null)
   const [playing, setPlaying] = useState<ParishVideoRow | null>(null)
-  const term = useDebounce(search.trim(), SEARCH_DELAY_MS)
-  const { data, isLoading, isFetching, error, refetch } = useParishVideos({ pageNumber: pageIndex + 1, pageSize, search: term === '' ? undefined : term, sortBy: 'publishedOn', sortDescending: true })
+  const { data, isLoading, isFetching, error } = useParishVideos({ pageNumber: state.pageIndex + 1, pageSize: state.pageSize, search: emptyToUndefined(state.search), sortBy: 'publishedOn', sortDescending: true })
   //#endregion
 
   //#region Handlers
-  /** Plays the video inside the page when its link is a YouTube address; any other link opens in a new tab. */
-  const play = (row: ParishVideoRow) => {
-    const link = (row.videoUrl ?? '').trim()
-    if (canPlayInPage(row)) setPlaying(row)
-    else if (link !== '') openInNewTab(link)
-  }
   const confirmDelete = () => {
     if (!toDelete) return
     remove.mutate(toDelete.id, {
       onSuccess: (result) => {
         notify.result(pageTitle, result)
         setToDelete(null)
-        if (data?.items.length === 1 && pageIndex > 0) setPageIndex((current) => current - 1)
+        if (data?.items.length === 1 && state.pageIndex > 0) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
       },
       onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
     })
   }
   //#endregion
 
+  //#region Columns
+  const columns = useMemo<ColumnDef<ParishVideoRow>[]>(() => [
+    { id: 'title', header: 'Title', accessorFn: (row) => row.title, enableSorting: false },
+    { id: 'kind', header: 'Video Type', accessorFn: (row) => videoKindLabel(row.kind), enableSorting: false },
+    { id: 'publishedOn', header: 'Published On', accessorFn: (row) => formatDate(row.publishedOn), enableSorting: false },
+    actionsColumn<ParishVideoRow>((row) => [
+      ...((row.videoUrl ?? '').trim() === '' ? [] : [{ key: 'play', id: 'menuItemPlayParishVideo', label: 'Play', icon: <Icon as={Play} />, onSelect: () => { if (canPlayInPage(row)) setPlaying(row); else openInNewTab((row.videoUrl ?? '').trim()) } }]),
+      ...(canWrite
+        ? [
+          { key: 'edit', id: 'menuItemEditParishVideo', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setEditing(row) } },
+          { key: 'delete', id: 'menuItemDeleteParishVideo', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
+        ]
+        : []),
+    ]),
+  ], [canWrite])
+  //#endregion
+
   //#region Render
-  const items = data?.items ?? []
   return (
-    <Stack gap={4}>
+    <Stack gap={6}>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={!isAccessDenied(error)}>
-        <Card
-          id="cardParishVideos"
-          title="Videos"
-          description="Recorded homilies and faith formation videos displayed on Livestream & Videos."
-          icon={<Icon as={Play} />}
-          header="band"
-          actions={canWrite ? <Button id="btnAddParishVideo" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Video</Button> : undefined}
-        >
-          <Stack gap={3}>
-            <Row gap={3} wrap>
-              <Grow>
-                <InputField id="txtSearchParishVideos" type="search" label="Search Videos" hideLabel placeholder="Search videos by title..." startIcon={<Icon as={Search} size="sm" />} value={search} onChange={(event) => { setSearch(event.target.value); setPageIndex(0) }} />
-              </Grow>
-              <Button id="btnExportParishVideos" variant="outline" startIcon={<Icon as={Download} />} disabled={items.length === 0} onClick={() => { downloadCsv(parishVideosCsv(items), 'parish-videos') }}>Export</Button>
-              <Button id="btnRefreshParishVideos" variant="outline" aria-label="Refresh" title="Refresh" loading={isFetching && !isLoading} startIcon={<Icon as={RefreshCw} />} onClick={() => { void refetch() }} />
-            </Row>
-            <Show when={isLoading}><Skeleton height="lg" /></Show>
-            <Show when={!isLoading && !error && items.length === 0}>
-              <EmptyState title="No Videos" description="Add the recorded homilies and faith formation videos members see." icon={<Icon as={Play} />} />
-            </Show>
-            {items.map((row) => {
-              const key = intToText(row.id)
-              const link = (row.videoUrl ?? '').trim()
-              return (
-                <TertiaryCard key={row.id} id={`cardParishVideo${key}`}>
-                  <Row gap={4} wrap>
-                    <VideoThumb id={`btnPlayParishVideo${key}`} label={`Play ${row.title}`} thumbnailUrl={videoThumbnailUrl(link)} disabled={link === ''} onClick={() => { play(row) }} />
-                    <Grow>
-                      <Stack gap={1}>
-                        <Text weight="semibold">{row.title}</Text>
-                        <Row gap={4} wrap>
-                          <Badge tone={row.kind === VIDEO_KIND.homily ? 'primary' : 'info'}>{videoKindLabel(row.kind)}</Badge>
-                          <Row gap={2}>
-                            <Icon as={CalendarDays} size="sm" />
-                            <Text size="sm" tone="muted">{`Published On: ${formatDate(row.publishedOn)}`}</Text>
-                          </Row>
-                        </Row>
-                      </Stack>
-                    </Grow>
-                    <Row gap={2}>
-                      <Button id={`btnViewParishVideo${key}`} size="sm" variant="outline" disabled={link === ''} title={link === '' ? 'No video link added' : undefined} startIcon={<Icon as={Play} size="sm" />} onClick={() => { play(row) }}>View</Button>
-                      <Show when={canWrite}>
-                        <Button id={`btnEditParishVideo${key}`} size="sm" variant="outline" startIcon={<Icon as={Pencil} size="sm" />} onClick={() => { setEditing(row) }}>Edit</Button>
-                        <IconButton id={`ibtnDeleteParishVideo${key}`} label={`Delete ${row.title}`} tip="Delete" tone="danger" icon={<Icon as={Trash2} size="sm" />} onClick={() => { setToDelete(row) }} />
-                      </Show>
-                    </Row>
-                  </Row>
-                </TertiaryCard>
-              )
-            })}
-            <ContentPager id="pgParishVideos" noun="videos" pageIndex={pageIndex} pageSize={pageSize} total={data?.totalCount ?? 0} onPageChange={setPageIndex} onPageSizeChange={(size) => { setPageSize(size); setPageIndex(0) }} />
-          </Stack>
-        </Card>
+        <DataTable
+          id="tblParishVideos"
+          columns={columns}
+          data={data?.items ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={isLoading || isFetching}
+          exportFileName="parish-videos"
+          emptyTitle="No Videos"
+          emptyDescription="Add the recorded homilies and faith formation videos members see."
+          toolbarActions={canWrite ? <Button id="btnAddParishVideo" startIcon={<Icon as={Plus} />} onClick={() => { setAdding(true) }}>Add Video</Button> : undefined}
+          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
       </Show>
       {playing ? <VideoPlayerModal row={playing} onClose={() => { setPlaying(null) }} /> : null}
       {adding ? <ParishVideoModal pageTitle={pageTitle} row={null} onClose={() => { setAdding(false) }} /> : null}
@@ -150,9 +105,3 @@ export function ParishVideosSection({ pageTitle, canWrite }: ParishVideosSection
   )
   //#endregion
 }
-
-
-
-
-
-

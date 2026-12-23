@@ -133,12 +133,12 @@ export default function MassRequestFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={!isMemberView}>
           <FormSection id="sectionRequester" title="Requester">
-            <FormGrid>
+            <FormGrid cols={4}>
               <FormSpan>
                 <FormRadioGroup id="rdoRequestBy" control={control} name="requesterKind" legend="Request By" required inline options={kindOptions} />
               </FormSpan>
               <Show when={!isVisitor}>
-                <FormSpan>
+                <FormSpan span={2}>
                   <FormSelect control={control} id="ddlMember" name="memberId" label="Requested By" required placeholder="Select requested by" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last name, the member id or the family name." />
                 </FormSpan>
               </Show>
@@ -152,12 +152,17 @@ export default function MassRequestFormPage() {
           </FormSection>
         </Show>
 
-        <FormSection id="sectionMass" title={isMemberView ? undefined : 'Mass Details'}>
-          <FormGrid cols={4}>
+        <FormSection id="sectionSchedule" title="Preferred Date">
+          <FormGrid>
             <FormSelect control={control} id="ddlChurch" name="churchId" label="Parish" required placeholder="Select parish" options={churchOptions} />
-            <FormTextField control={control} id="txtDedicatedTo" name="dedicatedTo" label="Dedicated To" placeholder="Enter dedicated to" maxLength={MASS_REQUEST_FIELD_LIMITS.dedicatedTo} />
             <FormTextField control={control} id="dtpFirstChoiceDate" name="firstChoiceDate" label="First Choice Date" type="date" required placeholder="Select first choice date" min={today} />
             <FormTextField control={control} id="dtpSecondChoiceDate" name="secondChoiceDate" label="Second Choice Date" type="date" placeholder="Select second choice date" min={today} />
+          </FormGrid>
+        </FormSection>
+
+        <FormSection id="sectionMass" title="Intention">
+          <FormGrid cols={1}>
+            <FormTextField control={control} id="txtDedicatedTo" name="dedicatedTo" label="Dedicated To" placeholder="Enter dedicated to" maxLength={MASS_REQUEST_FIELD_LIMITS.dedicatedTo} />
           </FormGrid>
           <FormGrid cols={2}>
             <FormTextarea control={control} id="txtaIntention" name="intention" label="Intention" required placeholder="Enter intention" rows={3} maxLength={MASS_REQUEST_FIELD_LIMITS.intention} showCount />

@@ -1,4 +1,4 @@
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -55,7 +55,7 @@ export function MassPlaceDialog({ open, place, pageTitle, onSaved, onClose }: Ma
         <FormTextField control={control} id="txtPlaceName" name="name" label="Place Name" required autoFocus placeholder="Enter place name" maxLength={MASS_SCHEDULE_FIELD_LIMITS.placeName} />
         <FormRequiredNote id="txtPlaceRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSavePlace" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSavePlace" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelPlace" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>

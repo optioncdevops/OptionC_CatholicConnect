@@ -1,4 +1,4 @@
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -68,7 +68,7 @@ export function ProgramQuickAddModal({ studyLevels, studyLevelId, pageTitle, onS
         <FormSelect control={control} id={`${dialogId}StudyLevel`} name="studyLevelId" label="Study Level" required placeholder="Select study level" options={studyLevelOptions} />
         <FormRequiredNote id={`${dialogId}RequiredNote`} placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id={`${dialogId}Save`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={Save} />} id={`${dialogId}Save`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id={`${dialogId}Cancel`} variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>

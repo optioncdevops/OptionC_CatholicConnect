@@ -4,9 +4,8 @@ import { downloadCsv } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { ArrowRightLeft, ChartColumn, Download, Droplet, House, Printer, TrendingUp, UserCheck, UserPlus, Users } from '@app/components/icons/fontAwesome'
-import { FilterAction, FilterBar, PageHeader, Row, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, PageHeader, Row, Stack, StatCard, Text, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
-import { CardCell, CardGrid } from '@app/components/workspace'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { formatInteger } from '@app/utilities/numberFormat'
@@ -128,13 +127,11 @@ export default function CensusFigurePage() {
           <Badge tone="neutral">Sample Data</Badge>
         </Row>
       </Row>
-      <CardGrid>
+      <MetricBar>
         {toHeadlines(data).map((headline) => (
-          <CardCell key={headline.key} span="3" stretch>
-            <StatCard label={headline.label} value={formatInteger(headline.value)} icon={HEADLINE_ICONS[headline.key]} trend={headline.changePercent} hint={headlineHint(headline, data.compareYear)} />
-          </CardCell>
+          <StatCard key={headline.key} label={headline.label} value={formatInteger(headline.value)} icon={HEADLINE_ICONS[headline.key]} trend={headline.changePercent} hint={headlineHint(headline, data.compareYear)} />
         ))}
-      </CardGrid>
+      </MetricBar>
       <Tabs id="navCensusFigures" items={TAB_ITEMS} value={tab} onChange={setTab} />
       <CensusSections report={data} tables={tables} tab={tab} />
       <Alert tone="info" title="Calculation Note">Figures represent illustrative census snapshots, not live parishioner records. Sacramental and participation figures cover the selected reporting year; demographic counts use registered parishioners.</Alert>

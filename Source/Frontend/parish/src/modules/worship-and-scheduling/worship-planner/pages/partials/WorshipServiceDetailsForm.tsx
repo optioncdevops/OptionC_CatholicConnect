@@ -25,8 +25,8 @@ export interface WorshipServiceDetailsFormProps {
 }
 
 /**
- * The Service Details form (legacy "Service Details"): the title, the date, the start and end times (the default times of the settings applied on request, P48),
- * the place, Use As A Template (a saved service only, P50) and the worship schedule. A new service or a copy opens on its own edit page after the save.
+ * The Service Details form (legacy "Service Details") in three sections: the title, the date, the place and Use As A Template (a saved service only, P50); the start
+ * and end times (the default times of the settings applied on request, P48); and the worship schedule. A new service or a copy opens on its own edit page after the save.
  */
 export function WorshipServiceDetailsForm({ mode, service, sourceId, defaults, canWrite, pageTitle }: WorshipServiceDetailsFormProps) {
   //#region Hooks
@@ -82,27 +82,35 @@ export function WorshipServiceDetailsForm({ mode, service, sourceId, defaults, c
     <Form id="formWorshipService" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtRequiredNote" />
       <FormSection id="sectionWorshipService" title="Service Details">
-        <FormGrid cols={2}>
+        <FormGrid>
           <FormTextField control={control} id="txtServiceTitle" name="title" label="Service Title" required autoFocus placeholder="Enter service title" maxLength={WORSHIP_FIELD_LIMITS.serviceTitle} disabled={!canWrite} />
           <FormTextField control={control} id="dtpServiceDate" name="serviceDate" label="Date Of Service" type="date" required placeholder="Select date of service" disabled={!canWrite} />
-          <FormTextField control={control} id="txtServiceStartsAt" name="startsAt" label="Service Start Time" type="time" required placeholder="Enter service start time" disabled={!canWrite} />
-          <FormTextField control={control} id="txtServiceEndsAt" name="endsAt" label="Service End Time" type="time" required placeholder="Enter service end time" disabled={!canWrite} />
+          <FormTextField control={control} id="txtServicePlace" name="place" label="Place" required placeholder="Enter place" maxLength={WORSHIP_FIELD_LIMITS.place} disabled={!canWrite} />
+          <Show when={mode === 'edit'}>
+            <FormSpan>
+              <FormSwitch control={control} id="chkUseAsTemplate" name="isTemplate" label="Use As A Template" description="A template is listed on the Templates page and can be copied into a new service." disabled={!canWrite} />
+            </FormSpan>
+          </Show>
+        </FormGrid>
+      </FormSection>
+
+      <FormSection id="sectionWorshipServiceTime" title="Service Time">
+        <FormGrid>
+          <FormTextField control={control} id="txtServiceStartsAt" name="startsAt" label="Service Start Time" type="time" required placeholder="Select service start time" disabled={!canWrite} />
+          <FormTextField control={control} id="txtServiceEndsAt" name="endsAt" label="Service End Time" type="time" required placeholder="Select service end time" disabled={!canWrite} />
           <Show when={canWrite && hasDefaults(defaults)}>
             <FormSpan>
-              <Row gap={2}>
+              <Row gap={2} wrap>
                 <Button id="btnApplyDefaultTimes" variant="outline" startIcon={<Icon as={Clock} />} onClick={() => { applyDefaults(false) }}>Apply Default Times</Button>
                 <Button id="btnApplySpecialDayTimes" variant="outline" startIcon={<Icon as={Clock} />} onClick={() => { applyDefaults(true) }}>Apply Special Day Times</Button>
               </Row>
             </FormSpan>
           </Show>
-          <FormTextField control={control} id="txtServicePlace" name="place" label="Place" required placeholder="Enter place" maxLength={WORSHIP_FIELD_LIMITS.place} disabled={!canWrite} />
-          <Show when={mode === 'edit'}>
-            <FormSwitch control={control} id="chkUseAsTemplate" name="isTemplate" label="Use As A Template" description="A template is listed on the Templates page and can be copied into a new service." disabled={!canWrite} />
-          </Show>
-          <FormSpan>
-            <FormTextarea control={control} id="txtaWorshipSchedule" name="scheduleMemo" label="Worship Schedule" placeholder="Enter worship schedule" rows={8} maxLength={WORSHIP_FIELD_LIMITS.scheduleMemo} disabled={!canWrite} />
-          </FormSpan>
         </FormGrid>
+      </FormSection>
+
+      <FormSection id="sectionWorshipSchedule" title="Schedule Notes">
+        <FormTextarea control={control} id="txtaWorshipSchedule" name="scheduleMemo" label="Worship Schedule" placeholder="Enter worship schedule" rows={6} maxLength={WORSHIP_FIELD_LIMITS.scheduleMemo} disabled={!canWrite} />
       </FormSection>
       <FormActions>
         <Show when={canWrite}>

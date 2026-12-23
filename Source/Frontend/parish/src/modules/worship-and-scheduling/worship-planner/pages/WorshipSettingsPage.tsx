@@ -74,10 +74,10 @@ export default function WorshipSettingsPage() {
         {PANELS.map((panel, index) => (
           <FormSection key={panel.prefix} id={`section${panel.id}Times`} title={panel.title}>
             <FormGrid cols={4}>
-              <FormTextField control={control} id={`txt${panel.id}MassStartsAt`} name={`${panel.prefix}MassStartsAt`} label="Default Mass Start Time" type="time" placeholder="Enter default mass start time" disabled={!access.canWrite} autoFocus={index === 0} />
-              <FormTextField control={control} id={`txt${panel.id}MassEndsAt`} name={`${panel.prefix}MassEndsAt`} label="Default Mass End Time" type="time" placeholder="Enter default mass end time" disabled={!access.canWrite} />
-              <FormTextField control={control} id={`txt${panel.id}RehearsalStartsAt`} name={`${panel.prefix}RehearsalStartsAt`} label="Default Rehearsal Start Time" type="time" placeholder="Enter default rehearsal start time" disabled={!access.canWrite} />
-              <FormTextField control={control} id={`txt${panel.id}RehearsalEndsAt`} name={`${panel.prefix}RehearsalEndsAt`} label="Default Rehearsal End Time" type="time" placeholder="Enter default rehearsal end time" disabled={!access.canWrite} />
+              <FormTextField control={control} id={`txt${panel.id}MassStartsAt`} name={`${panel.prefix}MassStartsAt`} label="Default Mass Start Time" type="time" placeholder="Select default mass start time" disabled={!access.canWrite} autoFocus={index === 0} />
+              <FormTextField control={control} id={`txt${panel.id}MassEndsAt`} name={`${panel.prefix}MassEndsAt`} label="Default Mass End Time" type="time" placeholder="Select default mass end time" disabled={!access.canWrite} />
+              <FormTextField control={control} id={`txt${panel.id}RehearsalStartsAt`} name={`${panel.prefix}RehearsalStartsAt`} label="Default Rehearsal Start Time" type="time" placeholder="Select default rehearsal start time" disabled={!access.canWrite} />
+              <FormTextField control={control} id={`txt${panel.id}RehearsalEndsAt`} name={`${panel.prefix}RehearsalEndsAt`} label="Default Rehearsal End Time" type="time" placeholder="Select default rehearsal end time" disabled={!access.canWrite} />
             </FormGrid>
           </FormSection>
         ))}

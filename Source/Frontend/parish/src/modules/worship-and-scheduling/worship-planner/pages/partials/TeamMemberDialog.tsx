@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -81,7 +81,7 @@ export function TeamMemberDialog({ serviceId, row, takenUserIds, options, pageTi
         <FormRadioGroup control={control} id="rdoMemberStatus" name="status" legend="Status" required inline options={[...WORSHIP_MEMBER_STATUS_OPTIONS]} />
         <FormRequiredNote id="txtMemberRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveTeamMember" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveTeamMember" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelTeamMember" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>

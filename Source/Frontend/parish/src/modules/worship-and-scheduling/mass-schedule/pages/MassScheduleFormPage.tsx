@@ -100,23 +100,18 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
       <Form id="formMassSchedule" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionMassSchedule" title={churchName}>
-          <FormGrid>
+          <FormGrid cols={4} compact>
             <FormSelect control={control} id="ddlMassType" name="typeId" label="Type" required placeholder="Select type" options={typeChoices} disabled={id !== undefined} />
             <Show when={isDatedType(typeId)}>
               <FormTextField control={control} id="dtpScheduleDate" name="scheduleDate" label="Date" type="date" required placeholder="Select date" />
             </Show>
+            <FormTextField control={control} id="txtDescription" name="description" label="Description" required={isDatedType(typeId)} placeholder="Enter description" maxLength={MASS_SCHEDULE_FIELD_LIMITS.text} />
             <Show when={dayChoices.length > 0}>
               <FormSpan>
                 <FormCheckboxGroup control={control} id="chkMassDays" name="dayIds" legend="Days" inline options={dayChoices} />
               </FormSpan>
             </Show>
-            <FormSpan>
-              <FormTextField control={control} id="txtDescription" name="description" label="Description" required={isDatedType(typeId)} placeholder="Enter description" maxLength={MASS_SCHEDULE_FIELD_LIMITS.text} />
-            </FormSpan>
           </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionMassTimes" title="Times">
           <MassTimesCard control={control} places={options.data.places} languages={options.data.languages} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
         </FormSection>
 

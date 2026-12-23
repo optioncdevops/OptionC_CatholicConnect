@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -85,7 +85,7 @@ function ItemForm({ serviceId, itemId, values, options, pageTitle, onClose }: {
       <FormSelect control={control} id="ddlItemStatus" name="statusId" label="Status" required placeholder="Select status" options={[...WORSHIP_ITEM_STATUS_OPTIONS]} />
       <FormRequiredNote id="txtItemRequiredNote" placement="inline" />
       <FormActions variant="inline">
-        <Button startIcon={<Icon as={Check} />} id="btnSaveWorshipItem" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={Save} />} id="btnSaveWorshipItem" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelWorshipItem" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>

@@ -1,4 +1,4 @@
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -50,7 +50,7 @@ export function SongCategoryDialog({ open, pageTitle, onSaved, onClose }: SongCa
         <FormTextField control={control} id="txtCategoryName" name="name" label="Category Name" required autoFocus placeholder="Enter category name" maxLength={SONG_FIELD_LIMITS.categoryName} />
         <FormRequiredNote id="txtCategoryRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveCategory" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveCategory" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelCategory" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
