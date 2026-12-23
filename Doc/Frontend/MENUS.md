@@ -231,13 +231,13 @@ Cluster Dashboard                   (129, 2026-12-08, /cluster-dashboard; only w
 Parish 360 View                     (111, new, /parish-360)
 PARISH                              (30, header, was Parish Profile)
   Diocese, Deanery (32, was Vicariate, script 848), Parish, Our Pastors, Seminarian, (Cluster, 34, hidden by script 939)
-  Institute [Coming Soon], Religious Orders (113, script 335; was Religious Congregations and came after Institutions until script 948, 2026-12-22), Institutions
+  Institute [Coming Soon], Religious Orders (113, script 335; was Religious Congregations and came after Institutions until script 953, 2026-12-22), Institutions
   My Family (300, phase 16 step B, script 848) > Family Profile (301), My Household (313, script 906; Head of Household only),
                                                   Certificate Requests (304, phase 16 step C, script 853), Sacrament Applications (312, script 902),
                                                   Family Transfer (306, phase 16 step E, script 855; Head of Family only since script 905),
                                                   Sacramental Records (302)   (order of scripts 904 and 906, 2026-12-14; My Parish Profile (310,
                                                   script 885) was removed by script 903, 2026-12-11)
-  Parish Directory (311, /community-directory; script 860; was Community Directory until script 948, 2026-12-22)
+  Parish Directory (311, /community-directory; script 860; was Community Directory until script 953, 2026-12-22)
   New Registrations (3; under PARISH since script 889, 2026-12-10; after Community Directory since script 891, 2026-12-11)
   Certificate Approvals (305, phase 16 step C, script 853; under PARISH since script 889; after New Registrations since script 891)
   People > Households (303, phase 16 step D, script 852), Families (tabs Families and Family Transfers: 307, phase 16 step E,
@@ -251,7 +251,7 @@ a main menu item)
 
   Sacramental Register > Baptism, Holy Eucharist, Confirmation, Matrimony,
                          Anointing Of The Sick, Bereavement And Funerals
-  Groups And Associations (39, now a group; was Ministries until script 948, 2026-12-22) > Council, Associations, Communities, Groups, Programs, Activities
+  Groups And Associations (39, now a group; was Ministries until script 953, 2026-12-22) > Council, Associations, Communities, Groups, Programs, Activities
                                  (44 Base Community inactive since script 851, 2026-12-08)
 WORSHIP & SCHEDULING
   Mass Schedule, Liturgy Calendar (58, Parish Calendar since 2026-12-07), Worship Services, Song Library,

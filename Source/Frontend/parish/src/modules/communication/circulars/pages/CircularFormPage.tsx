@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, type FieldErrors } from 'react-hook-form'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
@@ -19,7 +19,7 @@ import {
   CIRCULARS_PATH, asDraftCircular, attachmentsOf, circularFileOf, circularIdFromState, emptyCircular, isPublishedCircular, isWithdrawnCircular, lookupOptions,
   publishesAfterUpload, toCircularFormValues, toCircularInput, toCircularUpdateInput,
 } from '../utils/circularUtils'
-import { CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, CIRCULAR_STATUS_OPTIONS, circularPublishFileError, circularSchema } from '../validators/Circular.validator'
+import { CIRCULAR_FIELD_LIMITS, CIRCULAR_FORM_STATUS_OPTIONS, CIRCULAR_STATUS, CIRCULAR_STATUS_OPTIONS, circularPublishFileError, circularSchema } from '../validators/Circular.validator'
 import { CircularFileCard } from './partials/CircularFileCard'
 import { CircularSupersedesSelect } from './partials/CircularSupersedesSelect'
 
@@ -67,7 +67,8 @@ function CircularForm({ id }: { id: number | undefined }) {
   //#region Form
   const values = useMemo(() => (existing.data ? toCircularFormValues(existing.data) : undefined), [existing.data])
   // A removed file refetches the circular; `keepDirtyValues` keeps what was typed and not saved yet.
-  const { control, handleSubmit, reset, setError, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, reset, formState: { isDirty, isSubmitting } } = useForm<CircularFormValues>({ resolver: zodResolver(circularSchema), defaultValues: emptyCircular(), values, resetOptions: { keepDirtyValues: true } })
+  const status = useWatch({ control, name: 'status' })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const issuers = useMemo(() => lookupOptions(options.data?.issuers ?? []), [options.data])
   const languages = useMemo(() => lookupOptions(options.data?.languages ?? []), [options.data])
@@ -79,6 +80,8 @@ function CircularForm({ id }: { id: number | undefined }) {
   const supersedes = useMemo(() => (item?.supersedesId ? { id: item.supersedesId, circularNumber: item.supersedesNumber ?? '' } : undefined), [item])
   const files = existing.data?.files ?? []
   const storedFile = circularFileOf(files)
+  const isPublishing = status === CIRCULAR_STATUS.published
+  const isFileRequired = isPublishing && storedFile === undefined
   //#endregion
 
   //#region Functions
@@ -110,7 +113,6 @@ function CircularForm({ id }: { id: number | undefined }) {
     setFileError(undefined)
     const publishError = circularPublishFileError(v.status, storedFile !== undefined || queuedFile.length > 0)
     if (publishError) {
-      setError('status', { type: 'custom', message: publishError })
       setFileError(publishError)
       notify.error(PAGE_TITLE, [publishError])
       return
@@ -215,7 +217,7 @@ function CircularForm({ id }: { id: number | undefined }) {
           </FormGrid>
         </FormSection>
         <FormSection id="sectionCircularFiles" title="Files">
-          <CircularFileCard circularId={id} circularFile={storedFile} canWrite={canWrite} isPublished={item !== undefined && isPublishedCircular(item.status)} queued={queuedFile} onQueue={queueFile} error={fileError} busy={isSubmitting} pageTitle={PAGE_TITLE} />
+          <CircularFileCard circularId={id} circularFile={storedFile} canWrite={canWrite} isPublished={item !== undefined && isPublishedCircular(item.status)} queued={queuedFile} onQueue={queueFile} required={isFileRequired} error={isPublishing ? fileError : undefined} busy={isSubmitting} pageTitle={PAGE_TITLE} />
           <CircularAttachmentsCard circularId={id} attachments={attachmentsOf(files)} canWrite={canWrite} pageTitle={PAGE_TITLE} level="secondary" queued={queuedAttachments} onQueue={setQueuedAttachments} busy={isSubmitting} />
         </FormSection>
         <FormActions>

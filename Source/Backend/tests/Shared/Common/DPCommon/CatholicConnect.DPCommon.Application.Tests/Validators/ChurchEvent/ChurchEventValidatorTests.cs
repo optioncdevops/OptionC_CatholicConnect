@@ -32,7 +32,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.ChurchEvent
             ["address"] = input => input.Address = new string('x', 501),
             ["mapUrl"] = input => input.MapUrl = "javascript:alert(1)",
             ["onlineUrl"] = input => input.OnlineMeetingUrl = "ftp://meet.example",
-            ["recurrence"] = input => input.Recurrence = 3,
+            ["recurrence"] = input => input.Recurrence = 4,
             ["untilMissing"] = input => input.RecurrenceUntil = null,
             ["untilInvalid"] = input => input.RecurrenceUntil = "soon",
             ["untilBeforeStart"] = input => input.RecurrenceUntil = "2026-12-05",
@@ -181,6 +181,15 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.ChurchEvent
                 input.EndDate = "2026-12-06";
                 input.TimeTo = "09:00";
             })));
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        public void Form_EveryRecurrence_Passes(int recurrence)
+        {
+            Assert.Empty(Errors(With(input => input.Recurrence = recurrence)));
         }
 
         [Fact]

@@ -20,6 +20,8 @@ export interface NewsletterIssueFileCardProps {
   /** The chosen status needs the file (a Published File newsletter) and none is stored: the control is marked required. */
   required: boolean
   canWrite: boolean
+  /** The stored newsletter is a Published File newsletter: the file can be replaced but not removed. */
+  isPublished: boolean
   /** The form is saving: the dropzone and Remove File wait. */
   busy: boolean
   pageTitle: string
@@ -27,10 +29,10 @@ export interface NewsletterIssueFileCardProps {
 
 /**
  * The Newsletter File group of the form's Files section (a file newsletter): one PDF, PNG or JPEG file of at most 10 MB, queued for the next Save (it replaces the
- * stored one) and downloaded through the API with the token (never a bare URL). Remove File deletes the stored file at once after a confirmation. A published file
+ * stored one) and downloaded through the API with the token (never a bare URL). Remove File deletes the stored file at once after a confirmation (not while the stored newsletter is Published). A published file
  * newsletter needs its file: the server refuses to publish without it.
  */
-export function NewsletterIssueFileCard({ control, newsletterId, issueFile, required, canWrite, busy, pageTitle }: NewsletterIssueFileCardProps) {
+export function NewsletterIssueFileCard({ control, newsletterId, issueFile, required, canWrite, isPublished, busy, pageTitle }: NewsletterIssueFileCardProps) {
   //#region Hooks
   const { mutate: readFile, isPending: isDownloading } = useNewsletterIssueFileDownload()
   const remove = useRemoveNewsletterIssueFile()
@@ -79,7 +81,7 @@ export function NewsletterIssueFileCard({ control, newsletterId, issueFile, requ
           onReject={(message) => { notify.warning(pageTitle, message) }}
           disabled={busy}
         />
-        <Show when={issueFile}>
+        <Show when={issueFile && !isPublished}>
           <Row gap={2}>
             <Button id="btnRemoveNewsletterIssueFile" variant="outline" startIcon={<Icon as={Trash2} />} disabled={busy} onClick={() => { setConfirmRemove(true) }}>Remove File</Button>
           </Row>

@@ -24,7 +24,7 @@ export const DASHBOARD_TILES: readonly DashboardTileDefinition[] = Object.freeze
   { featureId: 100, label: 'Institutions', path: '/institutions' },
 ])
 
-/** The figures of the Sacraments card: the entries of each sacramental register (script 949), each opens its register. */
+/** The figures of the Sacraments card: the entries of each sacramental register (script 954), each opens its register. */
 export const DASHBOARD_SACRAMENT_TILES: readonly DashboardTileDefinition[] = Object.freeze([
   { featureId: 9, label: 'Baptism', path: '/baptism' },
   { featureId: 10, label: 'Holy Eucharist', path: '/eucharist' },

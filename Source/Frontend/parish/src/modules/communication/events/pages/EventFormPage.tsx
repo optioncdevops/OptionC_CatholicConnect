@@ -17,7 +17,7 @@ import { EventGalleryCard } from '../components/EventGalleryCard'
 import { useCreateEvent, useEventItem, useEventOptions, useUpdateEvent, useUploadEventBanner, useUploadEventFile } from '../hooks/useEvents'
 import type { EventFormValues } from '../types/Event.types'
 import { emptyEvent, eventIdFromState, filesOfKind, lookupOptions, toEventFormValues, toEventInput, toEventUpdateInput } from '../utils/eventUtils'
-import { EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS, eventSchema } from '../validators/Event.validator'
+import { EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_STATUS, EVENT_STATUS_OPTIONS, eventRecurrenceOptions, eventSchema } from '../validators/Event.validator'
 import { EventBannerCard } from './partials/EventBannerCard'
 
 const PAGE_TITLE = 'Events'
@@ -63,7 +63,8 @@ function EventForm({ id }: { id: number | undefined }) {
   const values = useMemo(() => (existing.data ? toEventFormValues(existing.data) : undefined), [existing.data])
   // A removed banner, image or flyer refetches the event; `keepDirtyValues` keeps what was typed and not saved yet, so only the untouched fields take the fresh values.
   const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<EventFormValues>({ resolver: zodResolver(eventSchema), defaultValues: emptyEvent(), values, resetOptions: { keepDirtyValues: true } })
-  const [isAllDay, recurrence, isRegistrationRequired] = useWatch({ control, name: ['isAllDay', 'recurrence', 'isRegistrationRequired'] })
+  const [isAllDay, recurrence, isRegistrationRequired, startDate] = useWatch({ control, name: ['isAllDay', 'recurrence', 'isRegistrationRequired', 'startDate'] })
+  const recurrenceOptions = useMemo(() => eventRecurrenceOptions(startDate), [startDate])
   const status = useWatch({ control, name: 'status' })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
@@ -165,7 +166,7 @@ function EventForm({ id }: { id: number | undefined }) {
               <FormTextField control={control} id="dtpEventTimeTo" name="timeTo" label="Time To" type="time" placeholder="Select time to" disabled={!canWrite} />
             </Show>
             <FormSwitch control={control} id="chkEventAllDay" fieldAligned name="isAllDay" label="All Day" description="The event has no start or end time." disabled={!canWrite} />
-            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={recurrenceOptions} clearable={false} disabled={!canWrite} />
             <Show when={recurrence !== EVENT_RECURRENCE.none}>
               <FormTextField control={control} id="dtpEventRecurrenceUntil" name="recurrenceUntil" label="Repeat Until" type="date" required placeholder="Select repeat until" disabled={!canWrite} />
             </Show>
