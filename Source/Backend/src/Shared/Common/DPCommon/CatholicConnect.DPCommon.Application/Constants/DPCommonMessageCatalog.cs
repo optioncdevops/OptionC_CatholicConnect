@@ -835,7 +835,7 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Events: the online meeting link is not an absolute http or https link of at most 500 characters.</summary>
         public const string ChurchEventOnlineMeetingUrlInvalid = "Online Meeting URL Must Be A Valid Http Or Https Link Of At Most 500 Characters.";
 
-        /// <summary>Events: the recurrence is not 0, 1 or 2.</summary>
+        /// <summary>Events: the recurrence is not 0, 1, 2 or 3.</summary>
         public const string ChurchEventRecurrenceInvalid = "Recurrence Is Not Valid.";
 
         /// <summary>Events: a repeating event has no repeat end.</summary>

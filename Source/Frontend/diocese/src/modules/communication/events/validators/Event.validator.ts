@@ -3,6 +3,7 @@ import { richTextLength, hasMarkup } from '@app/utilities/richText'
 import { shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 import type { EventFile } from '../types/Event.types'
+import { dayOfMonthText, nextWeekdayOfMonth, weekdayOfMonthText } from '../utils/eventRecurrence'
 
 /** The column sizes of dbo.ChurchEvent and the rules of the ChurchEvent validators (DPCommon, Events contract section 1); the API is authoritative. */
 export const EVENT_FIELD_LIMITS = Object.freeze({
@@ -19,8 +20,8 @@ export const EVENT_FILE_LIMITS = Object.freeze({
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Archived. */
 export const EVENT_STATUS = Object.freeze({ draft: '1', published: '2', archived: '3' } as const)
 
-/** The recurrences (`Recurrence`): 0 None, 1 Weekly (the weekday of the start date), 2 Monthly (the day of the month of the start date). */
-export const EVENT_RECURRENCE = Object.freeze({ none: '0', weekly: '1', monthly: '2' } as const)
+/** The recurrences (`Recurrence`): 0 None, 1 Weekly (the weekday of the start date), 2 Monthly (the day of the month of the start date), 3 Monthly (the weekday of the start date: every first Friday). */
+export const EVENT_RECURRENCE = Object.freeze({ none: '0', weekly: '1', monthly: '2', monthlyWeekday: '3' } as const)
 
 /** The kinds of an event file (`Kind`): 1 a gallery image, 2 the flyer. */
 export const EVENT_FILE_KIND = Object.freeze({ image: 1, flyer: 2 } as const)
@@ -28,8 +29,17 @@ export const EVENT_FILE_KIND = Object.freeze({ image: 1, flyer: 2 } as const)
 /** The statuses of the form and the Status filter. */
 export const EVENT_STATUS_OPTIONS = Object.freeze([{ value: EVENT_STATUS.draft, label: 'Draft' }, { value: EVENT_STATUS.published, label: 'Published' }, { value: EVENT_STATUS.archived, label: 'Archived' }] as const)
 
-/** The recurrences of the form. */
-export const EVENT_RECURRENCE_OPTIONS = Object.freeze([{ value: EVENT_RECURRENCE.none, label: 'None' }, { value: EVENT_RECURRENCE.weekly, label: 'Weekly' }, { value: EVENT_RECURRENCE.monthly, label: 'Monthly' }] as const)
+/** The recurrences of the form; the two monthly ones say what the start date makes of them (`Monthly On Day 4`, `Monthly On The First Friday`). */
+export const eventRecurrenceOptions = (startDate: string) => {
+  const day = dayOfMonthText(startDate)
+  const weekday = weekdayOfMonthText(startDate)
+  return [
+    { value: EVENT_RECURRENCE.none, label: 'None' },
+    { value: EVENT_RECURRENCE.weekly, label: 'Weekly' },
+    { value: EVENT_RECURRENCE.monthly, label: day === '' ? 'Monthly On The Same Date' : `Monthly On Day ${day}` },
+    { value: EVENT_RECURRENCE.monthlyWeekday, label: weekday === '' ? 'Monthly On The Same Weekday' : `Monthly On The ${weekday}` },
+  ]
+}
 
 /** The When filter (`@When`: 1 upcoming, the default, 2 past, 0 all). */
 export const EVENT_WHEN_OPTIONS = Object.freeze([{ value: '1', label: 'Upcoming' }, { value: '2', label: 'Past' }, { value: '0', label: 'All' }] as const)
@@ -58,6 +68,7 @@ export const EVENT_MESSAGES = Object.freeze({
   recurrenceUntilRange: 'Repeat Until Must Be After Start Date And At Most One Year After It.',
   recurrenceUntilTooSoonWeekly: 'Repeat Until Must Be At Least One Week After End Date.',
   recurrenceUntilTooSoonMonthly: 'Repeat Until Must Be At Least One Month After End Date.',
+  recurrenceUntilTooSoonWeekday: 'Repeat Until Must Be On Or After The First Repeat Of The Event.',
   shortDescriptionRequired: 'Short Description Is Required.',
   shortDescriptionTooLong: 'Short Description Must Be 500 Characters Or Fewer.',
   descriptionTooLong: 'Description Must Be 100,000 Characters Or Fewer.',
@@ -150,7 +161,7 @@ export const eventSchema = (isNew: boolean) => z
       else if (v.startDate !== '' && (v.recurrenceUntil <= v.startDate || v.recurrenceUntil > shiftIsoDate(v.startDate, EVENT_FIELD_LIMITS.recurrenceMaxMonths))) {
         ctx.addIssue({ code: 'custom', path: ['recurrenceUntil'], message: EVENT_MESSAGES.recurrenceUntilRange })
       } else if (v.recurrenceUntil < eventFirstRepeatDate(v.startDate, v.endDate, v.recurrence)) {
-        ctx.addIssue({ code: 'custom', path: ['recurrenceUntil'], message: v.recurrence === EVENT_RECURRENCE.monthly ? EVENT_MESSAGES.recurrenceUntilTooSoonMonthly : EVENT_MESSAGES.recurrenceUntilTooSoonWeekly })
+        ctx.addIssue({ code: 'custom', path: ['recurrenceUntil'], message: tooSoonMessage(v.recurrence) })
       }
     }
     if (v.isRegistrationRequired) {
@@ -247,9 +258,16 @@ export const eventDateBounds = (startDate: string, endDate: string, recurrence: 
   }
 }
 
-/** The first day the event repeats: one week (Weekly) or one month (Monthly) after End Date, or Start Date when End Date is empty; '' with no date or no recurrence. */
+/** The first day the event repeats: one week (Weekly) or one month (Monthly) after End Date, or Start Date when End Date is empty; the same weekday of the next month (Monthly on the weekday); '' with no date or no recurrence. */
 export function eventFirstRepeatDate(startDate: string, endDate: string, recurrence: string): string {
   const base = endDate !== '' ? endDate : startDate
   if (base === '' || recurrence === EVENT_RECURRENCE.none) return ''
+  if (recurrence === EVENT_RECURRENCE.monthlyWeekday) return nextWeekdayOfMonth(startDate)
   return recurrence === EVENT_RECURRENCE.monthly ? shiftIsoDate(base, 1) : shiftIsoDate(base, 0, 7)
+}
+
+/** The message of a Repeat Until before the first repeat. */
+function tooSoonMessage(recurrence: string): string {
+  if (recurrence === EVENT_RECURRENCE.monthlyWeekday) return EVENT_MESSAGES.recurrenceUntilTooSoonWeekday
+  return recurrence === EVENT_RECURRENCE.monthly ? EVENT_MESSAGES.recurrenceUntilTooSoonMonthly : EVENT_MESSAGES.recurrenceUntilTooSoonWeekly
 }

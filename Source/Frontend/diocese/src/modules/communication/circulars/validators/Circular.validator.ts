@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { richTextLength, hasMarkup } from '@app/utilities/richText'
 import { megabytesToBytes } from '@app/utilities/fileSize'
-import type { CircularFile } from '../types/Circular.types'
+import type { CircularFile, CircularFormValues } from '../types/Circular.types'
 
 /** The column sizes of dbo.Circular and the rules of the Circular validators (DPCommon, Circulars contract section 1); the API is authoritative. */
 export const CIRCULAR_FIELD_LIMITS = Object.freeze({ circularNumber: 50, title: 200, shortDescription: 500, content: 100000, contentText: 1000, readOutInstruction: 300 } as const)
@@ -94,9 +94,16 @@ export const circularCategorySchema = z.object({
   name: z.string().trim().min(1, CIRCULAR_SUPPORT_MESSAGES.categoryRequired).max(CIRCULAR_SUPPORT_FIELD_LIMITS.categoryName, CIRCULAR_SUPPORT_MESSAGES.categoryTooLong),
 })
 
+/** The problem of the due date of a required acknowledgment (missing, or before the issue date); `undefined` when there is none. */
+export const acknowledgmentDueDateError = (v: Pick<CircularFormValues, 'isAcknowledgmentRequired' | 'acknowledgmentDueDate' | 'issueDate'>): string | undefined => {
+  if (!v.isAcknowledgmentRequired) return undefined
+  if (v.acknowledgmentDueDate === '') return CIRCULAR_MESSAGES.acknowledgmentDueDateRequired
+  return v.issueDate !== '' && v.acknowledgmentDueDate < v.issueDate ? CIRCULAR_MESSAGES.acknowledgmentDueDateBeforeIssueDate : undefined
+}
+
 /**
  * The schema of the form of a diocese circular: a preview of the API validators with the same texts; the acknowledgment due date is required (and not before the issue
- * date) when acknowledgment is required, and the parishes are required when All Parishes is off (the Diocese controller's rule). "Upload The Circular File Before
+ * date) when a Published circular requires acknowledgment (the section is hidden for any other status), and the parishes are required when All Parishes is off (the Diocese controller's rule). "Upload The Circular File Before
  * Publishing." is previewed on Save by `circularPublishFileError` (the file is not a form value); "This Circular Number Is Already Used." is checked by the server only. The dates are `yyyy-MM-dd`, so they compare as text.
  */
 export const circularSchema = (isNew: boolean) => z
@@ -126,10 +133,8 @@ export const circularSchema = (isNew: boolean) => z
     // On add only, a set Expires At must lie ahead (the server skips it when Expires At is not after Publish At, which the rule below reports).
     if (isNew && v.expiresAt !== '' && !(v.publishAt !== '' && v.expiresAt <= v.publishAt) && new Date(v.expiresAt).getTime() <= Date.now()) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: CIRCULAR_MESSAGES.expiresAtInPast })
     if (v.issueDate !== '' && v.effectiveDate !== '' && v.effectiveDate < v.issueDate) ctx.addIssue({ code: 'custom', path: ['effectiveDate'], message: CIRCULAR_MESSAGES.effectiveDateBeforeIssueDate })
-    if (v.isAcknowledgmentRequired) {
-      if (v.acknowledgmentDueDate === '') ctx.addIssue({ code: 'custom', path: ['acknowledgmentDueDate'], message: CIRCULAR_MESSAGES.acknowledgmentDueDateRequired })
-      else if (v.issueDate !== '' && v.acknowledgmentDueDate < v.issueDate) ctx.addIssue({ code: 'custom', path: ['acknowledgmentDueDate'], message: CIRCULAR_MESSAGES.acknowledgmentDueDateBeforeIssueDate })
-    }
+    const dueDateError = v.status === CIRCULAR_STATUS.published ? acknowledgmentDueDateError(v) : undefined
+    if (dueDateError) ctx.addIssue({ code: 'custom', path: ['acknowledgmentDueDate'], message: dueDateError })
     if (v.publishAt !== '' && v.expiresAt !== '' && v.expiresAt <= v.publishAt) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: CIRCULAR_MESSAGES.expiresAtBeforePublishAt })
     if (!v.allParishes && v.parishIds.length === 0) ctx.addIssue({ code: 'custom', path: ['parishIds'], message: CIRCULAR_MESSAGES.parishesRequired })
   })

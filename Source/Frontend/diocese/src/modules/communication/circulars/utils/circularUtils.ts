@@ -7,6 +7,7 @@ import type {
 } from '../types/Circular.types'
 import {
   CIRCULAR_ACKNOWLEDGMENT_STATUS, CIRCULAR_ACKNOWLEDGMENT_STATUS_OPTIONS, CIRCULAR_FILE_KIND, CIRCULAR_STATUS, CIRCULAR_STATUS_OPTIONS, CIRCULAR_YEAR_COUNT,
+  acknowledgmentDueDateError,
 } from '../validators/Circular.validator'
 
 /** The Circulars list (menu feature Circulars): the route path the access rights are read for. */
@@ -143,29 +144,35 @@ const textOrNull = (value: string): string | null => emptyToUndefined(value) ?? 
 /** The ids of a multi-select as numbers. */
 const toIds = (values: string[]): number[] => values.map((value) => toPositiveInt(value)).filter((id): id is number => id !== undefined)
 
-/** The JSON body of an add; the due date is sent only when acknowledgment is required, the parishes only when All Parishes is off. */
-export const toCircularInput = (v: CircularFormValues): CircularInput => ({
-  circularNumber: textOrNull(v.circularNumber),
-  title: v.title.trim(),
-  issueDate: v.issueDate,
-  issuedById: toPositiveInt(v.issuedById) ?? 0,
-  categoryId: toPositiveInt(v.categoryId) ?? 0,
-  languageId: toPositiveInt(v.languageId) ?? null,
-  shortDescription: v.shortDescription.trim(),
-  content: textOrNull(v.content),
-  effectiveDate: textOrNull(v.effectiveDate),
-  readOutInstruction: textOrNull(v.readOutInstruction),
-  isAcknowledgmentRequired: v.isAcknowledgmentRequired,
-  acknowledgmentDueDate: v.isAcknowledgmentRequired ? textOrNull(v.acknowledgmentDueDate) : null,
-  supersedesId: toPositiveInt(v.supersedesId) ?? null,
-  status: toPositiveInt(v.status) ?? 0,
-  publishAt: localToUtcInstant(v.publishAt) ?? '',
-  expiresAt: localToUtcInstant(v.expiresAt) ?? null,
-  isFeatured: v.isFeatured,
-  allParishes: v.allParishes,
-  parishIds: v.allParishes ? [] : toIds(v.parishIds),
-  roleIds: toIds(v.roleIds),
-})
+/**
+ * The JSON body of an add; the due date is sent only when acknowledgment is required, the parishes only when All Parishes is off. The acknowledgment is hidden unless the
+ * status is Published: a complete one is kept for the publish, an incomplete one is not sent, so a field the person cannot see never refuses the save.
+ */
+export const toCircularInput = (v: CircularFormValues): CircularInput => {
+  const isAcknowledgmentRequired = v.isAcknowledgmentRequired && acknowledgmentDueDateError(v) === undefined
+  return {
+    circularNumber: textOrNull(v.circularNumber),
+    title: v.title.trim(),
+    issueDate: v.issueDate,
+    issuedById: toPositiveInt(v.issuedById) ?? 0,
+    categoryId: toPositiveInt(v.categoryId) ?? 0,
+    languageId: toPositiveInt(v.languageId) ?? null,
+    shortDescription: v.shortDescription.trim(),
+    content: textOrNull(v.content),
+    effectiveDate: textOrNull(v.effectiveDate),
+    readOutInstruction: textOrNull(v.readOutInstruction),
+    isAcknowledgmentRequired,
+    acknowledgmentDueDate: isAcknowledgmentRequired ? textOrNull(v.acknowledgmentDueDate) : null,
+    supersedesId: toPositiveInt(v.supersedesId) ?? null,
+    status: toPositiveInt(v.status) ?? 0,
+    publishAt: localToUtcInstant(v.publishAt) ?? '',
+    expiresAt: localToUtcInstant(v.expiresAt) ?? null,
+    isFeatured: v.isFeatured,
+    allParishes: v.allParishes,
+    parishIds: v.allParishes ? [] : toIds(v.parishIds),
+    roleIds: toIds(v.roleIds),
+  }
+}
 
 /**
  * Whether a save keeps the circular a Draft until its picked file is uploaded: Published is chosen and no circular file is stored yet. The server refuses a Published
