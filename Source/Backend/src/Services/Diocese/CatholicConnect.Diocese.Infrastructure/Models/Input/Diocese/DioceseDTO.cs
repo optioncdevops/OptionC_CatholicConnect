@@ -38,6 +38,26 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese
         public int? AdministratorId { get; set; }
 
         /// <summary>
+        /// Gets or sets the date the new bishop joined (a date), used only when the bishop changed; null means today.
+        /// </summary>
+        public DateTime? BishopJoinedOn { get; set; }
+
+        /// <summary>
+        /// Gets or sets the date the new bishop's secretary joined (a date), used only when the secretary changed; null means today.
+        /// </summary>
+        public DateTime? BishopSecretaryJoinedOn { get; set; }
+
+        /// <summary>
+        /// Gets or sets the date the new vicar general joined (a date), used only when the vicar general changed; null means today.
+        /// </summary>
+        public DateTime? VicarGeneralJoinedOn { get; set; }
+
+        /// <summary>
+        /// Gets or sets the date the new administrator joined (a date), used only when the administrator changed; null means today.
+        /// </summary>
+        public DateTime? AdministratorJoinedOn { get; set; }
+
+        /// <summary>
         /// Gets or sets the start date.
         /// </summary>
         public DateTime? StartedOn { get; set; }

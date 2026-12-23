@@ -42,7 +42,7 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// <summary>The lists of the diocese form: bishops, priests, countries, states (four result sets). Parameters: @DioceseId.</summary>
         public const string DioceseGetOptions = "Diocese.usp_Diocese_GetOptions";
 
-        /// <summary>Updates the diocese (Result 1 updated, 0 not found, -2 invalid person, -3 state not in country). Parameters: @DioceseId, the form fields, @UpdatedBy.</summary>
+        /// <summary>Updates the diocese (Result 1 updated, 0 not found, -2 invalid person, -3 state not in country, -4 name exists, -5 a joined on date conflicts with the leadership history). Parameters: @DioceseId, the form fields, the four joined on dates, @UpdatedBy.</summary>
         public const string DioceseUpdateProfile = "Diocese.usp_Diocese_UpdateProfile";
 
         /// <summary>
@@ -57,6 +57,13 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// @Code, @Name, @ManageBy, @IsActive, @CreatedBy, @UpdatedBy and the paging parameters.
         /// </summary>
         public const string InstituteManage = "Diocese.usp_Institute_Manage";
+
+        /// <summary>
+        /// Leadership history operations selected by @ActionId: 1 list, 2 add a past holder, 3 update, 4 delete (a past row). Parameters: @ActionId, @DioceseId, @Id, @RoleKind, @PersonName,
+        /// @StartDate, @EndDate, @Notes, @UserId.
+        /// </summary>
+        public const string DioceseLeadershipManage = "Diocese.usp_DioceseLeadership_Manage";
+
         /// <summary>
         /// Program operations selected by @ActionId: 1 insert, 2 update, 3 delete (refused while the program has activities), 4 get by id, 5 get list (page + total count).
         /// Parameters: @ActionId, @DioceseId, @Id, @Name, @EstablishedOn, @Status, @Vision, @Mission, @Description, @CreatedBy, @UpdatedBy and the paging parameters.
