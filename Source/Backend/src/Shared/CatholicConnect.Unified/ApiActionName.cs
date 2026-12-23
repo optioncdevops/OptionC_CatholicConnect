@@ -1342,6 +1342,18 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes an institute (InstituteController).</summary>
             public const string DeleteInstitute = nameof(DeleteInstitute);
 
+            /// <summary>Returns the leadership history of the diocese (DioceseLeadershipController).</summary>
+            public const string GetDioceseLeadership = nameof(GetDioceseLeadership);
+
+            /// <summary>Adds a past holder of an office to the leadership history (DioceseLeadershipController).</summary>
+            public const string SaveDioceseLeadership = nameof(SaveDioceseLeadership);
+
+            /// <summary>Updates a row of the leadership history (DioceseLeadershipController).</summary>
+            public const string UpdateDioceseLeadership = nameof(UpdateDioceseLeadership);
+
+            /// <summary>Deletes a past row of the leadership history (DioceseLeadershipController).</summary>
+            public const string DeleteDioceseLeadership = nameof(DeleteDioceseLeadership);
+
             /// <summary>Returns a page of pastors (PriestController).</summary>
             public const string GetPriests = nameof(GetPriests);
 

@@ -42,7 +42,7 @@ function MinistryList({ kind }: { kind: MinistryKindConfig }) {
 
   //#region Columns
   const columns = useMemo<ColumnDef<MinistrySummary>[]>(() => [
-    { id: 'name', header: 'Name', accessorKey: 'name' },
+    { id: 'name', header: `${kind.label} Name`, accessorKey: 'name' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (ministry) => formatDate(ministry.establishedOn) },
     { id: 'directorNames', header: 'Director', accessorFn: (ministry) => ministry.directorNames ?? '-', enableSorting: false },
     { id: 'activeMemberCount', header: 'Members', accessorKey: 'activeMemberCount', enableSorting: false },

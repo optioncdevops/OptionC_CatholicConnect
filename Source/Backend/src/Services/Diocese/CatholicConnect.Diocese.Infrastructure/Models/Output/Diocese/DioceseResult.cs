@@ -157,6 +157,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Diocese
     /// </summary>
     public enum DioceseUpdateStatus
     {
+        /// <summary>A joined on date of a changed holder is before the previous holder started or inside another holder's period (leadership history).</summary>
+        JoinedOnConflict = -5,
+
         /// <summary>Another diocese that is not deleted already has this name (UX_Diocese_Name).</summary>
         NameExists = -4,
 

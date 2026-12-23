@@ -253,9 +253,10 @@ export function formatMonthDisplay(year: number, month: number): string {
 export const DATE_PICKER_INVALID_MESSAGE =
   "Enter a valid date in dd/MM/yyyy format.";
 
-/** The years a typed date may have: a date outside them (a year typed as 9999) is refused as not a valid date. */
-export const DATE_PICKER_YEAR_MIN = 1900;
+/** The years a typed date may have (1500 on, a founding or an office date of a diocese can lie in the 1500s): a date outside them (a year typed as 9999) is refused as not a valid date. */
+export const DATE_PICKER_YEAR_MIN = 1500;
 export const DATE_PICKER_YEAR_MAX = 2100;
+
 
 /** Shown when a parsed date violates min/max or custom disabled rules. */
 export const DATE_PICKER_CONSTRAINT_MESSAGE = "Selected date is not available.";

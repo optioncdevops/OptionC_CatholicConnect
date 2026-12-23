@@ -23,6 +23,8 @@ export interface CircularFileCardProps {
   onQueue: (files: File[]) => void
   /** The publish rule of the form ("Upload The Circular File Before Publishing."), shown on the dropzone. */
   error: string | undefined
+  /** The chosen status is Published and no file is stored: the dropzone is marked required. */
+  required: boolean
   /** The form is saving: the stored file cannot be removed meanwhile. */
   busy: boolean
   pageTitle: string
@@ -33,7 +35,7 @@ export interface CircularFileCardProps {
  * the stored file is downloaded through the API with the token (never a bare URL) and, while the circular is not published, removed at once after a confirmation. The
  * server refuses to publish a circular without its file.
  */
-export function CircularFileCard({ circularId, circularFile, canWrite, isPublished, queued, onQueue, error, busy, pageTitle }: CircularFileCardProps) {
+export function CircularFileCard({ circularId, circularFile, canWrite, isPublished, queued, onQueue, error, required, busy, pageTitle }: CircularFileCardProps) {
   //#region Hooks
   const { mutate: readFile, isPending: isDownloading } = useCircularFileDownload()
   const remove = useRemoveCircularFile()
@@ -87,6 +89,7 @@ export function CircularFileCard({ circularId, circularFile, canWrite, isPublish
             value={queued}
             onChange={choose}
             error={error}
+            required={required}
             extensions={CIRCULAR_FILE_LIMITS.circularFile.extensions}
             maxSizeMb={CIRCULAR_FILE_LIMITS.circularFile.maxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}

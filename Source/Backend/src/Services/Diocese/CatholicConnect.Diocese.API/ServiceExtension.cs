@@ -22,6 +22,7 @@ namespace CatholicConnect.Diocese.API
             // Infrastructure
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<IDioceseRepository, DioceseRepository>();
+            services.AddScoped<IDioceseLeadershipRepository, DioceseLeadershipRepository>();
             services.AddScoped<IVicariateRepository, VicariateRepository>();
             services.AddScoped<IInstituteRepository, InstituteRepository>();
             services.AddScoped<IProgramRepository, ProgramRepository>();
@@ -56,6 +57,7 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<ICfrLaunchService, CfrLaunchService>();
             services.AddScoped<IDioceseService, DioceseService>();
+            services.AddScoped<IDioceseLeadershipService, DioceseLeadershipService>();
             services.AddScoped<IVicariateService, VicariateService>();
             services.AddScoped<IInstituteService, InstituteService>();
             services.AddScoped<IProgramService, ProgramService>();

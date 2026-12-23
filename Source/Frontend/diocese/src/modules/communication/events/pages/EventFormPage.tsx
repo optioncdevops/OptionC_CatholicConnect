@@ -19,7 +19,7 @@ import { useCreateEvent, useCreateEventCategory, useEventItem, useEventOptions, 
 import type { EventFormValues } from '../types/Event.types'
 import { DATA_ACQUISITION_PATH, EVENTS_PATH, emptyEvent, eventIdFromState, filesOfKind, lookupOptions, toEventFormValues, toEventInput, toEventUpdateInput } from '../utils/eventUtils'
 import {
-  EVENT_CATEGORY_FIELD_LIMITS, EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS, EVENT_SUPPORT_LIST, eventCategorySchema, eventDateBounds, eventSchema,
+  EVENT_CATEGORY_FIELD_LIMITS, EVENT_FIELD_LIMITS, EVENT_FILE_KIND, EVENT_RECURRENCE, EVENT_STATUS, EVENT_STATUS_OPTIONS, EVENT_SUPPORT_LIST, eventCategorySchema, eventDateBounds, eventRecurrenceOptions, eventSchema,
 } from '../validators/Event.validator'
 import { EventBannerCard } from './partials/EventBannerCard'
 
@@ -76,6 +76,7 @@ function EventForm({ id }: { id: number | undefined }) {
   const recurrence = useWatch({ control, name: 'recurrence' })
   const startDate = useWatch({ control, name: 'startDate' })
   const endDate = useWatch({ control, name: 'endDate' })
+  const recurrenceOptions = useMemo(() => eventRecurrenceOptions(startDate), [startDate])
   const dateBounds = eventDateBounds(startDate, endDate, recurrence)
   const isRegistrationRequired = useWatch({ control, name: 'isRegistrationRequired' })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
@@ -186,7 +187,7 @@ function EventForm({ id }: { id: number | undefined }) {
               <FormTextField control={control} id="dtpEventTimeTo" name="timeTo" label="Time To" type="time" placeholder="Select time to" disabled={!canWrite} />
             </Show>
             <FormSwitch control={control} id="chkEventAllDay" fieldAligned name="isAllDay" label="All Day" description="The event has no start and end time." disabled={!canWrite} />
-            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={EVENT_RECURRENCE_OPTIONS} clearable={false} disabled={!canWrite} />
+            <FormSelect control={control} id="ddlEventRecurrence" name="recurrence" label="Recurrence" required placeholder="Select recurrence" options={recurrenceOptions} clearable={false} disabled={!canWrite} />
             <Show when={recurrence !== EVENT_RECURRENCE.none}>
               <FormTextField control={control} id="dtpEventRecurrenceUntil" name="recurrenceUntil" label="Repeat Until" type="date" clearable={false} required placeholder="Select repeat until" min={dateBounds.untilMin} max={dateBounds.untilMax || undefined} disabled={!canWrite} />
             </Show>

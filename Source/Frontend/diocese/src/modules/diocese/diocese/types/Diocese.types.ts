@@ -47,6 +47,11 @@ export interface DioceseInput {
   bishopSecretaryId: number | null
   vicarGeneralId: number | null
   administratorId: number | null
+  /** The date the NEW holder took the office (`yyyy-MM-dd`); sent only for an office whose holder changed, else omitted. */
+  bishopJoinedOn?: string
+  bishopSecretaryJoinedOn?: string
+  vicarGeneralJoinedOn?: string
+  administratorJoinedOn?: string
   startedOn: string
   establishedOn: string
   addressLine1: string
@@ -82,6 +87,11 @@ export interface DioceseFormValues {
   bishopSecretaryId: string
   vicarGeneralId: string
   administratorId: string
+  /** The date the new holder took the office: asked only for an office whose person changed; empty until then. */
+  bishopJoinedOn: string
+  bishopSecretaryJoinedOn: string
+  vicarGeneralJoinedOn: string
+  administratorJoinedOn: string
   startedOn: string
   establishedOn: string
   addressLine1: string
@@ -97,5 +107,38 @@ export interface DioceseFormValues {
   fax: string
   website: string
   history: string
+  notes: string
+}
+
+/** One line of the leadership history (`DioceseLeadershipRow`): a current or past holder of one of the four offices. Dates are `yyyy-MM-dd`. */
+export interface DioceseLeadershipRow {
+  id: number
+  roleKind: number
+  personId: number | null
+  personName: string
+  /** Null means the date was not recorded. */
+  startDate: string | null
+  /** Null for the current holder. */
+  endDate: string | null
+  notes: string | null
+  isCurrent: boolean
+}
+
+/** The body of a history add (`roleKind`, both dates) or update (`id`; a current holder sends only the start date and the notes, with the name unchanged and no end date). */
+export interface DioceseLeadershipInput {
+  id?: number
+  roleKind?: number
+  personName: string
+  startDate: string | null
+  endDate: string | null
+  notes: string | null
+}
+
+/** The values of the leadership history dialog: every field is text, dates are `yyyy-MM-dd`. */
+export interface LeadershipFormValues {
+  roleKind: string
+  personName: string
+  startDate: string
+  endDate: string
   notes: string
 }

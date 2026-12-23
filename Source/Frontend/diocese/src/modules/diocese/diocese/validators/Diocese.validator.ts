@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
+import { joinedOnError } from './LeadershipHistory.validator'
 import { containsHtmlTag, isCityName, isNameText, isPossibleZipCode, isUsPhoneNumber, isWebsiteAddress } from '@app/utilities/textRules'
 
 /*
@@ -10,7 +11,7 @@ import { containsHtmlTag, isCityName, isNameText, isPossibleZipCode, isUsPhoneNu
 /** Column sizes of dbo.Diocese and the phone, fax and zip rules of the API validator. */
 export const DIOCESE_FIELD_LIMITS = Object.freeze({
   name: 250,
-  motto: 50,
+  motto: 255,
   address: 255,
   city: 50,
   zip: 10,
@@ -19,8 +20,8 @@ export const DIOCESE_FIELD_LIMITS = Object.freeze({
   fax: 15,
   website: 255,
   /** The most text characters of the rich text editors (tags not counted). The columns are nvarchar(max), so this is a limit of the form only. */
-  history: 500,
-  notes: 500,
+  history: 1000,
+  notes: 1000,
 } as const)
 
 /** The texts of the form rules: sentence-case sentences that name the field. */
@@ -107,6 +108,12 @@ const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
 const optionalText = (max: number, tooLong: string, htmlMessage: string) => z.string().trim().max(max, tooLong).refine((value) => !containsHtmlTag(value), htmlMessage)
 
+/** A Start Date of an office whose holder changed: optional here (the form shows it only then), not in the future, not before 1500; the message is the one of the rule. */
+const joinedOnText = z.string().superRefine((value, ctx) => {
+  const message = joinedOnError(value)
+  if (message !== '') ctx.addIssue({ code: 'custom', message })
+})
+
 /** The schema of the diocese details form (every field is text; `toInput` of the module turns it into the API body). */
 export const dioceseSchema = z
   .object({
@@ -117,6 +124,10 @@ export const dioceseSchema = z
     bishopSecretaryId: z.string().min(1, DIOCESE_MESSAGES.bishopSecretaryRequired),
     vicarGeneralId: z.string().min(1, DIOCESE_MESSAGES.vicarGeneralRequired),
     administratorId: z.string().min(1, DIOCESE_MESSAGES.administratorRequired),
+    bishopJoinedOn: joinedOnText,
+    bishopSecretaryJoinedOn: joinedOnText,
+    vicarGeneralJoinedOn: joinedOnText,
+    administratorJoinedOn: joinedOnText,
     startedOn: z.string().min(1, DIOCESE_MESSAGES.startedOnRequired).refine((value) => !isFutureIsoDate(value), DIOCESE_MESSAGES.startedOnFuture),
     establishedOn: z.string().min(1, DIOCESE_MESSAGES.establishedOnRequired).refine((value) => !isFutureIsoDate(value), DIOCESE_MESSAGES.establishedOnFuture),
     addressLine1: z.string().trim().min(1, DIOCESE_MESSAGES.addressLine1Required).max(DIOCESE_FIELD_LIMITS.address, DIOCESE_MESSAGES.addressLineTooLong).refine((value) => !containsHtmlTag(value), DIOCESE_MESSAGES.addressLineHtml),

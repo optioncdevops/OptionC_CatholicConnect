@@ -36,7 +36,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.ChurchEvent
         /// <summary>Gets or sets the end time as HH:mm, or null.</summary>
         public string? TimeTo { get; set; }
 
-        /// <summary>Gets or sets the recurrence: 0 none, 1 weekly, 2 monthly.</summary>
+        /// <summary>Gets or sets the recurrence: 0 none, 1 weekly, 2 monthly on the day of the month, 3 monthly on the weekday (the first Friday).</summary>
         public int Recurrence { get; set; }
 
         /// <summary>Gets or sets the venue name, or null.</summary>

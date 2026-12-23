@@ -304,7 +304,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The online meeting link, or NULL.</summary>
             public const string OnlineMeetingUrl = "@OnlineMeetingUrl";
 
-            /// <summary>The recurrence: 0 none, 1 weekly, 2 monthly.</summary>
+            /// <summary>The recurrence: 0 none, 1 weekly, 2 monthly on the day of the month, 3 monthly on the weekday (the first Friday).</summary>
             public const string Recurrence = "@Recurrence";
 
             /// <summary>The last day a repeating event may occur on, or NULL.</summary>

@@ -35,7 +35,7 @@ No model-written SQL, ever. The model chooses a tool and gives typed arguments o
 | Parish | `GetPastorMessage` | The current message of the pastor | Pastor Message (91) |
 | Parish | `GetParishOverview` | The Dashboard figures of the parish, each only if the role may read that figure's page | Dashboard (1), and the page of each figure |
 | Parish | `GetMemberBirthdays` | Birthdays of the active members in a period (default month): adults named, anyone else counted | Birthday Report (72) |
-| Parish | `GetRecentAnnouncements` | Current announcements of the parish and of the diocese for the parish | Announcements (21) |
+| Parish | `GetRecentAnnouncements` | Current announcements of the parish the user may see, and those of the diocese addressed to the user (script 035) | Announcements (21) |
 | Parish | `GetUpcomingEvents` | Published events of the parish and the diocese events aimed at it | Events (115) |
 | Parish | `GetMassSchedule` | The live Mass schedule of the parish and its mission parishes | Mass Schedule (57) |
 | Parish | `GetStaffList` | Staff names and roles; an optional name search | Staff (7) |

@@ -8,7 +8,7 @@ import { emptyToUndefined, idToText, intToText, joinFilled, toNumberOrUndefined,
 import type {
   EventCalendarQuery, EventConvertToNewsFormValues, EventConvertToNewsInput, EventDetail, EventFile, EventFilters, EventFormValues, EventInput, EventItem, EventLookup, EventOccurrence, EventQuery, EventUpdateInput,
 } from '../types/Event.types'
-import { EVENT_RECURRENCE, EVENT_RECURRENCE_OPTIONS, EVENT_STATUS, EVENT_STATUS_OPTIONS } from '../validators/Event.validator'
+import { EVENT_RECURRENCE, EVENT_STATUS, EVENT_STATUS_OPTIONS, eventRecurrenceOptions } from '../validators/Event.validator'
 
 /** The id the edit and view screens received in `location.state` (`{ id }`), or `undefined`. */
 export const eventIdFromState = (state: unknown): number | undefined => {
@@ -45,8 +45,8 @@ export const eventStatusTone = (status: number): 'success' | 'neutral' | 'warnin
   return 'neutral'
 }
 
-/** The word of a recurrence (`None`, `Weekly`, `Monthly`), or `-`. */
-export const eventRecurrenceName = (recurrence: number): string => EVENT_RECURRENCE_OPTIONS.find((option) => option.value === intToText(recurrence))?.label ?? '-'
+/** The words of a recurrence (`None`, `Weekly`, `Monthly On Day 4`, `Monthly On The First Friday`), or `-`; the search of `dbo.usp_ChurchEvent_Manage` matches the same words. */
+export const eventRecurrenceName = (recurrence: number, startDate: string): string => eventRecurrenceOptions(isoDatePart(startDate)).find((option) => option.value === intToText(recurrence))?.label ?? '-'
 
 /** The time of an event: `All Day`, `6:00 PM - 8:00 PM`, `6:00 PM`, or `-` when no time is set. */
 export const eventTimeText = (isAllDay: boolean, timeFrom: string | null, timeTo: string | null): string => {
@@ -62,8 +62,8 @@ export const eventDateText = (startDate: string, endDate: string): string =>
   isoDatePart(startDate) === isoDatePart(endDate) || isoDatePart(endDate) === '' ? formatDate(startDate) : `${formatDate(startDate)} - ${formatDate(endDate)}`
 
 /** The repetition of an event (`Repeats Weekly Until 12/31/2026`), or `''` when it does not repeat. */
-export const eventRecurrenceText = (recurrence: number, recurrenceUntil: string | null): string =>
-  intToText(recurrence) === EVENT_RECURRENCE.none || intToText(recurrence) === '' ? '' : `Repeats ${eventRecurrenceName(recurrence)} Until ${formatDate(recurrenceUntil)}`
+export const eventRecurrenceText = (recurrence: number, startDate: string, recurrenceUntil: string | null): string =>
+  intToText(recurrence) === EVENT_RECURRENCE.none || intToText(recurrence) === '' ? '' : `Repeats ${eventRecurrenceName(recurrence, startDate)} Until ${formatDate(recurrenceUntil)}`
 
 /** Where an event takes place: the venue and the address, `Online` when there is only a meeting link, or `-`. */
 export const eventLocationText = (item: EventItem): string => {

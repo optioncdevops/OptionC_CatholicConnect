@@ -100,7 +100,7 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
         /// Request Flow: DioceseController.UpdateDiocese() -> DioceseService.UpdateDioceseAsync() -> IDioceseRepository.UpdateDioceseAsync().
         /// Validation Details: DioceseDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). The landline is stored as its national digits (ConversionHelper.ToNationalPhoneDigits: no formatting characters, no country code) with its country calling code in its own field; with no landline the code is cleared. Updated is "Updated Successfully."; NotFound is "No Record Found."; a name that another diocese already has is Conflict
-        /// with "A Diocese With This Name Already Exists."; an invalid person or a state outside the country is UnprocessableEntity with its message.
+        /// with "A Diocese With This Name Already Exists."; an invalid person or a state outside the country is UnprocessableEntity with its message; a joined on date that conflicts with the leadership history of an office is Conflict with "The Joined On Date Conflicts With The History Of That Office...".
         /// After Updated, the diocese is queued for the background worker, which writes the new name and address over its legacy diocese (owner decisions O17
         /// and O18); queueing never changes this answer.
         /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync(); after an update, ILegacySyncQueueService.EnqueueAsync(LegacySyncKind.Diocese).
@@ -133,6 +133,7 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
                         DioceseUpdateStatus.NameExists => (ErrorCodes.Conflict, DioceseMessages.DioceseNameExists),
                         DioceseUpdateStatus.InvalidPerson => (ErrorCodes.UnprocessableEntity, DioceseMessages.DiocesePersonInvalid),
                         DioceseUpdateStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry),
+                        DioceseUpdateStatus.JoinedOnConflict => (ErrorCodes.Conflict, DioceseMessages.DioceseJoinedOnConflict),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
                     if (status == DioceseUpdateStatus.Updated)

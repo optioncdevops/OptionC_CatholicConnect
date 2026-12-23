@@ -223,6 +223,7 @@ function NewsletterForm({ id }: { id: number | undefined }) {
               issueFile={storedIssueFile}
               required={!hasIssueFile && isFileRequiredToPublish(status, sourceType)}
               canWrite={canWrite}
+              isPublished={item !== undefined && isFileRequiredToPublish(idToText(item.status), idToText(item.sourceType))}
               busy={isSubmitting}
               pageTitle={PAGE_TITLE}
             />
