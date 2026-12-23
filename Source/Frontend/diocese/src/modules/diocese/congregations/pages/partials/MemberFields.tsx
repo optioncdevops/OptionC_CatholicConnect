@@ -23,11 +23,11 @@ export function MemberFields<T extends CongregationMemberFormValues>({ control, 
     <>
       <FormSection id="sectionMember" title="Membership">
       <FormGrid cols={3}>
-        <FormTextField id="dtpMemberEntryDate" control={control} name={name('entryDate')} label="Entry Date" type="date" wideYearRange placeholder="Select entry date" max={today} autoFocus={autoFocus} />
-        <FormTextField id="dtpMemberFirstProfessionDate" control={control} name={name('firstProfessionDate')} label="First Profession Date" type="date" wideYearRange placeholder="Select first profession date" max={today} />
-        <FormTextField id="dtpMemberPerpetualProfessionDate" control={control} name={name('perpetualProfessionDate')} label="Perpetual Profession Date" type="date" wideYearRange placeholder="Select perpetual profession date" max={today} />
+        <FormTextField id="dtpMemberEntryDate" control={control} name={name('entryDate')} label="Entry Date" type="date" placeholder="Select entry date" max={today} autoFocus={autoFocus} />
+        <FormTextField id="dtpMemberFirstProfessionDate" control={control} name={name('firstProfessionDate')} label="First Profession Date" type="date" placeholder="Select first profession date" max={today} />
+        <FormTextField id="dtpMemberPerpetualProfessionDate" control={control} name={name('perpetualProfessionDate')} label="Perpetual Profession Date" type="date" placeholder="Select perpetual profession date" max={today} />
         <FormSelect id="ddlMemberStatus" control={control} name={name('memberStatus')} label="Status" required placeholder="Select status" options={[...MEMBER_STATUS_OPTIONS]} />
-        <FormTextField id="dtpMemberStatusDate" control={control} name={name('statusDate')} label="Status Date" type="date" wideYearRange placeholder="Select status date" max={today} />
+        <FormTextField id="dtpMemberStatusDate" control={control} name={name('statusDate')} label="Status Date" type="date" placeholder="Select status date" max={today} />
       </FormGrid>
       </FormSection>
       <FormSection id="sectionMemberNotes" title="Notes">

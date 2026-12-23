@@ -21,13 +21,13 @@ export const LEADERSHIP_MESSAGES = Object.freeze({
   nameRequired: 'Name is required.',
   nameTooLong: 'Name is too long.',
   nameInvalid: 'Name must start with a letter and contain only letters, spaces, periods, apostrophes and hyphens.',
-  joinedOnRequired: 'Joined on date is required.',
-  joinedOnFuture: 'Joined on date cannot be in the future.',
-  joinedOnTooOld: 'Joined on date cannot be before 01/01/1500.',
-  endedOnRequired: 'Ended on date is required.',
-  endedOnFuture: 'Ended on date cannot be in the future.',
-  endedOnTooOld: 'Ended on date cannot be before 01/01/1500.',
-  endedOnBeforeJoined: 'Ended on date cannot be before the joined on date.',
+  joinedOnRequired: 'Start date is required.',
+  joinedOnFuture: 'Start date cannot be in the future.',
+  joinedOnTooOld: 'Start date cannot be before 01/01/1500.',
+  endedOnRequired: 'End date is required.',
+  endedOnFuture: 'End date cannot be in the future.',
+  endedOnTooOld: 'End date cannot be before 01/01/1500.',
+  endedOnBeforeJoined: 'End date cannot be before the start date.',
   notesTooLong: 'Notes are too long.',
   notesHtml: 'Notes must not contain HTML tags.',
 } as const)
@@ -42,7 +42,7 @@ export const leadershipDateError = (value: string, futureMessage: string, tooOld
   return value < LEADERSHIP_MIN_DATE ? tooOldMessage : ''
 }
 
-/** The date rule of an optional Joined On on the diocese details form (the office holder changed): not in the future, not before 1500. */
+/** The date rule of an optional Start Date on the diocese details form (the office holder changed): not in the future, not before 1500. */
 export const joinedOnError = (value: string): string => leadershipDateError(value, LEADERSHIP_MESSAGES.joinedOnFuture, LEADERSHIP_MESSAGES.joinedOnTooOld)
 
 /** The schema of the leadership history dialog for one mode (every field is text; `toLeadershipInput` of the module turns it into the API body). */

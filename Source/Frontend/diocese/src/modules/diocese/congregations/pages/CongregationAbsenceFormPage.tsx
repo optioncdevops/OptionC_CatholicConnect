@@ -125,9 +125,9 @@ function AbsenceForm({ kind, target, options, member, absence }: AbsenceFormProp
 
         <FormSection id="sectionAbsenceDates" title="Dates And Notes">
           <FormGrid cols={3}>
-            <FormTextField id="dtpAbsenceStartDate" control={control} name="startDate" label="Start Date" type="date" wideYearRange required placeholder="Select start date" />
-            <FormTextField id="dtpAbsenceExpectedReturnDate" control={control} name="expectedReturnDate" label="Expected Return Date" type="date" wideYearRange placeholder="Select expected return date" />
-            <FormTextField id="dtpAbsenceReturnDate" control={control} name="returnDate" label="Return Date" type="date" wideYearRange placeholder="Select return date" />
+            <FormTextField id="dtpAbsenceStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" />
+            <FormTextField id="dtpAbsenceExpectedReturnDate" control={control} name="expectedReturnDate" label="Expected Return Date" type="date" placeholder="Select expected return date" />
+            <FormTextField id="dtpAbsenceReturnDate" control={control} name="returnDate" label="Return Date" type="date" placeholder="Select return date" />
           </FormGrid>
         </FormSection>
 

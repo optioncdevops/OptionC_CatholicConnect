@@ -99,8 +99,8 @@ export default function VicariateFormPage() {
             </Show>
             <FormTextField id="txtName" control={control} name="name" label="Deanery Name" required autoFocus={!(showCode && !isEdit)} placeholder="Enter Deanery Name" maxLength={VICARIATE_FIELD_LIMITS.name} />
             <FormSelect id="ddlVicarForane" control={control} name="vicarId" label="Vicar Forane" required placeholder="Select Vicar Forane" options={toVicarOptions(vicars)} />
-            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" wideYearRange required placeholder="Select Start Date" max={today} />
-            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" wideYearRange required placeholder="Select Establishment Date" max={today} />
+            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" max={today} />
+            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" max={today} />
           </FormGrid>
         </FormSection>
 

@@ -142,7 +142,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={RELIGIOUS_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={RELIGIOUS_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtLastName" name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={RELIGIOUS_FIELD_LIMITS.name} />
-            <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" wideYearRange required placeholder="Select date of birth" max={today} />
+            <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" required placeholder="Select date of birth" max={today} />
             <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required={rules.bloodGroupRequired} placeholder="Select blood group" options={options.data.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
             <Show when={RELIGIOUS_CHOOSES_PARISH}>
               <FormSelect control={control} id="ddlParish" name="parishId" label="Name Of Parish" required={rules.parishRequired} placeholder="Select name of parish" options={options.data.parishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />

@@ -113,7 +113,7 @@ function CongregationAddForm({ kind }: { kind: CongregationKindConfig }) {
               loading={masters.isFetching}
             />
             <FormSelect id="ddlProvince" control={control} name="provinceId" label="Province" placeholder="Select province" options={provinceOptions} loading={provinces.isFetching} disabled={!congregationId} />
-            <FormTextField id="dtpArrivedOn" control={control} name="arrivedOn" label="Arrived On" type="date" wideYearRange placeholder="Select arrived on" max={today} autoFocus />
+            <FormTextField id="dtpArrivedOn" control={control} name="arrivedOn" label="Arrived On" type="date" placeholder="Select arrived on" max={today} autoFocus />
           </FormGrid>
         </FormSection>
 
@@ -189,18 +189,18 @@ function CongregationEditForm({ kind, presence, fromList }: { kind: Congregation
           <FormGrid cols={3}>
             <InputField id="txtCongregation" label="Congregation" value={presence.abbreviation ? `${presence.congregationName} (${presence.abbreviation})` : presence.congregationName} readOnly disabled />
             <FormSelect id="ddlProvince" control={control} name="provinceId" label="Province" placeholder="Select province" clearable options={provinceOptions} loading={provinces.isFetching} />
-            <FormTextField id="dtpArrivedOn" control={control} name="arrivedOn" label="Arrived On" type="date" wideYearRange placeholder="Select arrived on" max={today} autoFocus />
+            <FormTextField id="dtpArrivedOn" control={control} name="arrivedOn" label="Arrived On" type="date" placeholder="Select arrived on" max={today} autoFocus />
             <FormSelect id="ddlStatus" control={control} name="status" label="Status" required placeholder="Select status" options={[...PRESENCE_STATUS_OPTIONS]} />
             <Show when={status === PRESENCE_STATUS_WITHDRAWN_VALUE}>
-              <FormTextField id="dtpWithdrawnOn" control={control} name="withdrawnOn" label="Withdrawn On" type="date" wideYearRange required placeholder="Select withdrawn on" max={today} />
+              <FormTextField id="dtpWithdrawnOn" control={control} name="withdrawnOn" label="Withdrawn On" type="date" required placeholder="Select withdrawn on" max={today} />
             </Show>
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionCongregationAgreement" title="Agreement">
           <FormGrid cols={3}>
-            <FormTextField id="dtpAgreementSignedOn" control={control} name="agreementSignedOn" label="Agreement Signed On" type="date" wideYearRange placeholder="Select agreement signed on" />
-            <FormTextField id="dtpAgreementValidTo" control={control} name="agreementValidTo" label="Agreement Valid To" type="date" wideYearRange placeholder="Select agreement valid to" />
+            <FormTextField id="dtpAgreementSignedOn" control={control} name="agreementSignedOn" label="Agreement Signed On" type="date" placeholder="Select agreement signed on" />
+            <FormTextField id="dtpAgreementValidTo" control={control} name="agreementValidTo" label="Agreement Valid To" type="date" placeholder="Select agreement valid to" />
           </FormGrid>
         </FormSection>
 

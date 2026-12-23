@@ -40,14 +40,14 @@ export function LeadershipHistoryCard({ pageTitle, onEdit, onDelete }: Leadershi
     { id: 'name', header: 'Name', accessorKey: 'personName', enableSorting: false },
     {
       id: 'joinedOn',
-      header: 'Joined On',
+      header: 'Start Date',
       enableSorting: false,
       accessorFn: (row) => (row.startDate ? formatDate(row.startDate) : 'Not recorded'),
       cell: ({ row }) => (row.original.startDate ? formatDate(row.original.startDate) : <Text as="span" tone="muted">Not recorded</Text>),
     },
     {
       id: 'endedOn',
-      header: 'Ended On',
+      header: 'End Date',
       enableSorting: false,
       accessorFn: (row) => (row.isCurrent ? 'Current' : formatDate(row.endDate)),
       cell: ({ row }) => (row.original.isCurrent ? <Badge tone="success" dot>Current</Badge> : formatDate(row.original.endDate)),

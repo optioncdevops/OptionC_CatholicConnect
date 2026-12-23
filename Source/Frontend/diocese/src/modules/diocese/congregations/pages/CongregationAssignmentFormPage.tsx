@@ -209,10 +209,10 @@ function AssignmentForm({ kind, target, member, assignment }: AssignmentFormProp
             <Show when={!isInstitution && roleId === ROLE_OTHER_VALUE}>
               <FormTextField id="txtAssignmentRoleNote" control={control} name="roleNote" label="Role Note" required placeholder="Enter role note" maxLength={CONGREGATION_ASSIGNMENT_LIMITS.roleNote} />
             </Show>
-            <FormTextField id="dtpAssignmentStartDate" control={control} name="startDate" label="Start Date" type="date" wideYearRange required autoFocus placeholder="Select start date" />
+            <FormTextField id="dtpAssignmentStartDate" control={control} name="startDate" label="Start Date" type="date" required autoFocus placeholder="Select start date" />
             <FormCheckbox fieldAligned id="chkAssignmentTemporary" control={control} name="isTemporary" label="Temporary" />
             <Show when={isTemporary}>
-              <FormTextField id="dtpAssignmentExpectedEndDate" control={control} name="expectedEndDate" label="Expected End Date" type="date" wideYearRange required placeholder="Select expected end date" />
+              <FormTextField id="dtpAssignmentExpectedEndDate" control={control} name="expectedEndDate" label="Expected End Date" type="date" required placeholder="Select expected end date" />
             </Show>
           </FormGrid>
         </FormSection>

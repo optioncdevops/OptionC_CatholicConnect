@@ -29,7 +29,6 @@ import {
   DEFAULT_DATE_FORMAT,
   DATE_PICKER_CONSTRAINT_MESSAGE,
   DATE_PICKER_YEAR_MAX,
-  DATE_PICKER_WIDE_YEAR_MIN,
   DATE_PICKER_YEAR_MIN,
   baseFieldClasses,
   baseFieldShellClasses,
@@ -69,8 +68,6 @@ const CALENDAR_POPUP_TAB_INDEX = -1;
 type DatePickerInnerProps = BasePickerProps & {
   helperText?: string;
   error?: string;
-  /** Opt-in: the years from 1500 to 2100 may be typed (1900 to 2100 by default), a refused year says which years are taken ("Enter a valid date between 1500 and 2100."), and the picker's own message comes before the form's error (which would say "is required" for the empty field). Off by default. */
-  wideYearRange?: boolean;
 };
 
 const DatePickerInner: React.FC<DatePickerInnerProps> = ({
@@ -100,7 +97,6 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
   infoTooltip,
   helperText,
   error,
-  wideYearRange = false,
   readOnly,
   tabIndex,
 }) => {
@@ -350,17 +346,6 @@ const DatePickerInner: React.FC<DatePickerInnerProps> = ({
     // date: the form refuses to save while the field is marked (`data-entry-invalid`), instead of dropping the entry and saving without it.
     if (!parsed.ok || parsed.date.getFullYear() < DATE_PICKER_YEAR_MIN || parsed.date.getFullYear() > DATE_PICKER_YEAR_MAX) {
       setLocalError(`${label} Is Invalid. Use ${effectiveDisplayFormat}.`);
-      clearCommittedValue();
-      return;
-    }
-
-    // A readable date with a year outside the years a form takes: a field that asks for it (`wideYearRange`) takes the years from 1500 (a founding or an office date of a
-    // diocese) and says which years it takes; any other field keeps 1900 to 2100 and its own message.
-    const earliestYear = wideYearRange ? DATE_PICKER_WIDE_YEAR_MIN : DATE_PICKER_YEAR_MIN;
-    if (parsed.date.getFullYear() < earliestYear || parsed.date.getFullYear() > DATE_PICKER_YEAR_MAX) {
-      setLocalError(wideYearRange
-        ? `Enter a valid date between ${String(earliestYear)} and ${String(DATE_PICKER_YEAR_MAX)}.`
-        : usesDmyMask ? DATE_PICKER_INVALID_MESSAGE : `Enter a valid date in ${effectiveDisplayFormat} format.`);
       clearCommittedValue();
       return;
     }
@@ -1015,8 +1000,6 @@ export interface DatePickerProps<
   rules?: RegisterOptions<TFieldValues>;
   helperText?: string;
   error?: string;
-  /** Opt-in: see `DatePickerInnerProps.wideYearRange`. */
-  wideYearRange?: boolean;
 }
 
 const DatePickerComponent = <TFieldValues extends FieldValues = FieldValues>({

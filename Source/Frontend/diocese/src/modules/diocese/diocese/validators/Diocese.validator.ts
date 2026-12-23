@@ -108,7 +108,7 @@ const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 
 const optionalText = (max: number, tooLong: string, htmlMessage: string) => z.string().trim().max(max, tooLong).refine((value) => !containsHtmlTag(value), htmlMessage)
 
-/** A Joined On of an office whose holder changed: optional here (the form shows it only then), not in the future, not before 1500; the message is the one of the rule. */
+/** A Start Date of an office whose holder changed: optional here (the form shows it only then), not in the future, not before 1500; the message is the one of the rule. */
 const joinedOnText = z.string().superRefine((value, ctx) => {
   const message = joinedOnError(value)
   if (message !== '') ctx.addIssue({ code: 'custom', message })

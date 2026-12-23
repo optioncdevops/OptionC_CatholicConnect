@@ -113,8 +113,8 @@ function DocumentUploadForm({ kind, target }: { kind: CongregationKindConfig; ta
             <FormTextField id="txtDocumentTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={CONGREGATION_DETAIL_LIMITS.documentTitle} />
             <FormSelect id="ddlDocumentHouse" control={control} name="houseId" label="House" placeholder="Select house" clearable options={toLookupOptions(houses.data?.houses ?? [])} loading={houses.isFetching}
               actionButton={canWrite && canWriteHouses ? <QuickAddButton id="ibtnAddDocumentHouse" label="Add House" onClick={() => { setHouseAddOpen(true) }} disabled={isSubmitting} /> : undefined} />
-            <FormTextField id="dtpDocumentDate" control={control} name="documentDate" label="Document Date" type="date" wideYearRange placeholder="Select document date" />
-            <FormTextField id="dtpDocumentValidTo" control={control} name="validTo" label="Valid To" type="date" wideYearRange placeholder="Select valid to" />
+            <FormTextField id="dtpDocumentDate" control={control} name="documentDate" label="Document Date" type="date" placeholder="Select document date" />
+            <FormTextField id="dtpDocumentValidTo" control={control} name="validTo" label="Valid To" type="date" placeholder="Select valid to" />
           </FormGrid>
           <FileDropzone
             id="fileCongregationDocument"

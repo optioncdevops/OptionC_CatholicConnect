@@ -76,7 +76,7 @@ export default function DioceseFormPage() {
     const chosen = allValues[role.field] ?? ''
     return chosen !== '' && chosen !== idToText(profile.data?.[role.field])
   })
-  /** The Joined On values to correct now: today for an office that just changed and has none, a blank for an office that is back to the saved person. */
+  /** The Start Date values to correct now: today for an office that just changed and has none, a blank for an office that is back to the saved person. */
   const joinedOnFixes = LEADERSHIP_ROLES.flatMap((role, index) => {
     const joinedOn = allValues[role.joinedOnField] ?? ''
     if (changedOffice[index] && joinedOn === '') return [{ field: role.joinedOnField, value: today }]
@@ -182,8 +182,8 @@ export default function DioceseFormPage() {
             <FormGrid cols={4}>
               <FormTextField id="txtCode" control={control} name="code" label="Diocese Id" placeholder="Assigned By The System" disabled />
               <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter Diocese Name" maxLength={DIOCESE_FIELD_LIMITS.name} />
-              <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" wideYearRange required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} />
-              <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" wideYearRange required placeholder="Select Establishment Date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} />
+              <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select Establishment Date" hint="Format: MM/DD/YYYY" max={today} />
               <FormSpan>
                 <FormTextarea id="txtMotto" control={control} name="motto" label="Motto" placeholder="Enter Motto" rows={3} maxLength={DIOCESE_FIELD_LIMITS.motto} showCount />
               </FormSpan>
@@ -199,10 +199,10 @@ export default function DioceseFormPage() {
             </FormGrid>
             <Show when={changedOffice.some(Boolean)}>
               <FormGrid cols={4}>
-                <Stack>{changedOffice[0] ? <FormTextField id="dtpBishopJoinedOn" control={control} name="bishopJoinedOn" label="Joined On" type="date" wideYearRange required placeholder="Select Joined On" hint="Format: MM/DD/YYYY" max={today} /> : null}</Stack>
-                <Stack>{changedOffice[1] ? <FormTextField id="dtpBishopSecretaryJoinedOn" control={control} name="bishopSecretaryJoinedOn" label="Joined On" type="date" wideYearRange required placeholder="Select Joined On" hint="Format: MM/DD/YYYY" max={today} /> : null}</Stack>
-                <Stack>{changedOffice[2] ? <FormTextField id="dtpVicarGeneralJoinedOn" control={control} name="vicarGeneralJoinedOn" label="Joined On" type="date" wideYearRange required placeholder="Select Joined On" hint="Format: MM/DD/YYYY" max={today} /> : null}</Stack>
-                <Stack>{changedOffice[3] ? <FormTextField id="dtpAdministratorJoinedOn" control={control} name="administratorJoinedOn" label="Joined On" type="date" wideYearRange required placeholder="Select Joined On" hint="Format: MM/DD/YYYY" max={today} /> : null}</Stack>
+                <Stack>{changedOffice[0] ? <FormTextField id="dtpBishopJoinedOn" control={control} name="bishopJoinedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} /> : null}</Stack>
+                <Stack>{changedOffice[1] ? <FormTextField id="dtpBishopSecretaryJoinedOn" control={control} name="bishopSecretaryJoinedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} /> : null}</Stack>
+                <Stack>{changedOffice[2] ? <FormTextField id="dtpVicarGeneralJoinedOn" control={control} name="vicarGeneralJoinedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} /> : null}</Stack>
+                <Stack>{changedOffice[3] ? <FormTextField id="dtpAdministratorJoinedOn" control={control} name="administratorJoinedOn" label="Start Date" type="date" required placeholder="Select Start Date" hint="Format: MM/DD/YYYY" max={today} /> : null}</Stack>
               </FormGrid>
             </Show>
             <LeadershipHistoryCard pageTitle={PAGE_TITLE} onEdit={access.canWrite ? (row) => { setHistoryDialog({ row }) } : undefined} onDelete={access.canWrite ? setHistoryToDelete : undefined} />

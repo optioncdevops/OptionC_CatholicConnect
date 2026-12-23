@@ -86,7 +86,7 @@ function ActivityForm({ target }: { target: ActivityLocationState }) {
             <FormSpan>
               <FormTextField id="txtActivityTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={ACTIVITY_FIELD_LIMITS.title} />
             </FormSpan>
-            <FormTextField id="dtpActivityDate" control={control} name="startDate" label="Date" type="date" wideYearRange required placeholder="Select date" min={establishedOn || undefined} />
+            <FormTextField id="dtpActivityDate" control={control} name="startDate" label="Date" type="date" required placeholder="Select date" min={establishedOn || undefined} />
             <FormTextField id="dtpActivityStartTime" control={control} name="startTime" label="Start Time" type="time" required placeholder="Select start time" />
             <FormSelect id="ddlActivityStatus" control={control} name="status" label="Status" required placeholder="Select status" options={[...ACTIVITY_STATUS_OPTIONS]} />
             <FormTextField id="txtActivitySponsoredBy" control={control} name="sponsoredBy" label="Sponsored By" placeholder="Enter sponsor" maxLength={ACTIVITY_FIELD_LIMITS.sponsoredBy} />

@@ -24,7 +24,7 @@ export interface LeadershipHistoryDialogProps {
 
 /**
  * The dialog of one leadership history row: Add Previous Holder (office, name, both dates, notes) or Edit. A past holder can change everything but the office; the current holder
- * shows the name read only and takes only the Joined On date (blank = not recorded) and the notes. It is mounted only while open, so it always starts from the row being edited.
+ * shows the name read only and takes only the Start Date (blank = not recorded) and the notes. It is mounted only while open, so it always starts from the row being edited.
  */
 export function LeadershipHistoryDialog({ row, roleKind, pageTitle, onClose }: LeadershipHistoryDialogProps) {
   //#region Hooks
@@ -88,9 +88,9 @@ export function LeadershipHistoryDialog({ row, roleKind, pageTitle, onClose }: L
         <FormGrid cols={2}>
           <FormSelect id="ddlLeadershipRole" control={control} name="roleKind" label="Role" required placeholder="Select role" options={LEADERSHIP_ROLE_OPTIONS} disabled={row !== undefined || roleKind !== undefined} />
           <FormTextField id="txtLeadershipName" control={control} name="personName" label="Name" required={mode !== 'current'} disabled={mode === 'current'} autoFocus={mode !== 'current'} placeholder="Enter name" maxLength={LEADERSHIP_FIELD_LIMITS.name} />
-          <FormTextField id="dtpLeadershipJoinedOn" control={control} name="startDate" label="Joined On" type="date" wideYearRange required={mode !== 'current'} autoFocus={mode === 'current'} placeholder="Select joined on" hint="Format: MM/DD/YYYY" min={LEADERSHIP_MIN_DATE} max={today} />
+          <FormTextField id="dtpLeadershipJoinedOn" control={control} name="startDate" label="Start Date" type="date" required={mode !== 'current'} autoFocus={mode === 'current'} placeholder="Select start date" hint="Format: MM/DD/YYYY" min={LEADERSHIP_MIN_DATE} max={today} />
           {mode === 'current' ? null : (
-            <FormTextField id="dtpLeadershipEndedOn" control={control} name="endDate" label="Ended On" type="date" wideYearRange required placeholder="Select ended on" hint="Format: MM/DD/YYYY" min={startDate === '' ? LEADERSHIP_MIN_DATE : startDate} max={today} />
+            <FormTextField id="dtpLeadershipEndedOn" control={control} name="endDate" label="End Date" type="date" required placeholder="Select end date" hint="Format: MM/DD/YYYY" min={startDate === '' ? LEADERSHIP_MIN_DATE : startDate} max={today} />
           )}
           <FormSpan>
             <FormTextarea id="txtaLeadershipNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={LEADERSHIP_FIELD_LIMITS.notes} />

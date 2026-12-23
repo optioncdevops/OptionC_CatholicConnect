@@ -59,7 +59,7 @@ export function EndSupportingParishModal({ link, pageTitle, onClose }: EndSuppor
     >
       <Stack gap={3}>
         <Text id="txtEndSupportingParishName">{link.parishName}</Text>
-        <FormTextField id="dtpSupportEndedOn" control={control} name="endedOn" label="Ended On" type="date" wideYearRange required autoFocus placeholder="Select ended on" min={startedOn} max={todayIsoDate()} />
+        <FormTextField id="dtpSupportEndedOn" control={control} name="endedOn" label="Ended On" type="date" required autoFocus placeholder="Select ended on" min={startedOn} max={todayIsoDate()} />
       </Stack>
     </Modal>
   )
