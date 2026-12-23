@@ -102,9 +102,9 @@ function HouseForm({ kind, target, existing }: HouseFormProps) {
             <FormTextField id="txtHouseName" control={control} name="name" label="House Name" required autoFocus placeholder="Enter house name" maxLength={CONGREGATION_DETAIL_LIMITS.houseName} />
             <FormSelect id="ddlHouseType" control={control} name="houseTypeId" label="House Type" required placeholder="Select house type" options={houseTypeOptions} loading={options.isFetching} />
             <FormSelect id="ddlHouseParish" control={control} name="parishId" label="Parish" placeholder="Select parish" clearable options={parishOptions} onSearch={setParishSearch} loading={parishes.isFetching} />
-            <FormTextField id="dtpBishopConsentOn" control={control} name="bishopConsentOn" label="Bishop Consent On" type="date" explainYearRange placeholder="Select bishop consent on" max={today} />
-            <FormTextField id="dtpEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" explainYearRange placeholder="Select established on" max={today} />
-            <FormTextField id="dtpClosedOn" control={control} name="closedOn" label="Closed On" type="date" explainYearRange placeholder="Select closed on" />
+            <FormTextField id="dtpBishopConsentOn" control={control} name="bishopConsentOn" label="Bishop Consent On" type="date" wideYearRange placeholder="Select bishop consent on" max={today} />
+            <FormTextField id="dtpEstablishedOn" control={control} name="establishedOn" label="Established On" type="date" wideYearRange placeholder="Select established on" max={today} />
+            <FormTextField id="dtpClosedOn" control={control} name="closedOn" label="Closed On" type="date" wideYearRange placeholder="Select closed on" />
           </FormGrid>
           <FormCheckbox fieldAligned id="chkHouseActive" control={control} name="isActive" label="Active" />
         </FormSection>

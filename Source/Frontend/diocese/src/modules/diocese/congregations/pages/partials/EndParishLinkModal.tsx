@@ -60,7 +60,7 @@ export function EndParishLinkModal({ kind, link, onClose }: EndParishLinkModalPr
     >
       <Stack gap={3}>
         <Text id="txtEndParishName">{link.parishName}</Text>
-        <FormTextField id="dtpLinkEndedOn" control={control} name="endedOn" label="Ended On" type="date" explainYearRange required autoFocus placeholder="Select ended on" min={startedOn} />
+        <FormTextField id="dtpLinkEndedOn" control={control} name="endedOn" label="Ended On" type="date" wideYearRange required autoFocus placeholder="Select ended on" min={startedOn} />
       </Stack>
     </Modal>
   )

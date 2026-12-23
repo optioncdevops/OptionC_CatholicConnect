@@ -280,6 +280,57 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Validation: institute identifier missing.</summary>
         public const string InstituteIdRequired = "Institute Is Required.";
 
+        /// <summary>Validation: the office of a leadership history row is not one of the four offices.</summary>
+        public const string LeadershipRoleInvalid = "Select A Valid Office.";
+
+        /// <summary>Validation: the name of a past holder is missing.</summary>
+        public const string LeadershipNameRequired = "Name Is Required.";
+
+        /// <summary>Validation: the name of a past holder is longer than the column.</summary>
+        public const string LeadershipNameTooLong = "Name Is Too Long.";
+
+        /// <summary>Validation: the joined on date of a past holder is missing.</summary>
+        public const string LeadershipJoinedOnRequired = "Joined On Date Is Required.";
+
+        /// <summary>Validation: a joined on date (history row or Diocese Details form) is in the future.</summary>
+        public const string LeadershipJoinedOnInFuture = "Joined On Date Cannot Be In The Future.";
+
+        /// <summary>Validation: a joined on date (history row or Diocese Details form) is before 1 January 1500.</summary>
+        public const string LeadershipJoinedOnTooEarly = "Joined On Date Cannot Be Before 1500.";
+
+        /// <summary>Validation: the ended on date of a past holder is missing.</summary>
+        public const string LeadershipEndedOnRequired = "Ended On Date Is Required.";
+
+        /// <summary>Validation: the ended on date is in the future.</summary>
+        public const string LeadershipEndedOnInFuture = "Ended On Date Cannot Be In The Future.";
+
+        /// <summary>Validation: the ended on date is before 1 January 1500.</summary>
+        public const string LeadershipEndedOnTooEarly = "Ended On Date Cannot Be Before 1500.";
+
+        /// <summary>Validation: the ended on date is before the joined on date.</summary>
+        public const string LeadershipEndedOnBeforeJoinedOn = "Ended On Date Cannot Be Before The Joined On Date.";
+
+        /// <summary>Validation: the notes are longer than the column.</summary>
+        public const string LeadershipNotesTooLong = "Notes Are Too Long.";
+
+        /// <summary>Validation: the identifier of a leadership history row is missing.</summary>
+        public const string LeadershipIdRequired = "Leadership Record Is Required.";
+
+        /// <summary>The procedure refused the dates of a history row (the end before the start, or a past row without both dates): UnprocessableEntity.</summary>
+        public const string LeadershipDatesInvalid = "The Ended On Date Cannot Be Before The Joined On Date, And A Past Holder Needs Both Dates.";
+
+        /// <summary>The period of a history row overlaps another holder of the same office: Conflict.</summary>
+        public const string LeadershipPeriodOverlaps = "This Period Overlaps Another Holder Of The Same Office.";
+
+        /// <summary>The current holder row accepts only its joined on date and notes: UnprocessableEntity.</summary>
+        public const string LeadershipCurrentHolderEdit = "The Current Holder Is Changed On The Diocese Details Form. Only Its Joined On Date And Notes Can Be Edited.";
+
+        /// <summary>The current holder row cannot be deleted: UnprocessableEntity.</summary>
+        public const string LeadershipCurrentHolderDelete = "The Current Holder Cannot Be Deleted.";
+
+        /// <summary>The Diocese Details save: a joined on date of a changed holder conflicts with the history of that office: Conflict.</summary>
+        public const string DioceseJoinedOnConflict = "The Joined On Date Conflicts With The History Of That Office: It Is Before The Previous Holder Started Or Inside Another Holder's Period.";
+
         /// <summary>A parish (or a mission parish of the Parish portal, a dbo.Parish row too) with the same code exists in the diocese.</summary>
         public const string ParishCodeExists = "A Parish With This Id Already Exists.";
 
@@ -1616,6 +1667,18 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Deleting an institute failed with an exception.</summary>
         public const string DeleteInstituteFailed = "Error while deleting institute {InstituteId}";
+
+        /// <summary>Loading the leadership history failed with an exception.</summary>
+        public const string GetDioceseLeadershipFailed = "Error while loading the leadership history of diocese {DioceseId}";
+
+        /// <summary>Adding a past holder to the leadership history failed with an exception.</summary>
+        public const string SaveDioceseLeadershipFailed = "Error while adding a past holder to the leadership history of diocese {DioceseId}";
+
+        /// <summary>Updating a leadership history row failed with an exception.</summary>
+        public const string UpdateDioceseLeadershipFailed = "Error while updating leadership history row {LeadershipId}";
+
+        /// <summary>Deleting a leadership history row failed with an exception.</summary>
+        public const string DeleteDioceseLeadershipFailed = "Error while deleting leadership history row {LeadershipId}";
 
         /// <summary>Loading the parish list failed with an exception.</summary>
         public const string GetParishesFailed = "Error while loading the parishes of diocese {DioceseId}";

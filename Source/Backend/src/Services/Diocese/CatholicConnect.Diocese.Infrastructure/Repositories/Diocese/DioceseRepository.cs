@@ -99,6 +99,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Diocese
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: DioceseLimits.WebsiteMaxLength);
             parameters.Add(Params.Common.History, input.History, DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String, size: SqlSize.Max);
+            parameters.Add(Params.Diocese.BishopJoinedOn, input.BishopJoinedOn, DbType.Date);
+            parameters.Add(Params.Diocese.BishopSecretaryJoinedOn, input.BishopSecretaryJoinedOn, DbType.Date);
+            parameters.Add(Params.Diocese.VicarGeneralJoinedOn, input.VicarGeneralJoinedOn, DbType.Date);
+            parameters.Add(Params.Diocese.AdministratorJoinedOn, input.AdministratorJoinedOn, DbType.Date);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             int status = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.DioceseUpdateProfile, parameters, CommandType.StoredProcedure);
             return (DioceseUpdateStatus)status;

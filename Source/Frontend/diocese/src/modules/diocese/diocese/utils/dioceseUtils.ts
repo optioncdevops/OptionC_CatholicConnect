@@ -1,7 +1,7 @@
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { digitsOnly, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { DioceseFormValues, DioceseInput, DioceseProfile, LookupOption } from '../types/Diocese.types'
+import type { DioceseFormValues, DioceseInput, DioceseLeadershipInput, DioceseLeadershipRow, DioceseProfile, LeadershipFormValues, LookupOption } from '../types/Diocese.types'
 import { LANDLINE_DEFAULT_COUNTRY_CODE } from '../validators/Diocese.validator'
 
 /** The landline as the form shows it: a number of the United States (or of a record without a code) as `(999) 999-9999`, any other number as its digits. */
@@ -50,6 +50,10 @@ export const toFormValues = (profile: DioceseProfile): DioceseFormValues => ({
   bishopSecretaryId: idToText(profile.bishopSecretaryId),
   vicarGeneralId: idToText(profile.vicarGeneralId),
   administratorId: idToText(profile.administratorId),
+  bishopJoinedOn: '',
+  bishopSecretaryJoinedOn: '',
+  vicarGeneralJoinedOn: '',
+  administratorJoinedOn: '',
   startedOn: isoDatePart(profile.startedOn),
   establishedOn: isoDatePart(profile.establishedOn),
   addressLine1: profile.addressLine1 ?? '',
@@ -76,6 +80,10 @@ export const toInput = (v: DioceseFormValues): DioceseInput => ({
   bishopSecretaryId: toPositiveInt(v.bishopSecretaryId) ?? null,
   vicarGeneralId: toPositiveInt(v.vicarGeneralId) ?? null,
   administratorId: toPositiveInt(v.administratorId) ?? null,
+  bishopJoinedOn: emptyToUndefined(v.bishopJoinedOn),
+  bishopSecretaryJoinedOn: emptyToUndefined(v.bishopSecretaryJoinedOn),
+  vicarGeneralJoinedOn: emptyToUndefined(v.vicarGeneralJoinedOn),
+  administratorJoinedOn: emptyToUndefined(v.administratorJoinedOn),
   startedOn: v.startedOn,
   establishedOn: v.establishedOn,
   addressLine1: v.addressLine1.trim(),
@@ -93,3 +101,36 @@ export const toInput = (v: DioceseFormValues): DioceseInput => ({
   history: emptyToUndefined(v.history) ?? null,
   notes: emptyToUndefined(v.notes) ?? null,
 })
+
+/** The four offices of the leadership history (`RoleKind` of the API) and the form field that holds the current holder of each. */
+export const LEADERSHIP_ROLES = Object.freeze([
+  { value: '1', label: 'Bishop', field: 'bishopId', joinedOnField: 'bishopJoinedOn' },
+  { value: '2', label: "Bishop's Secretary", field: 'bishopSecretaryId', joinedOnField: 'bishopSecretaryJoinedOn' },
+  { value: '3', label: 'Vicar General', field: 'vicarGeneralId', joinedOnField: 'vicarGeneralJoinedOn' },
+  { value: '4', label: 'Administrator', field: 'administratorId', joinedOnField: 'administratorJoinedOn' },
+] as const)
+
+/** The role choices of the history dialog (value and label only). */
+export const LEADERSHIP_ROLE_OPTIONS = LEADERSHIP_ROLES.map((role) => ({ value: role.value, label: role.label }))
+
+/** The label of an office by its `RoleKind`; an empty text for an unknown kind. */
+export const leadershipRoleLabel = (roleKind: number): string => LEADERSHIP_ROLES.find((role) => role.value === String(roleKind))?.label ?? ''
+
+/** Fills the history dialog: empty for a new past holder (with the office already chosen when it was opened from an office's Add button), else from the row. */
+export const toLeadershipFormValues = (row?: DioceseLeadershipRow, roleKind?: string): LeadershipFormValues => ({
+  roleKind: row ? idToText(row.roleKind) : roleKind ?? '',
+  personName: row?.personName ?? '',
+  startDate: isoDatePart(row?.startDate),
+  endDate: isoDatePart(row?.endDate),
+  notes: row?.notes ?? '',
+})
+
+/**
+ * The body of a history add (no `row`) or update. The current holder sends its name unchanged, only the start date (blank = not recorded) and the notes, and no end date.
+ */
+export const toLeadershipInput = (v: LeadershipFormValues, row?: DioceseLeadershipRow): DioceseLeadershipInput => {
+  const notes = emptyToUndefined(v.notes) ?? null
+  if (row?.isCurrent) return { id: row.id, personName: row.personName, startDate: emptyToUndefined(v.startDate) ?? null, endDate: null, notes }
+  const body = { personName: v.personName.trim(), startDate: v.startDate, endDate: v.endDate, notes }
+  return row ? { id: row.id, ...body } : { roleKind: toPositiveInt(v.roleKind) ?? 0, ...body }
+}

@@ -63,7 +63,7 @@ export function CloseInstitutionModal({ institution, pageTitle, onClose }: Close
     >
       <Stack gap={3}>
         <Text id="txtCloseInstitutionName">{institution.name} stays in the register as closed and can be reopened later.</Text>
-        <FormTextField id="dtpInstitutionClosedOn" control={control} name="closedOn" label="Closed On" type="date" explainYearRange required autoFocus placeholder="Select closed on" min={establishedOn || undefined} max={todayIsoDate()} />
+        <FormTextField id="dtpInstitutionClosedOn" control={control} name="closedOn" label="Closed On" type="date" wideYearRange required autoFocus placeholder="Select closed on" min={establishedOn || undefined} max={todayIsoDate()} />
         <FormTextarea id="txtaInstitutionClosedReason" control={control} name="closedReason" label="Reason" placeholder="Enter reason" maxLength={INSTITUTION_FIELD_LIMITS.closedReason} />
       </Stack>
     </Modal>

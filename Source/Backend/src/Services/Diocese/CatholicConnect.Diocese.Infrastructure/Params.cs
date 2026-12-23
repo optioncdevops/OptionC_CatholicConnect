@@ -391,6 +391,36 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The fax number.</summary>
             public const string Fax = "@Fax";
 
+            /// <summary>The date the new bishop joined; used only when the bishop changed.</summary>
+            public const string BishopJoinedOn = "@BishopJoinedOn";
+
+            /// <summary>The date the new bishop's secretary joined; used only when the secretary changed.</summary>
+            public const string BishopSecretaryJoinedOn = "@BishopSecretaryJoinedOn";
+
+            /// <summary>The date the new vicar general joined; used only when the vicar general changed.</summary>
+            public const string VicarGeneralJoinedOn = "@VicarGeneralJoinedOn";
+
+            /// <summary>The date the new administrator joined; used only when the administrator changed.</summary>
+            public const string AdministratorJoinedOn = "@AdministratorJoinedOn";
+        }
+
+        /// <summary>
+        /// Parameters of the DioceseLeadershipController procedure (Diocese.usp_DioceseLeadership_Manage, script 944) that no other controller uses.
+        /// The diocese, the identifier, the notes and the user are in <see cref="Common"/>.
+        /// </summary>
+        public static class DioceseLeadership
+        {
+            /// <summary>The office: 1 Bishop, 2 Bishop's Secretary, 3 Vicar General, 4 Administrator (a DioceseLeadershipRole value).</summary>
+            public const string RoleKind = "@RoleKind";
+
+            /// <summary>The name of a past holder.</summary>
+            public const string PersonName = "@PersonName";
+
+            /// <summary>The date the holder joined (date only), or NULL when not recorded.</summary>
+            public const string StartDate = "@StartDate";
+
+            /// <summary>The date the holder ended (date only), or NULL for the current holder.</summary>
+            public const string EndDate = "@EndDate";
         }
 
         /// <summary>

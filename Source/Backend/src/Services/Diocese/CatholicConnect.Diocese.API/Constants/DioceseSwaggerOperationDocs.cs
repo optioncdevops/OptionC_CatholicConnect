@@ -185,6 +185,39 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of DeleteInstitute.</summary>
             public const string DeleteInstituteDescription = "Deletes an institute of the diocese.";
         }
+
+        /// <summary>
+        /// Swagger text of DioceseLeadershipController.
+        /// </summary>
+        public static class DioceseLeadership
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The history of the Bishop, the Bishop's Secretary, the Vicar General and the Administrator of the signed-in user's diocese.";
+
+            /// <summary>Summary of GetDioceseLeadership.</summary>
+            public const string GetDioceseLeadershipSummary = "Get leadership history";
+
+            /// <summary>Description of GetDioceseLeadership.</summary>
+            public const string GetDioceseLeadershipDescription = "Returns every holder of the four offices of the diocese with the dates joined and ended, the current holder first within each office.";
+
+            /// <summary>Summary of SaveDioceseLeadership.</summary>
+            public const string SaveDioceseLeadershipSummary = "Add past holder";
+
+            /// <summary>Description of SaveDioceseLeadership.</summary>
+            public const string SaveDioceseLeadershipDescription = "Adds a past holder of an office to the history; the period must not overlap another holder of the same office.";
+
+            /// <summary>Summary of UpdateDioceseLeadership.</summary>
+            public const string UpdateDioceseLeadershipSummary = "Update leadership history row";
+
+            /// <summary>Description of UpdateDioceseLeadership.</summary>
+            public const string UpdateDioceseLeadershipDescription = "Saves the changes to a history row; the current holder accepts only its joined on date and notes.";
+
+            /// <summary>Summary of DeleteDioceseLeadership.</summary>
+            public const string DeleteDioceseLeadershipSummary = "Delete past holder";
+
+            /// <summary>Description of DeleteDioceseLeadership.</summary>
+            public const string DeleteDioceseLeadershipDescription = "Deletes a past holder from the history; the current holder cannot be deleted.";
+        }
         /// <summary>
         /// Swagger text of ProgramController.
         /// </summary>

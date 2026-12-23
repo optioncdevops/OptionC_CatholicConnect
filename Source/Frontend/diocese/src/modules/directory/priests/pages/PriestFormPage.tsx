@@ -184,7 +184,7 @@ export default function PriestFormPage() {
             <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={PRIEST_FIELD_LIMITS.name} />
             <FormTextField id="txtMiddleName" control={control} name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={PRIEST_FIELD_LIMITS.middleName} />
             <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={PRIEST_FIELD_LIMITS.name} />
-            <FormTextField id="dtpBirthDate" control={control} name="birthDate" label="Date of Birth" type="date" explainYearRange required placeholder="Select date of birth" max={today} />
+            <FormTextField id="dtpBirthDate" control={control} name="birthDate" label="Date of Birth" type="date" wideYearRange required placeholder="Select date of birth" max={today} />
             <FormSelect id="ddlBloodGroup" control={control} name="bloodGroupId" label="Blood Group" required placeholder="Select blood group" options={toSelectOptions(o?.bloodGroups ?? [])} />
             <FormSelect id="ddlRole" control={control} name="roleId" label="Role" required disabled={isEdit} placeholder="Select role" options={toSelectOptions(o?.roles ?? [])} />
             <Show when={!isBishop}>

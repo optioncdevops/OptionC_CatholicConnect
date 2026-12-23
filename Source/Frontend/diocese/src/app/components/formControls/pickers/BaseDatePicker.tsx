@@ -257,6 +257,9 @@ export const DATE_PICKER_INVALID_MESSAGE =
 export const DATE_PICKER_YEAR_MIN = 1900;
 export const DATE_PICKER_YEAR_MAX = 2100;
 
+/** The earliest typed year of a field that opts in with `wideYearRange` (a founding or an office date of a diocese, which can lie in the 1500s). */
+export const DATE_PICKER_WIDE_YEAR_MIN = 1500;
+
 /** Shown when a parsed date violates min/max or custom disabled rules. */
 export const DATE_PICKER_CONSTRAINT_MESSAGE = "Selected date is not available.";
 

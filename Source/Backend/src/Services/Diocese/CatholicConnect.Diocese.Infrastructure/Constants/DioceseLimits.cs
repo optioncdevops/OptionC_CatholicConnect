@@ -36,7 +36,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         public const int NameMaxLength = 250;
 
         /// <summary>Maximum length of the motto.</summary>
-        public const int MottoMaxLength = 50;
+        public const int MottoMaxLength = 255;
 
         /// <summary>Maximum length of an address line.</summary>
         public const int AddressMaxLength = 255;
@@ -174,6 +174,39 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// the server's UTC clock plus this offset, so no user is told that today is in the future.
         /// </summary>
         public const int LatestUtcOffsetHours = 14;
+
+        /// <summary>The earliest year a date of the leadership history may have (the year the date is not allowed to precede).</summary>
+        public const int EarliestYear = 1500;
+    }
+
+    /// <summary>
+    /// The four offices of the diocese leadership history (Diocese.LeadershipHistory.RoleKind); the numbers are stored and never change.
+    /// </summary>
+    public enum DioceseLeadershipRole
+    {
+        /// <summary>The bishop.</summary>
+        Bishop = 1,
+
+        /// <summary>The bishop's secretary.</summary>
+        BishopSecretary = 2,
+
+        /// <summary>The vicar general.</summary>
+        VicarGeneral = 3,
+
+        /// <summary>The administrator.</summary>
+        Administrator = 4
+    }
+
+    /// <summary>
+    /// Field limits of the leadership history; the lengths equal the columns of Diocese.LeadershipHistory.
+    /// </summary>
+    public static class DioceseLeadershipLimits
+    {
+        /// <summary>Maximum length of the name of a past holder.</summary>
+        public const int NameMaxLength = 200;
+
+        /// <summary>Maximum length of the notes of a history row.</summary>
+        public const int NotesMaxLength = 500;
     }
 
     /// <summary>

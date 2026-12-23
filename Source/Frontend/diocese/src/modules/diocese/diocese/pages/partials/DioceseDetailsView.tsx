@@ -3,12 +3,15 @@ import { Fact, Grid, PagePanel, Row, Show, Stack, Text } from '@app/components/l
 import { Button, RichTextView, SecondaryCard, TextLink } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatPhoneDisplay, formatUsPhone, formatUsZip } from '@app/utilities/inputFormat'
+import { LeadershipHistoryCard } from './LeadershipHistoryCard'
 import { toLandlineView, toTelHref } from '../../utils/dioceseUtils'
 import type { DioceseOptions, DioceseProfile, LookupOption } from '../../types/Diocese.types'
 
 export interface DioceseDetailsViewProps {
   profile: DioceseProfile
   options: DioceseOptions
+  /** The page title, the title of the toasts of the leadership history. */
+  pageTitle: string
   /** Whether the user may edit: only then does a value that is not added offer the Add button. */
   canWrite: boolean
   /** Opens the form on the control with this id (the Add button of a value that is not added). */
@@ -29,7 +32,7 @@ const phoneLink = (id: string, text: string): ReactNode => {
  * each showing all the details of that section as a label over its value (Basic Information, Leadership, Address & Contact, History & Notes). Edit on the page header switches the page to the form. In Basic Information and Leadership a value that is not added
  * reads "Not added", with an Add button that opens the form on that field; the email, the phone numbers and the website are links.
  */
-export function DioceseDetailsView({ profile, options, canWrite, onAdd }: DioceseDetailsViewProps) {
+export function DioceseDetailsView({ profile, options, pageTitle, canWrite, onAdd }: DioceseDetailsViewProps) {
   //#region Functions
   const { bishops, priests, countries, states } = options
   /** A value that is not added: "Not added", and the Add button of its field when the user may edit. */
@@ -68,6 +71,8 @@ export function DioceseDetailsView({ profile, options, canWrite, onAdd }: Dioces
           <Fact id="txtAdministrator" label="Administrator" value={nameOf(bishops, profile.administratorId) ?? notAdded('Administrator', 'ddlAdministrator')} />
         </Grid>
       </SecondaryCard>
+
+      <LeadershipHistoryCard pageTitle={pageTitle} />
 
       <SecondaryCard id="cardAddressDetails" title="Address & Contact">
         <Grid cols={4}>

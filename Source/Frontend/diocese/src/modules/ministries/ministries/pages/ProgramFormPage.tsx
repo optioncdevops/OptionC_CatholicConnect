@@ -78,7 +78,7 @@ export default function ProgramFormPage() {
         <FormSection id="sectionProgramInformation" title="Basic Information">
           <FormGrid>
             <FormTextField id="txtProgramName" control={control} name="name" label="Program Name" required autoFocus placeholder="Enter program name" maxLength={PROGRAM_FIELD_LIMITS.name} />
-            <FormTextField id="dtpProgramEstablishedOn" control={control} name="establishedOn" label="Establishment Date" type="date" explainYearRange required placeholder="Select establishment date" max={todayIsoDate()} />
+            <FormTextField id="dtpProgramEstablishedOn" control={control} name="establishedOn" label="Establishment Date" type="date" wideYearRange required placeholder="Select establishment date" max={todayIsoDate()} />
             <FormSelect id="ddlProgramStatus" control={control} name="status" label="Status" required placeholder="Select status" options={[...PROGRAM_STATUS_OPTIONS]} />
           </FormGrid>
         </FormSection>

@@ -52,8 +52,8 @@ export function FormationDialog({ open, row, options, pageTitle, onSave, onClose
         <FormTextField control={control} id="txtFormationInstitution" name="institution" label="Institution" required autoFocus placeholder="Enter institution" maxLength={RELIGIOUS_FIELD_LIMITS.institution} />
         <FormSelect control={control} id="ddlFormationStage" name="formationStageId" label="Stage" required placeholder="Select stage" options={options.formationStages.map((stage) => ({ value: idToText(stage.id), label: stage.name }))} />
         <FormTextField control={control} id="txtHeadOfInstitution" name="headOfInstitution" label="Head Of Institution" required placeholder="Enter head of institution" maxLength={RELIGIOUS_FIELD_LIMITS.headOfInstitution} />
-        <FormTextField control={control} id="dtpFormationDateFrom" name="dateFrom" label="Date From" type="date" explainYearRange required placeholder="Select date from" max={today} />
-        <FormTextField control={control} id="dtpFormationDateTo" name="dateTo" label="Date To" type="date" explainYearRange required placeholder="Select date to" max={today} />
+        <FormTextField control={control} id="dtpFormationDateFrom" name="dateFrom" label="Date From" type="date" wideYearRange required placeholder="Select date from" max={today} />
+        <FormTextField control={control} id="dtpFormationDateTo" name="dateTo" label="Date To" type="date" wideYearRange required placeholder="Select date to" max={today} />
         <FormTextField control={control} id="txtFormationPlace" name="place" label="Name Of The Place" placeholder="Enter name of the place" maxLength={RELIGIOUS_FIELD_LIMITS.formationPlace} />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveFormation" type="submit" variant="primary">Save</Button>

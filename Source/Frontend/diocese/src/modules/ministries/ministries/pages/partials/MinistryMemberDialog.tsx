@@ -85,10 +85,10 @@ export function MinistryMemberDialog({ kind, row, roles, establishedOn, onSave, 
       <Stack gap={3}>
         <FormSelect id="ddlMemberPerson" control={control} name="userId" label="Member" required placeholder="Select member" options={personOptions} onSearch={setSearch} loading={people.isFetching} />
         <FormSelect id="ddlMemberRole" control={control} name="managementRoleId" label="Role" required placeholder="Select role" options={roleOptions} />
-        <FormTextField id="dtpMemberDateFrom" control={control} name="dateFrom" label="Date Of Joining" type="date" explainYearRange required placeholder="Select date of joining" min={establishedOn || undefined} max={today} />
+        <FormTextField id="dtpMemberDateFrom" control={control} name="dateFrom" label="Date Of Joining" type="date" wideYearRange required placeholder="Select date of joining" min={establishedOn || undefined} max={today} />
         <FormSelect id="ddlMemberStatus" control={control} name="status" label="Status" required placeholder="Select status" options={[...MINISTRY_MEMBER_STATUS_OPTIONS]} />
         <Show when={status === MINISTRY_MEMBER_STATUS.exit}>
-          <FormTextField id="dtpMemberDateTo" control={control} name="dateTo" label="Date Of Exit" type="date" explainYearRange required placeholder="Select date of exit" max={today} />
+          <FormTextField id="dtpMemberDateTo" control={control} name="dateTo" label="Date Of Exit" type="date" wideYearRange required placeholder="Select date of exit" max={today} />
         </Show>
       </Stack>
     </Modal>

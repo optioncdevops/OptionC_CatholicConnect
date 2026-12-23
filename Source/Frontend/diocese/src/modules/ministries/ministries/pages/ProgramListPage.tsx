@@ -43,7 +43,7 @@ export default function ProgramListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<ProgramSummary>[]>(() => [
-    { id: 'name', header: 'Program', accessorKey: 'name' },
+    { id: 'name', header: 'Program Name', accessorKey: 'name' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (program) => formatDate(program.establishedOn) },
     {
       id: 'status',

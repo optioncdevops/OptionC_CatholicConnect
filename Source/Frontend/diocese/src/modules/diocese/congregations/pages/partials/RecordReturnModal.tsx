@@ -61,7 +61,7 @@ export function RecordReturnModal({ kind, absence, onClose }: RecordReturnModalP
     >
       <Stack gap={3}>
         <Text id="txtReturnAbsencePlace">{joinFilled([absence.city, absence.countryName])}</Text>
-        <FormTextField id="dtpAbsenceReturn" control={control} name="returnDate" label="Return Date" type="date" explainYearRange required autoFocus placeholder="Select return date" min={startDate} />
+        <FormTextField id="dtpAbsenceReturn" control={control} name="returnDate" label="Return Date" type="date" wideYearRange required autoFocus placeholder="Select return date" min={startDate} />
       </Stack>
     </Modal>
   )

@@ -60,7 +60,7 @@ export function EndAssignmentModal({ kind, assignment, onClose }: EndAssignmentM
     >
       <Stack gap={3}>
         <Text id="txtEndAssignmentPlace">{assignmentPlace(assignment)}</Text>
-        <FormTextField id="dtpAssignmentEndDate" control={control} name="endDate" label="End Date" type="date" explainYearRange required autoFocus placeholder="Select end date" min={startDate} />
+        <FormTextField id="dtpAssignmentEndDate" control={control} name="endDate" label="End Date" type="date" wideYearRange required autoFocus placeholder="Select end date" min={startDate} />
       </Stack>
     </Modal>
   )
