@@ -8,7 +8,7 @@ import { Row, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon, type CardLevel } from '@app/components/ui'
 import { useToggleSavedJob } from '../hooks/useJobSearch'
 import type { JobCard } from '../types/JobSearch.types'
-import { dateText, jobPagePath, salaryText, withinPageSize } from '../utils/jobSearchUtils'
+import { applicationStatusName, applicationStatusTone, dateText, jobPagePath, salaryText, withinPageSize } from '../utils/jobSearchUtils'
 
 /** A date column a list adds after Closing Date (Saved, Viewed). */
 export interface JobCardDateColumn<T extends JobCard> {
@@ -82,7 +82,7 @@ export function JobCardTable<T extends JobCard>({
               <Badge tone="primary">{row.original.employmentTypeName}</Badge>
               <Badge tone="neutral">{row.original.workplaceTypeName}</Badge>
               <Badge tone="neutral">{row.original.categoryName}</Badge>
-              {row.original.hasApplied ? <Badge tone="success" dot>Applied</Badge> : null}
+              {row.original.applicationStatus ? <Badge tone={applicationStatusTone(row.original.applicationStatus)} dot>{applicationStatusName(row.original.applicationStatus)}</Badge> : null}
             </Row>
           </Stack>
         ),

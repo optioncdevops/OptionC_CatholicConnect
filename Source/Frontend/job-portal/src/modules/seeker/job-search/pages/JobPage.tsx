@@ -12,7 +12,7 @@ import { joinFilled, toPascalCase } from '@app/utilities/valueConvert'
 import { EmployerFacts } from '../components/EmployerFacts'
 import { useJobDescriptionFile, useJobDetail, useMarkExternalApplied, useOpenExternalLink, useToggleSavedJob } from '../hooks/useJobSearch'
 import {
-  JOB_SEARCH_PATHS, applicationStatusName, appliesOnWebsite, copyText, descriptionFileName, jobContactFacts, jobDescriptionParts, jobIdFromSearch, jobOverviewFacts, jobPagePath,
+  JOB_SEARCH_PATHS, applicationStatusName, applicationStatusTone, appliesOnWebsite, copyText, descriptionFileName, jobContactFacts, jobDescriptionParts, jobIdFromSearch, jobOverviewFacts, jobPagePath,
   jobShareLink, toEmployerState,
 } from '../utils/jobSearchUtils'
 import { JOB_SEARCH_HINTS, JOB_SEARCH_MESSAGES, isSafeExternalLink } from '../validators/JobSearch.validator'
@@ -158,7 +158,7 @@ export default function JobPage() {
         id="cardJobSummary"
         title={detail.title}
         description={detail.hiringName}
-        actions={applied ? <Badge tone="success" dot>{applicationStatusName(mine.applicationStatus)}</Badge> : null}
+        actions={applied ? <Badge tone={applicationStatusTone(mine.applicationStatus)} dot>{applicationStatusName(mine.applicationStatus)}</Badge> : null}
         footer={
           <Row gap={2} wrap>
             <Show when={!website && !applied}>

@@ -25,7 +25,7 @@ export function JobBasicsStep({ footer, control, hiringUnits, categories, employ
         <FormSpan>
           <FormTextField control={control} id="txtJobTitle" name="title" label="Job Title" required autoFocus placeholder="Enter job title" maxLength={JOB_FIELD_LIMITS.title} />
         </FormSpan>
-        <FormSelect control={control} id="ddlJobHiringFor" name="hiringUnit" label="Hiring For" required placeholder="Select hiring for" options={hiringUnits} clearable={false} />
+        <FormSelect control={control} id="ddlJobHiringFor" name="hiringUnit" label="Hiring For" placeholder="Select hiring for" options={hiringUnits} clearable={false} />
         <Show when={showCuriaOffice}>
           <FormTextField control={control} id="txtJobCuriaOffice" name="curiaOffice" label="Curia Office" placeholder="Enter curia office" maxLength={JOB_FIELD_LIMITS.curiaOffice} />
         </Show>

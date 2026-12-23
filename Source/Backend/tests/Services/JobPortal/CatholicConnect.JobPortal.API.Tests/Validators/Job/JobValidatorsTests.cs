@@ -268,6 +268,38 @@ namespace CatholicConnect.JobPortal.API.Tests.Validators.Job
             Assert.Equal([JobPortalMessages.SkillsInvalid], ErrorsOf(job => job.SkillIds = null!));
         }
 
+        [Theory]
+        [InlineData(null)]
+        [InlineData("(555) 123-4567")]
+        [InlineData("555-123-4567")]
+        [InlineData("5551234567")]
+        [InlineData("+1 555 123 4567")]
+        public void Validate_ContactPhoneEmptyOrTenDigits_IsValid(string? phone)
+        {
+            Assert.Empty(ErrorsOf(job => job.ContactPhone = phone));
+        }
+
+        [Theory]
+        [InlineData("1")]
+        [InlineData("(555) 123")]
+        [InlineData("----------")]
+        [InlineData("555123456789")]
+        [InlineData("555-CALL-NOW")]
+        public void Validate_InvalidContactPhone_FailsWithTheContactPhoneMessage(string phone)
+        {
+            Assert.Equal([JobPortalMessages.ContactPhoneInvalid], ErrorsOf(job => job.ContactPhone = phone));
+        }
+
+        [Theory]
+        [InlineData(-841)]
+        [InlineData(841)]
+        public void Validate_QueryUtcOffsetOutOfRange_FailsWithTheOffsetMessage(int minutes)
+        {
+            var result = new JobQueryDTOValidator().Validate(new JobQueryDTO { UtcOffsetMinutes = minutes });
+
+            Assert.Equal(JobPortalMessages.UtcOffsetInvalid, Assert.Single(result.Errors).ErrorMessage);
+        }
+
         [Fact]
         public void Validate_InvalidContactEmail_FailsWithTheContactEmailMessage()
         {

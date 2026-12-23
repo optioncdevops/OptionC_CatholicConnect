@@ -75,7 +75,7 @@ interface JobFormProps {
 }
 
 /**
- * The stepped form: Back and Next move between the steps (Next checks the fields of the step), Save Draft saves at any step, Publish saves and then asks when.
+ * The stepped form: Back and Next move between the steps (Next checks the fields of the step), Save Draft saves at any step, Publish (on the Preview step only) saves and then asks when.
  * A save sends the audience first when it changed (with the version it was loaded with; a job changed since then is refused and the message shows in the form),
  * then the job, then the application form when its questions changed.
  */
@@ -198,7 +198,7 @@ function JobForm({ route, options, job, form, audience, pageTitle }: JobFormProp
         <Button endIcon={<Icon as={ArrowRight} />} id="btnJobStepNext" variant="outline" disabled={isSubmitting} onClick={() => { void goNext() }}>Next</Button>
       </Show>
       <Button startIcon={<Icon as={Save} />} id="btnSaveJob" type="submit" variant="primary" loading={isSubmitting}>{saveLabel}</Button>
-      <Show when={canPublish}>
+      <Show when={canPublish && isLastStep}>
         <Button startIcon={<Icon as={Send} />} id="btnPublishJob" variant="success" disabled={isSubmitting} onClick={() => { void handleSubmit(saveWith(true), handleInvalid)() }}>Publish</Button>
       </Show>
       <Button startIcon={<Icon as={X} />} id="btnCancelJob" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>

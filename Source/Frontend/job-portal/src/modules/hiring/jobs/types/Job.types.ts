@@ -100,6 +100,8 @@ export interface JobOptions {
 /** The query of My Jobs (`JobQueryDTO`): paging, title-prefix search, sort and the state filter. */
 export interface JobQuery extends PageQuery {
   state?: number
+  /** Minutes the browser's clock is ahead of UTC, so a searched created date is the date the list shows. */
+  utcOffsetMinutes: number
 }
 
 /** The JSON body of `Job/SaveJob` (`JobDTO`). Dates are `yyyy-MM-dd`; the posting unit's scope is the token's, checked by the server. */

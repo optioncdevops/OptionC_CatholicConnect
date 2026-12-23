@@ -37,6 +37,8 @@ export interface JobCard {
   hasCover: boolean
   isSaved: boolean
   hasApplied: boolean
+  /** The status of the seeker's application (1 Applied to 5 Withdrawn), null when there is none. */
+  applicationStatus: number | null
 }
 
 /** A row of Saved Jobs: the job and when it was saved (UTC). */

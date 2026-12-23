@@ -22,9 +22,9 @@ export const jobSearchKeys = {
 export const useJobFilters = () =>
   useQuery({ queryKey: jobSearchKeys.filters, queryFn: jobSearchService.filters, select: (result) => result.data })
 
-/** One page of Find Jobs; the previous rows stay while the next page loads. */
+/** One page of Find Jobs, read again on every visit (an application may have changed its status); the previous rows stay while the next page loads. */
 export const useFindJobs = (query: JobSearchQuery) =>
-  useQuery({ queryKey: jobSearchKeys.find(query), queryFn: () => jobSearchService.find(query), select: (result) => result.data, placeholderData: keepPreviousData })
+  useQuery({ queryKey: jobSearchKeys.find(query), queryFn: () => jobSearchService.find(query), select: (result) => result.data, placeholderData: keepPreviousData, refetchOnMount: 'always' })
 
 /** The job page, read again every time it opens (each read records Recently Viewed); no retry of a 404. */
 export const useJobDetail = (id: number | undefined) =>

@@ -64,7 +64,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Job
 
     /// <summary>
     /// FluentValidation validator for JobQueryDTO (My Jobs): the shared paging, search and sort rules (PagedQueryDTOValidator), a sort column of
-    /// JobLimits.SortColumns, and a state filter of 1 to 4 when sent.
+    /// JobLimits.SortColumns, a state filter of 1 to 4 when sent, and a time zone offset within JobLimits.UtcOffsetMinutesMax.
     /// </summary>
     public class JobQueryDTOValidator: AbstractValidator<JobQueryDTO>
     {
@@ -76,6 +76,7 @@ namespace CatholicConnect.JobPortal.API.Validators.Job
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.SortBy).Must(sortBy => JobLimits.SortColumns.Contains(sortBy, StringComparer.OrdinalIgnoreCase)).WithMessage(ValidationMessages.SortByInvalid).When(input => !string.IsNullOrWhiteSpace(input.SortBy));
             RuleFor(input => input.State).InclusiveBetween((int)JobState.Draft, JobLimits.StateMax).WithMessage(JobPortalMessages.StateInvalid).When(input => input.State.HasValue);
+            RuleFor(input => input.UtcOffsetMinutes).InclusiveBetween(-JobLimits.UtcOffsetMinutesMax, JobLimits.UtcOffsetMinutesMax).WithMessage(JobPortalMessages.UtcOffsetInvalid);
         }
     }
 

@@ -49,6 +49,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Repositories.Job
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
             parameters.Add(Params.Common.AccountId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Job.State, query.State, DbType.Byte);
+            parameters.Add(Params.Job.UtcOffsetMinutes, query.UtcOffsetMinutes, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);

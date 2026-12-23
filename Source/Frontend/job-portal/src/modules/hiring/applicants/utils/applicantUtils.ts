@@ -87,8 +87,8 @@ export const statusTabs = (counts: ApplicantCounts | undefined): { key: string; 
 /** "n of m" openings filled (Selected against the job's openings; Selected may exceed them, D5-5). */
 export const openingsFilledText = (counts: ApplicantCounts): string => `${intToText(countOf(counts, APPLICANT_STATUS.selected))} of ${intToText(counts.openings)}`
 
-/** The query of the job picker: the title search, newest first. */
-export const toJobPickerQuery = (search: string): ApplicantJobQuery => ({ pageNumber: 1, pageSize: HIRING_LIMITS.jobPickerSize, search: emptyToUndefined(search), sortBy: 'CreatedAt', sortDescending: true })
+/** The query of the job picker: the title search, in title order. */
+export const toJobPickerQuery = (search: string): ApplicantJobQuery => ({ pageNumber: 1, pageSize: HIRING_LIMITS.jobPickerSize, search: emptyToUndefined(search), sortBy: 'Title', sortDescending: false })
 
 /** The options of the job picker; the chosen job is kept as an option when the search does not list it (its title from the counts). */
 export const jobPickerOptions = (jobs: readonly ApplicantJobOption[] | undefined, chosen: ApplicantCounts | undefined): FieldOption[] => {

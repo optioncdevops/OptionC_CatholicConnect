@@ -77,6 +77,8 @@ export interface DataTableProps<T> {
   error?: string | null
   /** Shows a Retry button in the error state; the page refetches. */
   onRetry?: () => void
+  /** Leave out the pagination bar while every row fits on one page (a list the server keeps to a handful of rows). */
+  hideSinglePagePager?: boolean
   /** Page size in client mode. */
   initialPageSize?: number
   /** Omit for client-side paging, sorting and search over `data`. */
@@ -113,7 +115,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, fitDialog = false, level = 'primary',
+  onRowClick, toolbarActions, embedded = false, filters, footer, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, fitDialog = false, level = 'primary', hideSinglePagePager = false,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -343,7 +345,7 @@ export function DataTable<T>({
       </div>
       </div>
 
-      <DataTablePagination
+      {hideSinglePagePager && total <= effPagination.pageSize ? null : <DataTablePagination
         id={id}
         pageIndex={effPagination.pageIndex}
         pageSize={effPagination.pageSize}
@@ -353,7 +355,7 @@ export function DataTable<T>({
         onRefresh={() => { void queryClient.invalidateQueries() }}
         allowAll={server ? server.allowAll === true : true}
         flush={embedded}
-      />
+      />}
       {footer}
     </div>
     </>

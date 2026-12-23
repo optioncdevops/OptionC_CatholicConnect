@@ -62,6 +62,9 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Output.JobSearch
 
         /// <summary>Gets or sets a value indicating whether the seeker applied to the job in Job Portal.</summary>
         public bool HasApplied { get; set; }
+
+        /// <summary>Gets or sets the status of the seeker's application (ApplicationStatus, 1 Applied to 5 Withdrawn), or null when there is none.</summary>
+        public int? ApplicationStatus { get; set; }
     }
 
     /// <summary>

@@ -280,6 +280,9 @@ namespace CatholicConnect.JobPortal.Infrastructure
             /// <summary>The state filter of My Jobs (1 Draft, 2 Scheduled, 3 Open, 4 Closed).</summary>
             public const string State = "@State";
 
+            /// <summary>Minutes the poster's clock is ahead of UTC, for the created-date search of My Jobs (usp_Job_Manage 5, CFRSaaSApps script 015).</summary>
+            public const string UtcOffsetMinutes = "@UtcOffsetMinutes";
+
             /// <summary>Whether people who want to work in the job's places may also see it (JobPortal.Job.OpenToMovers, JP-D12; usp_JobAudience_Manage 2).</summary>
             public const string OpenToMovers = "@OpenToMovers";
 

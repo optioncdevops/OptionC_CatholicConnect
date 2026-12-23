@@ -56,8 +56,8 @@ namespace CatholicConnect.JobPortal.Infrastructure.Constants
         /// <summary>The longest contact phone.</summary>
         public const int ContactPhoneMaxLength = 20;
 
-        /// <summary>The pattern of a contact phone: digits, spaces and + ( ) - . only.</summary>
-        public const string ContactPhonePattern = @"^[0-9+()\-. ]+$";
+        /// <summary>The pattern of a contact phone: a US number of ten digits, with or without the country code 1 and the usual separators.</summary>
+        public const string ContactPhonePattern = @"^(\+?1[-. ]?)?\(?[0-9]{3}\)?[-. ]?[0-9]{3}[-. ]?[0-9]{4}$";
 
         /// <summary>The longest link to the employer's application page (JobPortal.Job.ApplyUrl).</summary>
         public const int ApplyUrlMaxLength = 500;
@@ -85,6 +85,9 @@ namespace CatholicConnect.JobPortal.Infrastructure.Constants
 
         /// <summary>How many hours "today" reaches back from UTC: the earliest calendar date anywhere is UTC minus 12 hours, the same rule as the procedure.</summary>
         public const int EarliestUtcOffsetHours = 12;
+
+        /// <summary>The furthest a clock is from UTC, in minutes (UTC+14); the created-date search of My Jobs takes an offset within it.</summary>
+        public const int UtcOffsetMinutesMax = 840;
 
         /// <summary>The sort column names the list accepts (the procedure's whitelist; anything else sorts by the creation date).</summary>
         public static readonly IReadOnlyCollection<string> SortColumns = ["Title", "ClosingDate", "State", "CreatedAt"];
