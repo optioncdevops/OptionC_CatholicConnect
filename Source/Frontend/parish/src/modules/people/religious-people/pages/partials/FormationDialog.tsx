@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -56,7 +56,7 @@ export function FormationDialog({ open, row, options, pageTitle, onSave, onClose
         <FormTextField control={control} id="txtFormationPlace" name="place" label="Name Of The Place" placeholder="Enter name of the place" maxLength={RELIGIOUS_FIELD_LIMITS.formationPlace} />
         <FormRequiredNote id="txtFormationRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveFormation" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveFormation" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelFormation" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>

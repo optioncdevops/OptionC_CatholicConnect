@@ -209,7 +209,7 @@ export const MonthPicker: React.FC<MonthPickerProps> = ({
           } ${className || ""}`}
           onClick={() => !disabled && setIsOpen((o) => !o)}
         >
-          <span className={parsed ? "" : "text-secondary-400"}>
+          <span className={parsed ? "" : "text-fg-subtle"}>
             {displayText}
           </span>
           <div className="ml-2 flex items-center gap-1">

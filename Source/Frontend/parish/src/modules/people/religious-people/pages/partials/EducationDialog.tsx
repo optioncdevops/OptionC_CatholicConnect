@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -69,7 +69,7 @@ export function EducationDialog({ open, row, options, pageTitle, onSave, onClose
         <FormTextarea control={control} id="txtaEducationNotes" name="notes" label="Other Notes" placeholder="Enter other notes" rows={3} maxLength={RELIGIOUS_FIELD_LIMITS.educationNotes} />
         <FormRequiredNote id="txtEducationRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveEducation" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveEducation" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelEducation" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>

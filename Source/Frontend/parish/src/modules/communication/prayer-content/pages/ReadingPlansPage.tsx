@@ -1,4 +1,4 @@
-import { PageHeader, Stack } from '@app/components/layout'
+import { Stack } from '@app/components/layout'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ReadingPlansSection } from './partials/ReadingPlansSection'
 
@@ -13,7 +13,6 @@ export default function ReadingPlansPage() {
   //#region Render
   return (
     <Stack gap={4}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <ReadingPlansSection pageTitle={PAGE_TITLE} canWrite={access.canWrite} />
     </Stack>
   )

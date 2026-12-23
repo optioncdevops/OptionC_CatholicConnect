@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -57,7 +57,7 @@ export function ActionItemDialog({ open, row, responsible, pageTitle, onSave, on
         <FormTextField control={control} id="dtpDeadline" name="deadline" label="Deadline" type="date" required placeholder="Select deadline" />
         <FormRequiredNote id="txtActionItemRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveActionItem" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveActionItem" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelActionItem" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>

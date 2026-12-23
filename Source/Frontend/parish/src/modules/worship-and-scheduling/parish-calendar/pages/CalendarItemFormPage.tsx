@@ -96,9 +96,6 @@ function CalendarItemForm({ id, day }: { id: number | undefined; day: string }) 
           <FormGrid>
             <FormTextField control={control} id="txtCalendarItemTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={CALENDAR_ITEM_LIMITS.title} />
             <FormSelect control={control} id="ddlCalendarCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} hint="Activities are added on the Activities page." />
-            <FormTextField control={control} id="txtCalendarLocation" name="location" label="Location / Venue" placeholder="Enter location or venue" maxLength={CALENDAR_ITEM_LIMITS.location} />
-            <FormTextField control={control} id="txtCalendarCoordinator" name="coordinator" label="Celebrant / Coordinator" placeholder="Enter celebrant or coordinator" maxLength={CALENDAR_ITEM_LIMITS.coordinator} />
-            <FormTextField control={control} id="txtCalendarAudience" name="targetAudience" label="Target Audience" placeholder="Enter target audience" maxLength={CALENDAR_ITEM_LIMITS.audience} />
             <FormSelect control={control} id="ddlCalendarStatus" name="status" label="Status" required placeholder="Select status" options={[...CALENDAR_STATUS_OPTIONS]} clearable={false} />
             <FormSpan>
               <FormTextarea control={control} id="txtaCalendarDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={CALENDAR_ITEM_LIMITS.description} />
@@ -107,10 +104,8 @@ function CalendarItemForm({ id, day }: { id: number | undefined; day: string }) 
         </FormSection>
 
         <FormSection id="sectionCalendarSchedule" title="Schedule">
-          <FormGrid>
-            <FormSpan>
-              <FormSwitch control={control} id="chkCalendarAllDay" name="isAllDay" label="All Day" description="An all-day item has no start or end time." />
-            </FormSpan>
+          <FormSwitch control={control} id="chkCalendarAllDay" name="isAllDay" label="All Day" description="An all-day item has no start or end time." />
+          <FormGrid cols={4}>
             <FormTextField control={control} id="dtpCalendarStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" />
             <Show when={!isAllDay}>
               <FormTextField control={control} id="dtpCalendarStartTime" name="startTime" label="Start Time" type="time" required placeholder="Select start time" />
@@ -119,11 +114,21 @@ function CalendarItemForm({ id, day }: { id: number | undefined; day: string }) 
             <Show when={!isAllDay}>
               <FormTextField control={control} id="dtpCalendarEndTime" name="endTime" label="End Time" type="time" required placeholder="Select end time" />
             </Show>
+          </FormGrid>
+          <FormGrid>
             <FormSelect control={control} id="ddlCalendarRecurrence" name="recurrence" label="Recurrence" placeholder="Select recurrence" options={[...CALENDAR_RECURRENCE_OPTIONS]} clearable={false} />
             <Show when={recurrence !== '0'}>
               <FormTextField control={control} id="dtpCalendarRecursUntil" name="recursUntil" label="Repeat Until" type="date" placeholder="Select last day" hint="Leave empty to repeat without end." />
             </Show>
             <FormSelect control={control} id="ddlCalendarReminder" name="reminderMinutes" label="Reminder" placeholder="Select reminder" options={[...CALENDAR_REMINDER_OPTIONS]} />
+          </FormGrid>
+        </FormSection>
+
+        <FormSection id="sectionCalendarPeople" title="Location And People">
+          <FormGrid>
+            <FormTextField control={control} id="txtCalendarLocation" name="location" label="Location / Venue" placeholder="Enter location or venue" maxLength={CALENDAR_ITEM_LIMITS.location} />
+            <FormTextField control={control} id="txtCalendarCoordinator" name="coordinator" label="Celebrant / Coordinator" placeholder="Enter celebrant or coordinator" maxLength={CALENDAR_ITEM_LIMITS.coordinator} />
+            <FormTextField control={control} id="txtCalendarAudience" name="targetAudience" label="Target Audience" placeholder="Enter target audience" maxLength={CALENDAR_ITEM_LIMITS.audience} />
           </FormGrid>
         </FormSection>
 

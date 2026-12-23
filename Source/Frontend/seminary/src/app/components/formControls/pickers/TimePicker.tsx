@@ -448,7 +448,7 @@ const TimePickerInner: React.FC<TimePickerInnerProps> = ({
         >
           <span
             className={
-              hasValue ? "" : error ? "text-danger-500" : "text-secondary-400"
+              hasValue ? "" : error ? "text-danger-500" : "text-fg-subtle"
             }
           >
             {displayText}

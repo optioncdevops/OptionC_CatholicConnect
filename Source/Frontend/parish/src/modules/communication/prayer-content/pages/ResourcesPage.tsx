@@ -1,4 +1,4 @@
-import { PageHeader, Stack } from '@app/components/layout'
+import { Stack } from '@app/components/layout'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ResourcesSection } from './partials/ResourcesSection'
 
@@ -13,7 +13,6 @@ export default function ResourcesPage() {
   //#region Render
   return (
     <Stack gap={4}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <ResourcesSection pageTitle={PAGE_TITLE} canWrite={access.canWrite} />
     </Stack>
   )

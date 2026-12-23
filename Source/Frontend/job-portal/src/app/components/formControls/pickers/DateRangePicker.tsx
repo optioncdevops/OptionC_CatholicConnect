@@ -368,7 +368,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           className={`${baseFieldClasses} flex items-center justify-between text-left cursor-pointer`}
           onClick={() => { setIsOpen((o) => !o); }}
         >
-          <span className={startDate || endDate ? "" : "text-secondary-400"}>
+          <span className={startDate || endDate ? "" : "text-fg-subtle"}>
             {displayText}
           </span>
           <div className="ml-2 flex items-center gap-1">

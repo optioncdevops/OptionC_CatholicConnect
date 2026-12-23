@@ -3,8 +3,8 @@ import { Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { Show, Stack } from '@app/components/layout'
-import { Button, Icon, SecondaryCard } from '@app/components/ui'
+import { Heading, Row, Show, Stack } from '@app/components/layout'
+import { Button, Icon } from '@app/components/ui'
 import { formatClockTime } from '@app/utilities/dateFormat'
 import type { MassLookup, MassScheduleFormValues, MassTimeFormRow } from '../../types/MassSchedule.types'
 import { MASS_SCHEDULE_FIELD_LIMITS } from '../../validators/MassSchedule.validator'
@@ -59,11 +59,13 @@ export function MassTimesCard({ control, places, languages, canWrite, pageTitle 
 
   //#region Render
   return (
-    <Stack gap={4}>
-      <SecondaryCard
-        title="Times"
-        actions={canWrite && fields.length < MASS_SCHEDULE_FIELD_LIMITS.timesMax ? <Button size="sm" id="btnAddMassTime" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Time</Button> : undefined}
-      >
+    <Stack gap={3}>
+      <Row gap={3} justify="between">
+        <Heading level={3}>Times</Heading>
+        <Show when={canWrite && fields.length < MASS_SCHEDULE_FIELD_LIMITS.timesMax}>
+          <Button size="sm" variant="outline" id="btnAddMassTime" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Time</Button>
+        </Show>
+      </Row>
         <DataTable level="tertiary"
           id="tblMassTimes"
           columns={columns}
@@ -74,7 +76,6 @@ export function MassTimesCard({ control, places, languages, canWrite, pageTitle 
           emptyTitle="No Times Added"
           emptyDescription={canWrite ? 'Add the times of this schedule.' : 'No times are recorded.'}
         />
-      </SecondaryCard>
       <Show when={dialogOpen}>
         <MassTimeDialog open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} places={places} languages={languages} pageTitle={pageTitle} canAddPlace={canWrite} onSave={save} onClose={close} />
       </Show>

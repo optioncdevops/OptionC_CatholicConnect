@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -62,14 +62,14 @@ export function MassTimeDialog({ open, row, places, languages, pageTitle, canAdd
   return (
     <Modal id="dlgMassTime" open={open} onClose={onClose} title={row ? 'Edit Time' : 'Add Time'}>
       <Form id="formMassTime" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
-        <FormTextField control={control} id="txtMassTime" name="startsAt" label="Time" type="time" required autoFocus placeholder="Enter time" />
+        <FormTextField control={control} id="txtMassTime" name="startsAt" label="Time" type="time" required autoFocus placeholder="Select time" />
         <FormSelect control={control} id="ddlMassPlace" name="placeId" label="Place" required placeholder="Select place" options={placeChoices}
           actionButton={canAddPlace ? <QuickAddButton id="ibtnAddMassPlace" label="Add Place" onClick={() => { setPlaceOpen(true) }} /> : undefined} />
         <FormSelect control={control} id="ddlMassLanguage" name="languageId" label="Language" required placeholder="Select language" options={languageChoices} />
         <FormTextField control={control} id="txtMassNote" name="note" label="Note" placeholder="Enter note" maxLength={MASS_SCHEDULE_FIELD_LIMITS.text} />
         <FormRequiredNote id="txtMassTimeRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveMassTime" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveMassTime" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelMassTime" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>

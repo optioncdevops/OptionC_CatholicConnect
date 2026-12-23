@@ -1,7 +1,7 @@
 import { ApiError } from '@app/config/httpClient'
 import type { TableState } from '@app/components/dataTable'
 import type { FieldOption } from '@app/components/formControls'
-import { formatDate, formatUtcDateTime, isoDatePart, localToUtcInstant, todayIsoDate, utcInstantToLocal } from '@app/utilities/dateFormat'
+import { formatUtcDateTime, isoDatePart, localToUtcInstant, todayIsoDate, utcInstantToLocal } from '@app/utilities/dateFormat'
 import { emptyToUndefined, intToText, toNumberOrUndefined } from '@app/utilities/valueConvert'
 import type {
   AdorationHourFormValues, AdorationHourInput, AdorationHourRow, DailyReadingFormValues, DailyReadingInput, DailyReadingRow, LiturgicalDayFormValues, LiturgicalDayInput,
@@ -59,16 +59,6 @@ export const durationLabel = (seconds: number): string => {
   return `${intToText(Math.floor(whole / 60))}:${rest < 10 ? '0' : ''}${intToText(rest)}`
 }
 
-/** A CSV of the videos (Title, Type, Published On) for the Export button; a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
-export const parishVideosCsv = (rows: readonly ParishVideoRow[]): string => {
-  const cell = (value: string): string => {
-    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
-    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
-  }
-  const lines = [['Title', 'Type', 'Published On'].join(',')]
-  for (const row of rows) lines.push([row.title, videoKindLabel(row.kind), formatDate(row.publishedOn)].map(cell).join(','))
-  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
-}
 /** The query of a content grid: the table state. `sortBy` is the column id the API whitelists; no sort leaves the API default. */
 export const toPrayerContentQuery = (state: TableState): PrayerContentQuery => ({
   pageNumber: state.pageIndex + 1,
@@ -407,23 +397,6 @@ export const liturgicalColorTone = (colour: string | null | undefined): 'primary
   return 'neutral'
 }
 
-/** The month (`DEC`), day (`22`) and year (`2026`) of the date tile of an adoration hour, from a `yyyy-MM-dd` text; empty parts when it is not a date. */
-export const adorationDateParts = (day: string): { month: string; day: string; year: string } => {
-  const [year = '', month = '', date = ''] = isoDatePart(day).split('-')
-  const names = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-  return { month: names[Number(month) - 1] ?? '', day: date === '' ? '' : intToText(Number(date)), year }
-}
-
-/** A CSV of the adoration hours (Date, Time, Location, Adorers) for the Export button; a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
-export const adorationHoursCsv = (rows: readonly AdorationHourRow[]): string => {
-  const cell = (value: string): string => {
-    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
-    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
-  }
-  const lines = [['Date', 'Time', 'Location', 'Adorers'].join(',')]
-  for (const row of rows) lines.push([formatDate(row.dayDate), hourLabel(row.startHour), row.location?.trim() || 'Parish Chapel', intToText(row.adorers)].map(cell).join(','))
-  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
-}
 /** Keeps rows on a page grouped together by date and location, then ordered by hour within each group. */
 export const sortAdorationHoursGrouped = (rows: readonly AdorationHourRow[]): AdorationHourRow[] => {
   const dateOrder: string[] = []
@@ -461,14 +434,4 @@ export function isAccessDenied(error: unknown): boolean {
   return error instanceof ApiError && error.status === 403
 }
 //#endregion
-
-/** A CSV of the rosary gatherings (Title, Schedule, Tag) for the Export button; a cell that starts with = + - or @ is kept as text so a spreadsheet does not run it. */
-export const rosaryGatheringsCsv = (rows: readonly RosaryGatheringRow[]): string => {
-  const cell = (value: string): string => {
-    const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
-    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
-  }
-  const lines = [['Title', 'Schedule', 'Tag'].join(',')]
-  for (const row of rows) lines.push([row.title, row.whenText ?? '', row.tag ?? ''].map(cell).join(','))
-  return `${String.fromCharCode(0xfeff)}${lines.join('\r\n')}`
-}
+

@@ -248,7 +248,7 @@ export const YearRangePicker: React.FC<YearRangePickerProps> = ({
         >
           <span
             className={
-              startYear !== null || endYear !== null ? "" : "text-secondary-400"
+              startYear !== null || endYear !== null ? "" : "text-fg-subtle"
             }
           >
             {displayText}

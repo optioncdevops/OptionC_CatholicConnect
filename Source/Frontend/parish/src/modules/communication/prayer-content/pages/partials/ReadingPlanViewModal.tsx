@@ -1,6 +1,6 @@
 ﻿import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BookOpen, CalendarClock, CalendarDays, CircleCheck, Users, X } from '@app/components/icons/fontAwesome'
-import { Grid, Row, Stack, Text } from '@app/components/layout'
+import { Row, Stack, Text, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, IconBadge, Modal, PageSpinner } from '@app/components/ui'
 import { KpiCard, RowList, type RowListItem } from '@app/components/workspace'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -35,12 +35,12 @@ export function ReadingPlanViewModal({ pageTitle, row, onClose }: ReadingPlanVie
   return (
     <Modal id="dlgReadingPlanView" open onClose={onClose} title={row.title} description="Reading Plan Details" icon={<Icon as={BookOpen} />} badge={<Badge tone={stage.tone}>{stage.label}</Badge>} size="2xl" footer={<Button id="btnCloseReadingPlanView" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Close</Button>}>
       <Stack gap={4}>
-        <Grid cols={4} gap={3}>
+        <MetricBar>
           <KpiCard id="kpiPlanViewStart" label="Start Date" value={formatDate(row.startDate)} icon={<Icon as={CalendarDays} />} />
           <KpiCard id="kpiPlanViewEnd" label="End Date" value={formatDate(row.endDate)} icon={<Icon as={CalendarClock} />} />
           <KpiCard id="kpiPlanViewReaders" label="Members Reading" value={intToText(row.readerCount)} zero={row.readerCount === 0} icon={<Icon as={Users} />} />
           <KpiCard id="kpiPlanViewStatus" label="Status" value={stage.label} icon={<Icon as={CircleCheck} />} tone={stage.tone === 'success' ? 'success' : stage.tone === 'info' ? 'info' : undefined} />
-        </Grid>
+        </MetricBar>
         <Row gap={2}>
           <Icon as={BookOpen} />
           <Text id="txtPlanViewPassages" weight="semibold">{`Passages (${intToText(plan.data?.items.length ?? row.itemCount)})`}</Text>

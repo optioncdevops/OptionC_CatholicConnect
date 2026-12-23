@@ -1,4 +1,4 @@
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors, type Resolver } from 'react-hook-form'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
@@ -71,7 +71,7 @@ export function QuickAddModal({ open, id, title, pageTitle, label, placeholder, 
         <FormTextField control={control} id={`${id}Name`} name="name" label={label} required autoFocus placeholder={placeholder} maxLength={maxLength} />
         <FormRequiredNote id={`${id}RequiredNote`} placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id={`${id}Save`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={Save} />} id={`${id}Save`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id={`${id}Cancel`} variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>

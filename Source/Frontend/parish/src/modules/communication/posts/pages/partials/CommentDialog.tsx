@@ -1,4 +1,4 @@
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -50,7 +50,7 @@ export function CommentDialog({ kind, postId, comment, pageTitle, onClose }: Com
         <FormTextarea control={control} id="txtaComment" name="comment" label="Comment" required placeholder="Enter comment" rows={5} maxLength={POST_FIELD_LIMITS.comment} showCount />
         <FormRequiredNote id="txtCommentRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveComment" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveComment" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelComment" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Check, Clock, X } from '@app/components/icons/fontAwesome'
+import { Clock, X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -68,8 +68,8 @@ export function RehearsalDialog({ serviceId, row, defaults, pageTitle, onClose }
         <FormTextField control={control} id="txtRehearsalTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={WORSHIP_FIELD_LIMITS.rehearsalTitle} />
         <FormSelect control={control} id="ddlRehearsalSchedule" name="itemId" label="Schedule" required placeholder="Select schedule" options={choices} hint={choices.length === 0 ? 'Add a schedule item on the Schedules tab first.' : undefined} />
         <FormTextField control={control} id="dtpRehearsalDate" name="rehearsalDate" label="Rehearsal Date" type="date" required placeholder="Select rehearsal date" />
-        <FormTextField control={control} id="txtRehearsalStartsAt" name="startsAt" label="Start Time" type="time" placeholder="Enter start time" />
-        <FormTextField control={control} id="txtRehearsalEndsAt" name="endsAt" label="End Time" type="time" placeholder="Enter end time" />
+        <FormTextField control={control} id="txtRehearsalStartsAt" name="startsAt" label="Start Time" type="time" placeholder="Select start time" />
+        <FormTextField control={control} id="txtRehearsalEndsAt" name="endsAt" label="End Time" type="time" placeholder="Select end time" />
         <Show when={hasDefaults(defaults)}>
           <Row gap={2}>
             <Button id="btnApplyRehearsalDefaults" variant="outline" startIcon={<Icon as={Clock} />} onClick={() => { applyDefaults(false) }}>Apply Default Times</Button>
@@ -80,7 +80,7 @@ export function RehearsalDialog({ serviceId, row, defaults, pageTitle, onClose }
         <FormTextarea control={control} id="txtaRehearsalDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={WORSHIP_FIELD_LIMITS.description} />
         <FormRequiredNote id="txtRehearsalRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveRehearsal" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveRehearsal" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelRehearsal" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>

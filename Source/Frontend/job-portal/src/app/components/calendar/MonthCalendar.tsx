@@ -37,6 +37,10 @@ export interface MonthCalendarProps {
   maxEventsPerDay?: number
   /** Draws the calendar without its own card (no shadow, no white surface), a thin outline only: for a calendar inside a card of the page. */
   embedded?: boolean
+  /** The selected day, 'yyyy-MM-dd': its cell is highlighted and a click anywhere on a cell calls `onDayClick`. */
+  selectedDate?: string
+  /** Leaves out the month title and the month buttons: the page draws its own. */
+  hideHeader?: boolean
   className?: string
 }
 
@@ -51,7 +55,7 @@ const SPAN: Record<'start' | 'middle' | 'end', string> = {
  * A month grid with events. It holds no state: the page owns the shown month and the events (loaded for that month) and
  * reacts to `onMonthChange`, `onEventClick` and `onDayClick`. Dates are plain 'yyyy-MM-dd' text, never shifted by a time zone.
  */
-export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, onDayClick, loading, weekStartsOn = 0, maxEventsPerDay = 2, embedded = false, className }: MonthCalendarProps) {
+export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, onDayClick, loading, weekStartsOn = 0, maxEventsPerDay = 2, embedded = false, selectedDate, hideHeader = false, className }: MonthCalendarProps) {
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
   const grid = useMemo(() => buildMonthGrid(new Date(year, monthIndex, 1), weekStartsOn), [year, monthIndex, weekStartsOn])
@@ -63,14 +67,16 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
 
   return (
     <div id={id} className={cn(embedded ? 'overflow-hidden rounded-lg border border-line' : 'rounded-xl border border-line bg-surface shadow-card', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <h3 aria-live="polite" className="text-base font-semibold text-fg">{monthTitle(month)}</h3>
-        <div className="flex items-center gap-1">
-          <IconButton id={id ? `${id}Previous` : undefined} size="sm" label="Previous Month" icon={<Icon as={ChevronLeft} />} onClick={() => { onMonthChange(addMonths(month, -1)) }} />
-          <Button id={id ? `${id}Today` : undefined} size="sm" startIcon={<CalendarDays className="size-4" />} variant="outline" onClick={() => { onMonthChange(new Date(now.getFullYear(), now.getMonth(), 1)) }}>Today</Button>
-          <IconButton id={id ? `${id}Next` : undefined} size="sm" label="Next Month" icon={<Icon as={ChevronRight} />} onClick={() => { onMonthChange(addMonths(month, 1)) }} />
+      {!hideHeader && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <h3 aria-live="polite" className="text-base font-semibold text-fg">{monthTitle(month)}</h3>
+          <div className="flex items-center gap-1">
+            <IconButton id={id ? `${id}Previous` : undefined} size="sm" label="Previous Month" icon={<Icon as={ChevronLeft} />} onClick={() => { onMonthChange(addMonths(month, -1)) }} />
+            <Button id={id ? `${id}Today` : undefined} size="sm" startIcon={<CalendarDays className="size-4" />} variant="outline" onClick={() => { onMonthChange(new Date(now.getFullYear(), now.getMonth(), 1)) }}>Today</Button>
+            <IconButton id={id ? `${id}Next` : undefined} size="sm" label="Next Month" icon={<Icon as={ChevronRight} />} onClick={() => { onMonthChange(addMonths(month, 1)) }} />
+          </div>
         </div>
-      </div>
+      )}
       <div role="grid" aria-label={monthTitle(month)} aria-busy={loading ? true : undefined} className="overflow-x-auto">
         <div className="min-w-[42rem]">
           <div role="row" className="grid grid-cols-7 border-b border-line bg-surface-muted">
@@ -94,7 +100,9 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
                     key={day.iso}
                     role="gridcell"
                     aria-current={isToday ? 'date' : undefined}
-                    className={cn('flex min-h-28 min-w-0 flex-col gap-1 border-r border-b border-line p-1.5 last:border-r-0', !day.inMonth && 'bg-surface-muted/50')}
+                    aria-selected={selectedDate === undefined ? undefined : day.iso === selectedDate}
+                    onClick={selectedDate === undefined ? undefined : (event) => { if (!(event.target as HTMLElement).closest('button')) onDayClick?.(day.iso) }}
+                    className={cn('flex min-h-28 min-w-0 flex-col gap-1 border-r border-b border-line p-1.5 last:border-r-0', !day.inMonth && 'bg-surface-muted/50', selectedDate !== undefined && 'cursor-pointer transition-colors hover:bg-surface-muted', day.iso === selectedDate && 'bg-primary-50 ring-2 ring-primary-500 ring-inset dark:bg-primary-950/40')}
                   >
                     <div className="flex items-center justify-between">
                       {onDayClick ? (

@@ -1,4 +1,4 @@
-import { PageHeader, Stack } from '@app/components/layout'
+import { Stack } from '@app/components/layout'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { NovenasSection } from './partials/NovenasSection'
 
@@ -13,7 +13,6 @@ export default function NovenasPage() {
   //#region Render
   return (
     <Stack gap={4}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <NovenasSection pageTitle={PAGE_TITLE} canWrite={access.canWrite} />
     </Stack>
   )

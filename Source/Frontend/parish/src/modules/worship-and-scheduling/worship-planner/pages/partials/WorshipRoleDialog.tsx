@@ -1,4 +1,4 @@
-import { Check, X } from '@app/components/icons/fontAwesome'
+import { X, Save } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
@@ -54,7 +54,7 @@ export function WorshipRoleDialog({ role, pageTitle, onSaved, onClose }: Worship
         <FormTextField control={control} id="txtWorshipRoleName" name="name" label="Role" required autoFocus placeholder="Enter role" maxLength={WORSHIP_FIELD_LIMITS.roleName} />
         <FormRequiredNote id="txtWorshipRoleRequiredNote" placement="inline" />
         <FormActions variant="inline">
-          <Button startIcon={<Icon as={Check} />} id="btnSaveWorshipRole" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveWorshipRole" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelWorshipRole" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
