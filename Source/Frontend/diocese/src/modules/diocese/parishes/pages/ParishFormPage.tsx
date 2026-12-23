@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextarea, FormTextField, FormRichTextEditor, Select, PrefixedFieldGroup } from '@app/components/formControls'
+import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor, Select, PrefixedFieldGroup } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -175,7 +175,7 @@ export default function ParishFormPage() {
             <FormMultiSelect id="ddlAssociatePastors" control={control} name="associatePastorIds" label="Associate Pastors" placeholder="Select Associate Pastors" disabled={isEdit} options={toSelectOptions(isEdit ? editClergy : clergy)} hint={isEdit ? clergyHint : undefined} />
             <FormMultiSelect id="ddlAssistantPastors" control={control} name="assistantPastorIds" label="Assistant Pastors" placeholder="Select Assistant Pastors" disabled={isEdit} options={toSelectOptions(isEdit ? editClergy : clergy)} hint={isEdit ? clergyHint : undefined} />
             <FormSpan span={3}>
-              <FormTextarea id="txtPatron" control={control} name="patron" label="Patron" required rows={2} placeholder="Enter Patron" maxLength={PARISH_FIELD_LIMITS.patron} showCount />
+              <FormTextField id="txtPatron" control={control} name="patron" label="Patron" required placeholder="Enter Patron" maxLength={PARISH_FIELD_LIMITS.patron} />
             </FormSpan>
           </FormGrid>
         </FormSection>
