@@ -125,6 +125,7 @@ export function PreferencePlacesPicker({ control, setValue, pageTitle, busy }: P
         data={places}
         getRowId={placeKey}
         searchable={false}
+        hideSinglePagePager
         hidePrint
         columnMenu={false}
         emptyTitle="No Places Chosen"

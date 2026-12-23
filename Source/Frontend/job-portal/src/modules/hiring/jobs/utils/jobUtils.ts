@@ -2,6 +2,7 @@ import type { PageQuery } from '@app/api/unwrapEnvelope'
 import { ApiError } from '@app/config/httpClient'
 import type { TableState } from '@app/components/dataTable'
 import type { FieldOption } from '@app/components/formControls'
+import { formatPhoneDisplay } from '@app/utilities/inputFormat'
 import { formatDate, isoDatePart, localToUtcInstant } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, intToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
@@ -66,6 +67,7 @@ export const toJobQuery = (filters: JobFilters, state: TableState): JobQuery => 
     sortBy: sort ? SORT_COLUMNS[sort.id] : undefined,
     sortDescending: sort?.desc,
     state: toPositiveInt(filters.state),
+    utcOffsetMinutes: -new Date().getTimezoneOffset(),
   }
 }
 
@@ -138,12 +140,12 @@ export const isDioceseHiring = (units: readonly HiringUnit[], value: string): bo
 //#endregion
 
 //#region Form
-/** A new job: the poster's own unit (the first of the list) with its location, one opening, apply in Job Portal, résumé required, cover letter optional, USD. */
+/** A new job: the poster's own unit (the first of the list) with its location, openings left empty, apply in Job Portal, résumé required, cover letter optional, USD. */
 export const emptyJob = (options: JobOptions | null | undefined): JobFormValues => {
   const unit = options?.hiringUnits[0]
   return {
     hiringUnit: unit ? hiringUnitValue(unit.hiringKind, unit.hiringId) : '',
-    curiaOffice: '', title: '', categoryId: '', employmentTypeId: '', openings: '1',
+    curiaOffice: '', title: '', categoryId: '', employmentTypeId: '', openings: '',
     aboutRole: '', responsibilities: '', requiredQualifications: '', preferredQualifications: '', benefits: '',
     experienceLevelId: '', educationLevelId: '', skillIds: [], languages: [], requirements: [],
     workplaceTypeId: '', location: unit?.defaultLocation ?? '', salaryFrom: '', salaryTo: '', currencyCode: 'USD', salaryPer: '', showSalary: true,
@@ -185,7 +187,7 @@ export const toJobFormValues = (job: JobDetail, form: JobApplicationForm | undef
   closingDate: isoDatePart(job.closingDate),
   contactName: job.contactName ?? '',
   contactEmail: job.contactEmail ?? '',
-  contactPhone: job.contactPhone ?? '',
+  contactPhone: formatPhoneDisplay(job.contactPhone),
   applyMethod: idToText(job.applyMethod),
   applyUrl: job.applyUrl ?? '',
   resumeMode: idToText(job.resumeMode),
@@ -589,7 +591,7 @@ export const toJobViewFromDetail = (job: JobDetail): JobView => ({
   requirements: job.requirements,
   contactName: job.contactName ?? '',
   contactEmail: job.contactEmail ?? '',
-  contactPhone: job.contactPhone ?? '',
+  contactPhone: formatPhoneDisplay(job.contactPhone),
   howToApply: optionLabel(JOB_APPLY_METHOD_OPTIONS, idToText(job.applyMethod)),
   applyUrl: job.applyUrl ?? '',
   resumeMode: optionLabel(JOB_FIELD_MODE_OPTIONS, idToText(job.resumeMode)),
@@ -645,7 +647,7 @@ export const jobOverviewFacts = (view: JobView): JobFact[] => [
   { key: 'salary', label: view.showSalary ? 'Salary' : 'Salary (Hidden From Seekers)', value: view.salary },
   { key: 'experienceLevel', label: 'Experience Level', value: view.experienceLevelName },
   { key: 'educationLevel', label: 'Education Level', value: view.educationLevelName },
-  { key: 'startDate', label: 'Start Date', value: view.startDate },
+  { key: 'startDate', label: 'Work Start Date', value: view.startDate },
   { key: 'closingDate', label: 'Closing Date', value: view.closingDate },
 ]
 

@@ -155,8 +155,8 @@ namespace CatholicConnect.JobPortal.Application.Constants
         /// <summary>Validation: the contact e-mail is not an e-mail address or is too long.</summary>
         public const string ContactEmailInvalid = "Contact e-mail is not a valid e-mail address.";
 
-        /// <summary>Validation: the contact phone has other characters or is too long.</summary>
-        public const string ContactPhoneInvalid = "Contact phone may hold only digits, spaces and + ( ) - . and at most 20 characters.";
+        /// <summary>Validation: the contact phone is not a US number of ten digits.</summary>
+        public const string ContactPhoneInvalid = "Contact phone must be a 10-digit US number such as (555) 123-4567.";
 
         /// <summary>Validation: an apply method outside 1 to 2.</summary>
         public const string ApplyMethodInvalid = "Choose how people apply.";
@@ -181,6 +181,9 @@ namespace CatholicConnect.JobPortal.Application.Constants
 
         /// <summary>Validation: a state filter outside 1 to 4.</summary>
         public const string StateInvalid = "Choose a state from the list.";
+
+        /// <summary>Validation: a time zone offset outside UTC-14 to UTC+14.</summary>
+        public const string UtcOffsetInvalid = "The time zone offset is not valid.";
 
         /// <summary>Validation: no image, or one that is not JPEG, PNG or WebP by its first bytes and extension, or larger than 2 MB (JP-D21).</summary>
         public const string ImageInvalid = "The image must be a JPEG, PNG or WebP file of at most 2 MB.";

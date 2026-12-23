@@ -4,6 +4,64 @@ export function focusEditor(editor: HTMLElement | null): void {
   editor?.focus();
 }
 
+/** The commands that turn paragraphs into a list. */
+const LIST_COMMANDS: ReadonlySet<string> = new Set(["insertUnorderedList", "insertOrderedList"]);
+
+/** A caret position counted in characters of the editor's text; `atStart` tells the start of one text from the end of the text before it. */
+interface TextPosition {
+  offset: number;
+  atStart: boolean;
+}
+
+function textNodesOf(editor: HTMLElement): Text[] {
+  const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) {nodes.push(walker.currentNode as Text);}
+  return nodes;
+}
+
+function toTextPosition(nodes: Text[], container: Node, offset: number): TextPosition | null {
+  const index = nodes.findIndex((node) => node === container);
+  if (index < 0) {return null;}
+  const before = nodes.slice(0, index).reduce((total, node) => total + node.length, 0);
+  return { offset: before + offset, atStart: offset === 0 };
+}
+
+function fromTextPosition(nodes: Text[], position: TextPosition): { node: Text; offset: number } | null {
+  let passed = 0;
+  for (const node of nodes) {
+    const offset = position.offset - passed;
+    if (position.atStart ? offset < node.length : offset <= node.length) {return { node, offset };}
+    passed += node.length;
+  }
+  return null;
+}
+
+/**
+ * Runs a list command and keeps the caret at the same character: Chrome moves it to the start of the line, so the next words typed landed before the text.
+ * A caret that is not in text (an empty line) stays where the browser puts it. The markup is left to the browser, so Undo keeps working.
+ */
+function runListCommand(editor: HTMLElement, command: string): boolean {
+  const selection = window.getSelection();
+  const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+  const nodesBefore = textNodesOf(editor);
+  const start = range ? toTextPosition(nodesBefore, range.startContainer, range.startOffset) : null;
+  const end = range ? toTextPosition(nodesBefore, range.endContainer, range.endOffset) : null;
+  const done = document.execCommand(command, false);
+  if (selection && start && end) {
+    const nodesAfter = textNodesOf(editor);
+    const newStart = fromTextPosition(nodesAfter, start);
+    const newEnd = fromTextPosition(nodesAfter, end);
+    if (newStart && newEnd) {selection.setBaseAndExtent(newStart.node, newStart.offset, newEnd.node, newEnd.offset);}
+  }
+  return done;
+}
+
+/** Drops the empty paragraphs that cleaning leaves around a list the browser had put inside a paragraph (`<p><ul>`). An empty line holds a `<br>` and stays. */
+export function removeEmptyParagraphs(html: string): string {
+  return html.replace(/<p(?:\s[^>]*)?><\/p>/g, "");
+}
+
 export function runEditorCommand(
   editor: HTMLElement | null,
   command: string,
@@ -11,6 +69,7 @@ export function runEditorCommand(
 ): boolean {
   focusEditor(editor);
   try {
+    if (editor && LIST_COMMANDS.has(command)) {return runListCommand(editor, command);}
     return document.execCommand(command, false, value);
   } catch {
     return false;

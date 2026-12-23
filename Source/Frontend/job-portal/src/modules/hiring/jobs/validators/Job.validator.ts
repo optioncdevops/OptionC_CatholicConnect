@@ -91,7 +91,7 @@ export const JOB_PUBLISH_WHEN_OPTIONS = Object.freeze([
   { value: JOB_PUBLISH_WHEN.later, label: 'On A Chosen Date And Time' },
 ] as const)
 
-/** The texts of the form and file rules: the texts of `JobPortalMessageCatalog`, copied exactly (sentence case, backend rule 0.27); `publishAtRequired` has no server text. */
+/** The texts of the form and file rules: the texts of `JobPortalMessageCatalog`, copied exactly (sentence case, backend rule 0.27); `openingsRequired` and `publishAtRequired` have no server text. */
 export const JOB_MESSAGES = Object.freeze({
   hiringUnitRequired: 'Choose who you are hiring for.',
   titleRequired: 'Job title is required and must be at most 150 characters.',
@@ -99,6 +99,7 @@ export const JOB_MESSAGES = Object.freeze({
   categoryRequired: 'Category is required.',
   employmentTypeRequired: 'Employment type is required.',
   saveRefused: 'The job was not saved. Fix the fields marked in red.',
+  openingsRequired: 'Number of openings is required.',
   openingsInvalid: 'Number of openings must be between 1 and 999.',
   aboutRoleRequired: 'About the role is required.',
   richTextTooLong: 'Each description part must be at most 20,000 characters including formatting.',
@@ -111,7 +112,7 @@ export const JOB_MESSAGES = Object.freeze({
   closingDateRequired: 'Closing date is required and must be today or later.',
   contactNameTooLong: 'Contact name must be at most 100 characters.',
   contactEmailInvalid: 'Contact e-mail is not a valid e-mail address.',
-  contactPhoneInvalid: 'Contact phone may hold only digits, spaces and + ( ) - . and at most 20 characters.',
+  contactPhoneInvalid: 'Contact phone must be a 10-digit US number such as (555) 123-4567.',
   applyMethodInvalid: 'Choose how people apply.',
   applyUrlInvalid: 'The application link must be an https address of at most 500 characters.',
   formModeInvalid: 'Choose Required, Optional or Hidden.',
@@ -133,8 +134,8 @@ const OPENINGS = /^\d{1,3}$/
 /** Three capital letters (`JobLimits.CurrencyPattern`). */
 const CURRENCY = /^[A-Z]{3}$/
 
-/** The characters a contact phone may hold (`JobLimits.ContactPhonePattern`). */
-const CONTACT_PHONE = /^[0-9+()\-. ]+$/
+/** A US phone number of ten digits, with or without the country code 1 (`JobLimits.ContactPhonePattern`). */
+const CONTACT_PHONE = /^(\+?1[-. ]?)?\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}$/
 
 /** An absolute https address (the API checks the same with `Uri` and the https scheme). */
 const HTTPS_ADDRESS = /^https:\/\/[^\s/$.?#][^\s]*$/i
@@ -373,7 +374,7 @@ const jobFields = z
     title: z.string().trim().min(1, JOB_MESSAGES.titleRequired).max(JOB_FIELD_LIMITS.title, JOB_MESSAGES.titleRequired),
     categoryId: chosen(JOB_MESSAGES.categoryRequired),
     employmentTypeId: chosen(JOB_MESSAGES.employmentTypeRequired),
-    openings: z.string().trim().refine((value) => OPENINGS.test(value) && (toNumberOrUndefined(value) ?? 0) >= 1, JOB_MESSAGES.openingsInvalid),
+    openings: z.string().trim().min(1, JOB_MESSAGES.openingsRequired).refine((value) => OPENINGS.test(value) && (toNumberOrUndefined(value) ?? 0) >= 1, JOB_MESSAGES.openingsInvalid),
     aboutRole: z.string().refine((value) => hasRichText(value), JOB_MESSAGES.aboutRoleRequired).pipe(richText),
     responsibilities: richText,
     requiredQualifications: richText,

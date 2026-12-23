@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { useFormState, useWatch, type Control, type UseFormSetValue } from 'react-hook-form'
 import { CheckboxGroup, FormCheckbox, FormRadioGroup, FormSection, FormSwitch, toDropdownOptions } from '@app/components/formControls'
-import { Show, Text } from '@app/components/layout'
+import { Show, Stack, Text } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import type { JobAudience, JobDetail, JobFormValues } from '../../types/Job.types'
 import { arrayErrorMessage, audienceGroupKey, groupTickChoices, groupTickOptions, showsGroups, withGroupTicks } from '../../utils/jobUtils'
@@ -25,7 +25,7 @@ export interface JobAudienceStepProps {
 }
 
 /**
- * Step 7, Who Can See It, in two sections. **Where**: Everyone (every person in the ecosystem) or chosen places. A Parish or School Poster ticks the own school,
+ * Step 7, Who Can See It, in two parts. The places (no heading of their own): Everyone (every person in the ecosystem) or chosen places. A Parish or School Poster ticks the own school,
  * parish or diocese; a Diocese Poster searches dioceses, parishes and schools and adds them. Also Open To People Who Want To Work Here sets the
  * open-to-movers flag. With Everyone the chosen places stay (switching back keeps them) but only the Everyone row is sent: the two are never combined.
  * **Who** (JP8 D8-16): Limit To Groups; the role kinds (`hasChoices` false) as ticks and, for each kind with choices, a server-searched picker; the kinds come from
@@ -65,7 +65,7 @@ export function JobAudienceStep({ footer, control, setValue, job, audience, page
 
   return (
     <FormSection footer={footer} id="sectionJobAudience" title="Who Can See It" description="Everyone means every person in the Catholic Connect ecosystem. A change to a scheduled or open job is logged.">
-      <FormSection id="sectionJobAudienceWhere" title="Where" level="secondary">
+      <Stack gap={4}>
         <FormRadioGroup control={control} id="rdoJobAudienceScope" name="audienceScope" legend="Who Can See It" required inline options={AUDIENCE_SCOPE_OPTIONS} disabled={busy} />
         <Show when={scope === AUDIENCE_SCOPE.places}>
           <Show when={audience.anyPlace} fallback={<JobAudienceOwnPlaces control={control} setValue={setValue} pageTitle={pageTitle} busy={busy} />}>
@@ -73,7 +73,7 @@ export function JobAudienceStep({ footer, control, setValue, job, audience, page
           </Show>
         </Show>
         <FormCheckbox control={control} id="chkJobOpenToMovers" name="openToMovers" label="Also Open To People Who Want To Work Here" hint={AUDIENCE_HINTS.openToMovers} disabled={busy} />
-      </FormSection>
+      </Stack>
       <Show when={showsGroups(audience)}>
         <FormSection id="sectionJobAudienceWho" title="Who" description={AUDIENCE_HINTS.groups} level="secondary">
           <FormSwitch control={control} id="chkJobAudienceLimitGroups" name="audienceLimitGroups" label="Limit To Groups" disabled={busy} />

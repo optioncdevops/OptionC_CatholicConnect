@@ -22,6 +22,7 @@ import { RichTextToolbar } from "./RichTextToolbar";
 import {
   getPlainTextLength,
   readToolbarState,
+  removeEmptyParagraphs,
   selectionIsInside,
 } from "./richTextEditor.utils";
 import { sanitizeHtml } from "@app/utilities/sanitizeHtml";
@@ -56,6 +57,8 @@ function RichTextEditorField({
   const reactId = useId();
   const fieldId = idProp ?? `rich-text-${reactId.replace(/:/g, "")}`;
   const editorRef = useRef<HTMLDivElement>(null);
+  /** The last value this editor sent out. When it comes back as `value` the editor already shows it and is not filled again, which would lose the caret and Undo. */
+  const emittedHtmlRef = useRef<string | null>(null);
   const isControlled = value !== undefined;
   const [uncontrolledHtml, setUncontrolledHtml] = useState(defaultValue ?? "");
   const [toolbarState, setToolbarState] = useState<RichTextToolbarState>(
@@ -79,7 +82,8 @@ function RichTextEditorField({
 
   const emitChange = useCallback(() => {
     const raw = editorRef.current?.innerHTML ?? "";
-    const html = sanitizeHtml(raw);
+    const html = removeEmptyParagraphs(sanitizeHtml(raw));
+    emittedHtmlRef.current = html;
     if (!isControlled) {setUncontrolledHtml(html);}
     emitHtml(html);
     refreshToolbar();
@@ -94,6 +98,8 @@ function RichTextEditorField({
 
   useEffect(() => {
     if (!isControlled || !editorRef.current) {return;}
+    if (value === emittedHtmlRef.current) {return;}
+    emittedHtmlRef.current = null;
     const safeHtml = sanitizeHtml(value ?? "");
     if (editorRef.current.innerHTML !== safeHtml) {
       editorRef.current.innerHTML = safeHtml;

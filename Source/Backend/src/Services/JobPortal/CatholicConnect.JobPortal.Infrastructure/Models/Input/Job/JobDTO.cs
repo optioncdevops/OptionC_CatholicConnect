@@ -185,7 +185,7 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Job
     }
 
     /// <summary>
-    /// Query of My Jobs (JobController.GetMyJobs): the shared paging, search (title prefix) and sort values (Title, ClosingDate, State, CreatedAt) and the state filter.
+    /// Query of My Jobs (JobController.GetMyJobs): the shared paging, search (title, hiring unit, employment type, location, state, closing date, created date) and sort values (Title, ClosingDate, State, CreatedAt) and the state filter.
     /// The unit is the token account's.
     /// </summary>
     public class JobQueryDTO: PagedQueryDTO
@@ -194,6 +194,11 @@ namespace CatholicConnect.JobPortal.Infrastructure.Models.Input.Job
         /// Gets or sets the state filter: 1 Draft, 2 Scheduled, 3 Open, 4 Closed, or null for every state.
         /// </summary>
         public int? State { get; set; }
+
+        /// <summary>
+        /// Gets or sets how many minutes the poster's clock is ahead of UTC, so a searched created date is the date the list shows; 0 is UTC.
+        /// </summary>
+        public int UtcOffsetMinutes { get; set; }
     }
 
     /// <summary>

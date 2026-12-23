@@ -108,6 +108,7 @@ export default function ResumeListPage() {
           error={error ? errorMessage(error) : null}
           onRetry={() => { void refetch() }}
           searchable={false}
+          hideSinglePagePager
           hidePrint
           columnMenu={false}
           emptyTitle="No Résumés Yet"

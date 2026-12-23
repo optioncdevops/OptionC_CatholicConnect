@@ -60,7 +60,7 @@ namespace CatholicConnect.JobPortal.API.Constants
             public const string GetMyJobsSummary = "My jobs";
 
             /// <summary>Description of GetMyJobs.</summary>
-            public const string GetMyJobsDescription = "Returns one page of the jobs of the poster's unit, searched by title, filtered by state and sorted on the server.";
+            public const string GetMyJobsDescription = "Returns one page of the jobs of the poster's unit, searched by title, hiring unit, type, location, state and dates, filtered by state and sorted on the server.";
 
             /// <summary>Summary of GetJob.</summary>
             public const string GetJobSummary = "One job";

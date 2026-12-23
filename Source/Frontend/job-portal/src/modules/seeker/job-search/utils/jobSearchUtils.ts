@@ -117,6 +117,15 @@ export const dateText = (value: string | null | undefined): string => {
 /** The word of an application status (`Applied` ... `Withdrawn`), or `''`. */
 export const applicationStatusName = (status: number | null): string => APPLICATION_STATUS_OPTIONS.find((option) => option.value === idToText(status))?.label ?? ''
 
+/** The badge tone of an application status, the same as on My Applications. */
+export const applicationStatusTone = (status: number | null): 'neutral' | 'info' | 'success' | 'warning' | 'primary' => {
+  if (status === 2) return 'info'
+  if (status === 3) return 'success'
+  if (status === 4) return 'warning'
+  if (status === 5) return 'neutral'
+  return 'primary'
+}
+
 /** True when the job takes applications on the employer's website. */
 export const appliesOnWebsite = (job: Pick<JobPageDetail, 'apply'>): boolean => job.apply.method === JOB_APPLY_METHOD.website
 
@@ -132,7 +141,7 @@ export const jobOverviewFacts = (job: JobPageDetail): JobPageFact[] => [
   { key: 'salary', label: 'Salary', value: salaryText(job) },
   { key: 'experienceLevel', label: 'Experience Level', value: job.experienceLevelName ?? '' },
   { key: 'educationLevel', label: 'Education Level', value: job.educationLevelName ?? '' },
-  { key: 'startDate', label: 'Start Date', value: dateText(job.startDate) },
+  { key: 'startDate', label: 'Work Start Date', value: dateText(job.startDate) },
   { key: 'closingDate', label: 'Closing Date', value: dateText(job.closingDate) },
   { key: 'postedAt', label: 'Posted', value: dateText(job.postedAt) },
   { key: 'applicants', label: 'Applicants', value: idToText(job.applicantCount) || '0' },

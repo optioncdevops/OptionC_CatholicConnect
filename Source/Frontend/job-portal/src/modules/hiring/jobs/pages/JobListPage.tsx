@@ -19,7 +19,7 @@ import { JOB_STATE_OPTIONS } from '../validators/Job.validator'
 const PAGE_TITLE = 'My Jobs'
 
 /**
- * My Jobs (`/my-jobs`, posters only): the jobs of the poster's unit, paged, searched (prefix of the title) and sorted (Title, State, Closing Date, Created)
+ * My Jobs (`/my-jobs`, posters only): the jobs of the poster's unit, paged, searched (title, hiring unit, type, location, state, closing and created date) and sorted (Title, State, Closing Date, Created)
  * on the server, with the State filter. Row actions follow the state: Edit (Draft, Scheduled, Open), Publish (Draft), Close (Scheduled, Open), Reopen
  * (Closed, asks a new closing date), Duplicate (any state, opens the copy), Delete (Draft only, asks first) and View.
  */
