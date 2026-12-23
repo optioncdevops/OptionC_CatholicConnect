@@ -1,6 +1,6 @@
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { NavActiveFor } from './navActive'
-import { Church, House, Landmark, LayoutDashboard, Map } from '@app/components/icons/fontAwesome'
+import { Church, HeartPulse, House, Landmark, LayoutDashboard, Map } from '@app/components/icons/fontAwesome'
 
 export interface NavItem {
   label: string
@@ -16,6 +16,7 @@ export interface NavItem {
  */
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, section: 'Overview' },
+  { label: 'Diocese Health Dashboard', to: '/diocese-health-dashboard', icon: HeartPulse },
   { label: 'Diocese', to: '/diocese', icon: Landmark, section: 'Organization' },
   { label: 'Deanery', to: '/vicariates', icon: Map },
   { label: 'Parish', to: '/parishes', icon: Church },
@@ -40,3 +41,9 @@ export const NAV_ACTIVE_FOR: NavActiveFor = {
   '/circulars': ['/circular-acknowledgments'],
   '/reports/institutions': ['/reports/institution-compliance'],
 }
+
+/**
+ * Prototype menu entry (sample data, no API), appended after the menu the API sends until the backend of the Diocese Health Dashboard is approved and its
+ * `Diocese.ModuleFeature` row exists. Remove this constant and its use in `useNavNodes` (AppLayout) then.
+ */
+export const PROTOTYPE_NAV = { label: 'Diocese Health Dashboard', to: '/diocese-health-dashboard', icon: 'HeartPulse' } as const

@@ -17,7 +17,7 @@ import { notify } from '@app/components/feedback'
 import { AppFooter } from './AppFooter'
 import { AppSwitcherSlot } from './AppSwitcherSlot'
 import { BrandLogo } from './BrandLogo'
-import { NAV_ACTIVE_FOR, NAV_ITEMS } from './nav'
+import { NAV_ACTIVE_FOR, NAV_ITEMS, PROTOTYPE_NAV } from './nav'
 import { findActiveNavPath } from './navActive'
 import { navIcon } from './navIcons'
 import { buildNav, buildSections, isTopNav, type NavGroupNode, type NavLinkNode, type NavNode } from './navTree'
@@ -77,12 +77,19 @@ function SideGroup({ place, node, activePath, onNavigate }: { place: string; nod
   )
 }
 
+/** Puts the prototype link right after the Dashboard link (or first when the role has no Dashboard link). */
+const withPrototypeLink = (nodes: NavNode[]): NavNode[] => {
+  const link: NavNode = { type: 'link', key: 'prototype-health-link', label: PROTOTYPE_NAV.label, to: PROTOTYPE_NAV.to, icon: PROTOTYPE_NAV.icon }
+  const at = nodes.findIndex((node) => node.type === 'link' && node.to === '/')
+  return at < 0 ? [link, ...nodes] : [...nodes.slice(0, at + 1), link, ...nodes.slice(at + 1)]
+}
+
 /** The menu the API sent with the session (grouped, with section headers); the app's static menu when it sent none. */
 export function useNavNodes() {
   const menu = useSession((state) => state.menu)
   const nodes = useMemo<NavNode[]>(
     () => (menu.length > 0
-      ? buildNav(menu)
+      ? withPrototypeLink(buildNav(menu))
       : NAV_ITEMS.flatMap(({ label, to, section }, index): NavNode[] => [
         ...(section && section !== NAV_ITEMS[index - 1]?.section ? [{ type: 'header' as const, key: `section-${section}`, label: section }] : []),
         { type: 'link', key: to, label, to, icon: null },

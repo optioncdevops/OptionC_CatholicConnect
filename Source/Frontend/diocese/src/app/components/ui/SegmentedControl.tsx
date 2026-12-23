@@ -33,7 +33,7 @@ export function SegmentedControl<K extends string>({ id, label, items, value, on
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); move(index, -1) }
   }
   return (
-    <div id={id} role="radiogroup" aria-label={label} className="inline-flex w-fit gap-1 rounded-lg bg-surface-muted p-1">
+    <div id={id} role="radiogroup" aria-label={label} className="inline-flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-surface-muted p-1">
       {items.map((item, index) => {
         const checked = item.key === value
         return (
@@ -47,7 +47,7 @@ export function SegmentedControl<K extends string>({ id, label, items, value, on
             tabIndex={checked ? 0 : -1}
             onClick={() => { onChange(item.key) }}
             onKeyDown={(event) => { onKeyDown(event, index) }}
-            className={cn('min-h-9 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none motion-reduce:transition-none', checked ? 'bg-surface text-primary-700 shadow-card dark:bg-surface-raised dark:text-primary-300' : 'text-fg-muted hover:text-fg')}
+            className={cn('min-h-9 shrink-0 whitespace-nowrap rounded-md px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none motion-reduce:transition-none', checked ? 'bg-surface text-primary-700 shadow-card dark:bg-surface-raised dark:text-primary-300' : 'text-fg-muted hover:text-fg')}
           >
             {item.label}
           </button>
