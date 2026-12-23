@@ -4,7 +4,7 @@ import { notify } from '@app/components/feedback'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { InputField, Select } from '@app/components/formControls'
 import { Building2, Check, Church, Copy, Globe, Landmark, Mail, MapPin, Phone, Printer, RotateCcw, Search } from '@app/components/icons/fontAwesome'
-import { FilterAction, FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Grid, PageHeader, PagePanel, Row, Show, Stack, StatCard, Text, MetricBar } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, IconButton, SecondaryCard, Skeleton, TextLink, Tooltip } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { useDioceseDirectory } from '../hooks/useCatholicSchools'
@@ -78,12 +78,12 @@ export default function DioceseDirectoryPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <PagePanel>
-        <Grid cols={4}>
+        <MetricBar>
           <StatCard id="cardDioceseTotal" label="Total Records" value={isLoading ? '-' : intToText(counts.total)} icon={<Icon as={Landmark} />} muted={isLoading || counts.total === 0} />
           <StatCard id="cardDioceseDioceses" label="Dioceses" value={isLoading ? '-' : intToText(counts.diocese)} icon={<Icon as={Church} />} muted={isLoading || counts.diocese === 0} />
           <StatCard id="cardDioceseArchdioceses" label="Archdioceses" value={isLoading ? '-' : intToText(counts.archdiocese)} icon={<Icon as={Church} />} muted={isLoading || counts.archdiocese === 0} />
           <StatCard id="cardDioceseOther" label="Other" value={isLoading ? '-' : intToText(counts.other)} icon={<Icon as={Building2} />} muted={isLoading || counts.other === 0} />
-        </Grid>
+        </MetricBar>
         <FilterBar wide>
           <InputField
             id="txtSearchDioceses"

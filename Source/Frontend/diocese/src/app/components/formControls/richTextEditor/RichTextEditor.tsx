@@ -147,7 +147,7 @@ function RichTextEditorField({
           id={fieldId}
           role="textbox"
           aria-multiline
-          aria-label={hideLabel ? label : undefined}
+          aria-label={label}
           aria-readonly={readOnly || undefined}
           aria-disabled={disabled || undefined}
           aria-invalid={error ? true : undefined}

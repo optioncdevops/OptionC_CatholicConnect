@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { FileSpreadsheet, Filter } from '@app/components/icons/fontAwesome'
+import { FileSpreadsheet, Filter, ArrowDown, Undo2, Wallet } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { InputField } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack } from '@app/components/layout'
+import { FigureBand } from '@app/components/portal'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
 import { usePaymentSummary, usePaymentSummaryExport } from '../../hooks/useStoreSales'
@@ -64,11 +65,14 @@ export function PaymentSummaryReport({ pageTitle }: PaymentSummaryReportProps) {
           <Button id="btnClearPaymentSummaryFilters" variant="outline" startIcon={<Icon as={Filter} />} disabled={dateFrom === '' && dateTo === ''} onClick={() => { setDateFrom(''); setDateTo('') }}>Clear Filters</Button>
         </FilterAction>
       </FilterBar>
-      <Grid cols={3} gap={4}>
-        <StatCard label="Received" value={moneyText(totals?.received ?? 0, null)} tone="primary" />
-        <StatCard label="Refunds" value={moneyText(totals?.refunds ?? 0, null)} tone="danger" muted={(totals?.refunds ?? 0) === 0} />
-        <StatCard label="Net" value={moneyText(totals?.net ?? 0, null)} tone="info" />
-      </Grid>
+      <FigureBand
+        id="secPaymentSummaryFigures"
+        items={[
+          { id: 'cardPaymentSummaryReceived', label: 'Received', value: moneyText(totals?.received ?? 0, null), icon: <Icon as={ArrowDown} />, tone: 'success', zero: (totals?.received ?? 0) === 0 },
+          { id: 'cardPaymentSummaryRefunds', label: 'Refunds', value: moneyText(totals?.refunds ?? 0, null), icon: <Icon as={Undo2} />, tone: 'danger', zero: (totals?.refunds ?? 0) === 0 },
+          { id: 'cardPaymentSummaryNet', label: 'Net', value: moneyText(totals?.net ?? 0, null), icon: <Icon as={Wallet} />, tone: 'primary', zero: (totals?.net ?? 0) === 0 },
+        ]}
+      />
       <DataTable
         id="tblPaymentSummary"
         columns={columns}

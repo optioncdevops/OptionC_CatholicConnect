@@ -40,8 +40,8 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The recurrence "none" (a one-off event).</summary>
         public const int RecurrenceNone = 0;
 
-        /// <summary>The largest recurrence (2 monthly; 1 is weekly).</summary>
-        public const int RecurrenceMonthly = 2;
+        /// <summary>The largest recurrence: monthly on the weekday of the start date, "every first Friday" (1 is weekly, 2 is monthly on the day of the month).</summary>
+        public const int RecurrenceMonthlyWeekday = 3;
 
         /// <summary>The list filter "all" of the When filter.</summary>
         public const int WhenAll = 0;

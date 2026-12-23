@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Show, StatCard } from '@app/components/layout'
+import { Show, StatCard, MetricBar } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { InKindLockNotice } from '../../components/InKindLockNotice'
@@ -109,10 +109,10 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
       </Show>
       <Show when={data}>
         <InKindLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
-        <Grid cols={4} gap={3}>
+        <MetricBar>
           <StatCard label="Items" value={quantityText(data?.itemCount ?? 0)} />
           <StatCard label="Total Received" value={quantityText(data?.totalReceived ?? 0)} />
-        </Grid>
+        </MetricBar>
       </Show>
       <SecondaryCard
         actions={

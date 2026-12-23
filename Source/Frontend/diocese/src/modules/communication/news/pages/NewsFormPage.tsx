@@ -47,6 +47,7 @@ export default function NewsFormPage() {
  */
 function NewsForm({ id }: { id: number | undefined }) {
   //#region Hooks
+  const isEdit = id !== undefined
   const navigate = useNavigate()
   const access = useFeatureAccess('/news')
   const supportAccess = useFeatureAccess(DATA_ACQUISITION_PATH)
@@ -71,7 +72,7 @@ function NewsForm({ id }: { id: number | undefined }) {
   //#region Form
   const values = useMemo(() => (existing.data ? toNewsFormValues(existing.data) : undefined), [existing.data])
   // A removal of the banner, an image or an attachment refetches the item; `keepDirtyValues` keeps what was typed and not saved yet, so only the untouched fields take the fresh values.
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<NewsFormValues>({ resolver: zodResolver(newsSchema), defaultValues: emptyNews(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<NewsFormValues>({ resolver: zodResolver(newsSchema(!isEdit)), defaultValues: emptyNews(), values, resetOptions: { keepDirtyValues: true } })
   const allParishes = useWatch({ control, name: 'allParishes' })
   const status = useWatch({ control, name: 'status' })
   const videoUrl = useWatch({ control, name: 'videoUrl' })
@@ -165,7 +166,7 @@ function NewsForm({ id }: { id: number | undefined }) {
   const detail = existing.data
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit News' : 'Add News'} />
       <Form note={id !== undefined && !canWrite ? <Alert tone="info" title={PAGE_TITLE}>This news item is read only for you.</Alert> : undefined} id="formNews" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNews" title="Details">

@@ -1,10 +1,11 @@
+import { FigureBand } from '@app/components/portal'
 import { useMemo, useState } from 'react'
-import { Eye, FileSpreadsheet, Filter } from '@app/components/icons/fontAwesome'
+import { Eye, FileSpreadsheet, Filter, Wallet, CreditCard, CircleX, Undo2, TriangleAlert, RotateCcw } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { InputField, Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, Grid, Row, Show, Stack, StatCard } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { notify } from '@app/components/feedback'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -84,15 +85,18 @@ export function PaymentQueueTab({ pageTitle, canRefund }: PaymentQueueTabProps) 
       <Show when={rangeError}>
         <Alert tone="warning" title={pageTitle}>{rangeError}</Alert>
       </Show>
-      <Grid cols={6} gap={4}>
-        <StatCard label="Awaiting Payment" value={String(cards?.awaitingCount ?? 0)} tone="warning" muted={(cards?.awaitingCount ?? 0) === 0} />
-        <StatCard label="Paid" value={String(cards?.paidCount ?? 0)} tone="primary" muted={(cards?.paidCount ?? 0) === 0} />
-        <StatCard label="Failed" value={String(cards?.failedCount ?? 0)} tone="danger" muted={(cards?.failedCount ?? 0) === 0} />
-        <StatCard label="Refund Pending" value={String(cards?.refundPendingCount ?? 0)} tone="info" muted={(cards?.refundPendingCount ?? 0) === 0} />
-        <StatCard label="Manual Refund Needed" value={String(cards?.manualPendingCount ?? 0)} tone="danger" muted={(cards?.manualPendingCount ?? 0) === 0} />
-        <StatCard label="Disputed Or Reversed" value={String((cards?.disputedCount ?? 0) + (cards?.reversedCount ?? 0))} tone="danger" muted={(cards?.disputedCount ?? 0) + (cards?.reversedCount ?? 0) === 0} />
-      </Grid>
-      <FilterBar fit tight>
+      <FigureBand
+        id="secPaymentQueueTabFigures"
+        items={[
+          { id: 'crdPaymentQueueAwaitingPayment', label: 'Awaiting Payment', value: String(cards?.awaitingCount ?? 0), icon: <Icon as={Wallet} />, tone: 'warning', zero: (cards?.awaitingCount ?? 0) === 0 },
+          { id: 'crdPaymentQueuePaid', label: 'Paid', value: String(cards?.paidCount ?? 0), icon: <Icon as={CreditCard} />, tone: 'primary', zero: (cards?.paidCount ?? 0) === 0 },
+          { id: 'crdPaymentQueueFailed', label: 'Failed', value: String(cards?.failedCount ?? 0), icon: <Icon as={CircleX} />, tone: 'danger', zero: (cards?.failedCount ?? 0) === 0 },
+          { id: 'crdPaymentQueueRefundPending', label: 'Refund Pending', value: String(cards?.refundPendingCount ?? 0), icon: <Icon as={Undo2} />, tone: 'info', zero: (cards?.refundPendingCount ?? 0) === 0 },
+          { id: 'crdPaymentQueueManualRefundNeeded', label: 'Manual Refund Needed', value: String(cards?.manualPendingCount ?? 0), icon: <Icon as={TriangleAlert} />, tone: 'danger', zero: (cards?.manualPendingCount ?? 0) === 0 },
+          { id: 'crdPaymentQueueDisputedOrReversed', label: 'Disputed Or Reversed', value: String((cards?.disputedCount ?? 0) + (cards?.reversedCount ?? 0)), icon: <Icon as={RotateCcw} />, tone: 'danger', zero: (cards?.disputedCount ?? 0) + (cards?.reversedCount ?? 0) === 0 },
+        ]}
+      />
+      <FilterBar tight>
         <Select id="filterPaymentStatus" label="Status" placeholder="All Payment Statuses" value={filters.attemptStatus} onChange={(value) => { changeFilters({ attemptStatus: value ?? '' }) }} options={STORE_ATTEMPT_STATUS_OPTIONS} />
         <InputField id="dtpPaymentFrom" label="From" type="date" placeholder="Select start date" value={filters.dateFrom} onChange={(e) => { changeFilters({ dateFrom: e.target.value }) }} />
         <InputField id="dtpPaymentTo" label="To" type="date" placeholder="Select end date" value={filters.dateTo} onChange={(e) => { changeFilters({ dateTo: e.target.value }) }} />

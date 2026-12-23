@@ -140,5 +140,5 @@ export function FilterBar({ children, fit = false, tight = false, wide = false, 
 /** A button or a short note in a `FilterBar` cell (or beside the controls of a table filter row, where it keeps its own width), as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
 export function FilterAction({ children, flush = false }: { children?: ReactNode; /** True beside controls that reserve no message line (a date picker in a table filter row): no lift, and as high as a field (40 px) so the button's bottom edge is the field's. */ flush?: boolean }) {
   const tight = useFilterBarTight()
-  return <div data-auto-width className={cn('flex items-center gap-2', flush || tight ? 'h-10' : 'mb-6.5 h-9')}>{children}</div>
+  return <div data-auto-width className={cn('flex items-center gap-2', flush ? 'h-10' : tight ? 'mb-3.5 h-10' : 'mb-6.5 h-9')}>{children}</div>
 }

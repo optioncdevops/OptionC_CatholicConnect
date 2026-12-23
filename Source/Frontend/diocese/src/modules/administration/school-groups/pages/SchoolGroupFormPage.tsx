@@ -68,7 +68,7 @@ export default function SchoolGroupFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={SCHOOL_GROUP_TITLE} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit School Group' : 'Add School Group'} />
       <Form id="formSchoolGroup" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SCHOOL_GROUP_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">

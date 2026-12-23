@@ -30,7 +30,7 @@ namespace CatholicConnect.Diocese.API.Validators.SupportData
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.SupportDataId).InclusiveBetween((int)SupportDataNode.UserRole, (int)SupportDataNode.CircularCategory).WithMessage(DioceseMessages.SupportDataNodeInvalid);
-            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.SupportDataNameRequired).Must((input, name) => name.Length <= (input.SupportDataId is (int)SupportDataNode.NewsCategory or (int)SupportDataNode.EventCategory or (int)SupportDataNode.NewsletterPublication or (int)SupportDataNode.CircularIssuer or (int)SupportDataNode.CircularCategory ? SupportDataLimits.NewsCategoryNameMaxLength : SupportDataLimits.RoleNameMaxLength)).WithMessage(DioceseMessages.SupportDataNameTooLong);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(DioceseMessages.SupportDataNameRequired).Must((input, name) => name.Length <= (input.SupportDataId is (int)SupportDataNode.NewsCategory or (int)SupportDataNode.EventCategory or (int)SupportDataNode.NewsletterPublication or (int)SupportDataNode.CircularIssuer or (int)SupportDataNode.CircularCategory ? SupportDataLimits.NewsCategoryNameMaxLength : SupportDataLimits.RoleNameMaxLength)).WithMessage(DioceseMessages.SupportDataNameTooLong).Must(value => !ConversionHelper.HasMarkup(value)).WithMessage(DioceseMessages.NameHasMarkup);
         }
     }
 

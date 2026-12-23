@@ -1051,22 +1051,22 @@ namespace CatholicConnect.Unified
             /// <summary>Saves which verified badges the profile shows (ProfileController).</summary>
             public const string SaveBadges = nameof(SaveBadges);
 
-            /// <summary>Returns the résumés of the signed-in Job Seeker (ResumeController).</summary>
+            /// <summary>Returns the rÃ©sumÃ©s of the signed-in Job Seeker (ResumeController).</summary>
             public const string GetResumes = nameof(GetResumes);
 
-            /// <summary>Returns one résumé file of the signed-in Job Seeker (ResumeController).</summary>
+            /// <summary>Returns one rÃ©sumÃ© file of the signed-in Job Seeker (ResumeController).</summary>
             public const string GetResumeFile = nameof(GetResumeFile);
 
-            /// <summary>Stores a new résumé (ResumeController).</summary>
+            /// <summary>Stores a new rÃ©sumÃ© (ResumeController).</summary>
             public const string UploadResume = nameof(UploadResume);
 
-            /// <summary>Changes the display name of a résumé (ResumeController).</summary>
+            /// <summary>Changes the display name of a rÃ©sumÃ© (ResumeController).</summary>
             public const string RenameResume = nameof(RenameResume);
 
-            /// <summary>Makes a résumé the default one (ResumeController).</summary>
+            /// <summary>Makes a rÃ©sumÃ© the default one (ResumeController).</summary>
             public const string SetDefaultResume = nameof(SetDefaultResume);
 
-            /// <summary>Deletes a résumé (ResumeController).</summary>
+            /// <summary>Deletes a rÃ©sumÃ© (ResumeController).</summary>
             public const string DeleteResume = nameof(DeleteResume);
 
             /// <summary>Returns the job preferences of the signed-in Job Seeker with the options (PreferenceController).</summary>
@@ -1185,6 +1185,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Signs in with the one-time code of a CFR app hub launch (AuthenticationController); anonymous.</summary>
             public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
+
+            /// <summary>Removes the sign-in cookies of the Diocese app (AuthenticationController); anonymous.</summary>
+            public const string SignOut = nameof(SignOut);
 
             /// <summary>Returns the signed-in user's diocese (DioceseController).</summary>
             public const string GetDiocese = nameof(GetDiocese);

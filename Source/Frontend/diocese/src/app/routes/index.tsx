@@ -33,6 +33,7 @@ import { notificationRoutes } from '@modules/communication/notifications'
 import { parishRoutes } from '@modules/diocese/parishes'
 import { passwordResetRoutes } from '@modules/password-reset'
 import { pastorTransferRoutes } from '@modules/directory/pastor-transfer'
+import { clergyAssignmentRoutes } from '@modules/directory/clergy-assignments'
 import { placeholderRoutes } from '@modules/placeholder/routes'
 import { priestRoutes } from '@modules/directory/priests'
 import { profileRoutes } from '@modules/profile'
@@ -58,7 +59,7 @@ const appRoutes: RouteObject[] = [
       {
         path: '/',
         element: <AppLayout headerActions={<AIAssistantButton />} />,
-        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...clusterRoutes, ...instituteRoutes, ...institutionRoutes, ...seminaryRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...reportSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...newsRoutes, ...eventRoutes, ...newsletterRoutes, ...circularRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...clusterRoutes, ...instituteRoutes, ...institutionRoutes, ...seminaryRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...clergyAssignmentRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...reportSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...newsRoutes, ...eventRoutes, ...newsletterRoutes, ...circularRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

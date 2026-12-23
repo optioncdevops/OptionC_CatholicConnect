@@ -61,6 +61,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Authentication
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
         [HttpPost]
+        [IssueAuthCookie]
         [ActionName(ApiActionName.Diocese.SignIn)]
         [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Authentication.SignInSummary, Description = DioceseSwaggerOperationDocs.Authentication.SignInDescription)]
         public async Task<IActionResult> SignIn([FromBody] SignInDTO input)
@@ -87,6 +88,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Authentication
         /// <response code="403">The user does not hold the role.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
+        [IssueAuthCookie]
         [ActionName(ApiActionName.Diocese.SwitchRole)]
         [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Authentication.SwitchRoleSummary, Description = DioceseSwaggerOperationDocs.Authentication.SwitchRoleDescription)]
         public async Task<IActionResult> SwitchRole([FromBody] SwitchRoleDTO input)
@@ -139,6 +141,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Authentication
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
         [HttpPost]
+        [IssueAuthCookie]
         [ActionName(ApiActionName.Diocese.ConsumeLoginTransfer)]
         [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Authentication.ConsumeLoginTransferSummary, Description = DioceseSwaggerOperationDocs.Authentication.ConsumeLoginTransferDescription)]
         public async Task<IActionResult> ConsumeLoginTransfer([FromBody] ConsumeLoginTransferDTO input)
@@ -219,12 +222,38 @@ namespace CatholicConnect.Diocese.API.Controllers.Authentication
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
         [HttpPost]
+        [IssueAuthCookie]
         [ActionName(ApiActionName.Diocese.AuthenticateLaunch)]
         [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Authentication.AuthenticateLaunchSummary, Description = DioceseSwaggerOperationDocs.Authentication.AuthenticateLaunchDescription)]
         public async Task<IActionResult> AuthenticateLaunch([FromBody] CfrLaunchDTO input, [FromServices] ICfrLaunchService launchService)
         {
             ArgumentNullException.ThrowIfNull(launchService);
             return ApiResultArgs(await launchService.AuthenticateLaunchAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Ends a cookie session of the Diocese app: the sign-in cookies are removed from the browser. Anonymous on purpose: a session whose token has already
+        /// expired must still be able to remove its cookies.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Sign Out of the header menu (the app also clears its own session).
+        /// Request Flow: Client API POST -> AuthenticationController.EndSession() -> IAuthenticationService.SignOutAsync(); ClearAuthCookieAttribute deletes the cookies on the answer.
+        /// Validation Details: None (no body).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IAuthenticationService.SignOutAsync().
+        /// Response Details: Standard ResultArgs with status 200.
+        /// </remarks>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Signed out.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [AllowAnonymous]
+        [HttpPost]
+        [ClearAuthCookie]
+        [ActionName(ApiActionName.Diocese.SignOut)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Authentication.SignOutSummary, Description = DioceseSwaggerOperationDocs.Authentication.SignOutDescription)]
+        public async Task<IActionResult> EndSession()
+        {
+            return ApiResultArgs(await service.SignOutAsync(), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods

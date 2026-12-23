@@ -205,7 +205,7 @@ export function FormRichTextEditor<T extends FieldValues>({ control, name, id, l
   const readOnly = useFormReadOnly()
   return (
     <>
-      <RequiredReporter control={control} name={name} required={required} />
+      <RequiredReporter control={control} name={name} required={required} maxTextLength={maxLength} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={readOnly ? READ_ONLY_PLACEHOLDER : placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly} maxLength={maxLength}
         value={(field.value as string | undefined) ?? ''} onChange={field.onChange} error={fieldState.error?.message} />

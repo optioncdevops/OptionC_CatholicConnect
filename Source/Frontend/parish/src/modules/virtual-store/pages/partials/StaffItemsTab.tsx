@@ -138,7 +138,7 @@ export function StaffItemsTab({ pageTitle, canWrite }: StaffItemsTabProps) {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <FilterBar fit tight>
+      <FilterBar tight>
         <Select id="filterStoreItemCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={(value) => { changeFilters({ categoryId: value ?? '' }) }} options={lookupOptions(options.data?.categories ?? [])} />
         <Select id="filterStoreItemPublishStatus" label="Publication Status" placeholder="All Except Archived" value={filters.publishStatus} onChange={(value) => { changeFilters({ publishStatus: value ?? '' }) }} options={lookupOptions(options.data?.publishStatuses ?? [])} hint="Clear the status to show every item that is not archived." />
         <Select id="filterStoreItemStockStatus" label="Stock Status" placeholder="All" value={filters.availabilityId} onChange={(value) => { changeFilters({ availabilityId: value ?? '' }) }} options={lookupOptions(options.data?.availabilities ?? [])} />

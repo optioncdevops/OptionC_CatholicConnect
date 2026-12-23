@@ -50,7 +50,7 @@ export default function AdHocReportFormPage() {
   const back = <Button id="btnBackToAdHocReports" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(SCHOOL_REPORT_PATHS.adHocList) }}>Back</Button>
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={pageTitle} actions={back} />
+      <PageHeader id="txtPageTitle" title={`${isEdit ? 'Edit' : 'Add'} ${pageTitle}`} actions={back} />
       <PagePanel>
         <Show when={!isEdit}>
           <FilterBar>

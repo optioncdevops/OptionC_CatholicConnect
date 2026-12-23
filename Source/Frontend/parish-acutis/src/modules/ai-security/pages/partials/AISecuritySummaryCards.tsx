@@ -1,5 +1,5 @@
 import { AlertTriangle, ClipboardList, Eye, ShieldCheck } from '@app/components/icons/fontAwesome'
-import { Grid, StatCard } from '@app/components/layout'
+import { StatCard, MetricBar } from '@app/components/layout'
 import { Icon, Skeleton } from '@app/components/ui'
 import { formatInteger } from '@app/utilities/numberFormat'
 import type { AISecuritySummary } from '../../types/AISecurity.types'
@@ -15,12 +15,12 @@ export function AISecuritySummaryCards({ summary, loading }: AISecuritySummaryCa
   //#region Render
   if (loading && summary === undefined) return <Skeleton height="lg" />
   return (
-    <Grid cols="kpi">
+    <MetricBar>
       <StatCard id="txtSecurityTotal" label="Total Attempts" value={formatInteger(summary?.total)} icon={<Icon as={ClipboardList} />} muted={!summary?.total} />
       <StatCard id="txtSecurityNew" label="New" value={formatInteger(summary?.unreviewed)} icon={<Icon as={Eye} />} tone="info" muted={!summary?.unreviewed} />
       <StatCard id="txtSecurityHigh" label="High Severity" value={formatInteger(summary?.high)} icon={<Icon as={AlertTriangle} />} tone="danger" muted={!summary?.high} />
       <StatCard id="txtSecurityMedium" label="Medium Severity" value={formatInteger(summary?.medium)} icon={<Icon as={ShieldCheck} />} tone="warning" muted={!summary?.medium} />
-    </Grid>
+    </MetricBar>
   )
   //#endregion
 }

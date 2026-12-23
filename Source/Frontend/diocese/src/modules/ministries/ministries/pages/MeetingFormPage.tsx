@@ -80,7 +80,7 @@ function MeetingForm({ target }: { target: ActivityLocationState }) {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={MEETING_TITLE} />
+      <PageHeader id="txtPageTitle" title={target.id !== undefined ? 'Edit Meeting' : 'Add Meeting'} />
       <Form id="formMeeting" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={MEETING_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionMeetingInformation" title="Basic Information">

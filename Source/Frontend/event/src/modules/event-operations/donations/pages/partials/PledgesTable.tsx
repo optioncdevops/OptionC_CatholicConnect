@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Show, Stack, StatCard } from '@app/components/layout'
+import { Show, Stack, StatCard, MetricBar } from '@app/components/layout'
 import { Alert, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { shortenText } from '@app/utilities/valueConvert'
@@ -84,9 +84,9 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
-        <Grid cols={4} gap={3}>
+        <MetricBar>
           <StatCard label="Total Pledged" value={amountText(data?.totalAmount ?? 0, currency)} />
-        </Grid>
+        </MetricBar>
       </Show>
       <PrimaryCard id="sectionPledges" title="Pledges" flush>
         <DataTable

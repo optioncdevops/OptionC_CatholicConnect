@@ -109,7 +109,7 @@ export default function TrainingEventFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={TRAINING_TITLE} actions={toolbar} />
+      <PageHeader id="txtPageTitle" title={isEdit ? 'Edit Training' : 'Add Training'} actions={toolbar} />
       <Form id="formTrainingEvent" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={TRAINING_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">

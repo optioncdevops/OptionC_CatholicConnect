@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { CalendarClock, Church, House, IdCard, MapPin, Pencil, Phone, UserPlus, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack, MetricBar } from '@app/components/layout'
 import { BentoCell, BentoGrid, DefinitionGrid, IdentityHero, MetricCard, PanelBody, PortalCard } from '@app/components/portal'
 import { Alert, Badge, Button, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { RowList, SectionPanel } from '@app/components/workspace'
@@ -108,10 +108,10 @@ export default function FamilyProfilePage() {
             </BentoCell>
             <BentoCell span={5}>
               <PortalCard id="cardFamilyGlance" title="Family At A Glance" icon={<Icon as={House} size="md" />}>
-                <Grid cols={2}>
+                <MetricBar>
                   <MetricCard id="crdFamilyMembers" label="Family Members" value={intToText(members.length)} zero={members.length === 0} icon={<Icon as={Users} size="md" />} />
                   <MetricCard id="crdFamilyRegistered" label="Registered For" value={yearsLabel(family.registeredOn) ?? '-'} hint={formatDate(family.registeredOn)} icon={<Icon as={CalendarClock} size="md" />} />
-                </Grid>
+                </MetricBar>
               </PortalCard>
             </BentoCell>
 
