@@ -11,7 +11,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDeleteDirectoryContact, useDirectoryContacts } from '../hooks/useCommunityDirectory'
 import type { DirectoryContactRow } from '../types/CommunityDirectory.types'
-import { ADD_DIRECTORY_CONTACT_PATH, COMMUNITY_DIRECTORY_PATH, DIRECTORY_CONTACTS_PAGE_TITLE, EDIT_DIRECTORY_CONTACT_PATH } from '../utils/communityDirectoryUtils'
+import { ADD_DIRECTORY_CONTACT_PATH, COMMUNITY_DIRECTORY_PAGE_TITLE, COMMUNITY_DIRECTORY_PATH, DIRECTORY_CONTACTS_PAGE_TITLE, EDIT_DIRECTORY_CONTACT_PATH } from '../utils/communityDirectoryUtils'
 
 /**
  * Who To Contact For (`/directory-contacts`, opened from the Parish tab of the Community Directory): the parish's topics and who to contact for each
@@ -63,10 +63,10 @@ export default function DirectoryContactListPage() {
       <PageHeader
         id="txtPageTitle"
         title={DIRECTORY_CONTACTS_PAGE_TITLE}
-        breadcrumbs={[{ label: 'Community Directory', to: COMMUNITY_DIRECTORY_PATH }, { label: DIRECTORY_CONTACTS_PAGE_TITLE }]}
+        breadcrumbs={[{ label: COMMUNITY_DIRECTORY_PAGE_TITLE, to: COMMUNITY_DIRECTORY_PATH }, { label: DIRECTORY_CONTACTS_PAGE_TITLE }]}
         actions={
           <Row gap={2}>
-            <Button id="btnBackToDirectory" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(COMMUNITY_DIRECTORY_PATH) }}>Community Directory</Button>
+            <Button id="btnBackToDirectory" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(COMMUNITY_DIRECTORY_PATH) }}>{COMMUNITY_DIRECTORY_PAGE_TITLE}</Button>
             <Show when={access.canWrite}>
               <Button id="btnAddDirectoryContact" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(ADD_DIRECTORY_CONTACT_PATH) }}>Add Topic</Button>
             </Show>

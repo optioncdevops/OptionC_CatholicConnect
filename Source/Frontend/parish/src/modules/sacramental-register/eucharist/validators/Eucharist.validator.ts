@@ -9,8 +9,8 @@ export const EUCHARIST_MEMBER_PAGE_SIZE = 20
 
 /** The texts of the form rules (the same as the API, `ParishMessages`). */
 export const EUCHARIST_MESSAGES = Object.freeze({
-  codeRequired: 'Eucharist Id Is Required.',
-  codeTooLong: 'Eucharist Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Eucharist Code Is Required.',
+  codeTooLong: 'Eucharist Code Must Be 20 Characters Or Fewer.',
   baptismRequired: 'This Member Has No Baptism Entry Or Baptism Date.',
   firstNameRequired: 'First Name Is Required.',
   lastNameRequired: 'Last Name Is Required.',

@@ -1,4 +1,4 @@
-import { buildMonthGrid, formatIsoDate, toCalendarTone, type AgendaItem, type CalendarEvent, type CalendarFilterChip, type CalendarTone } from '@app/components/calendar'
+import { buildMonthGrid, formatIsoDate, toCalendarTone, type AgendaItem, type CalendarEvent, type CalendarTone } from '@app/components/calendar'
 import { formatClockTime, formatDate, isoDatePart, isoTimePart, joinDateTime, monthEndIsoDate, monthStartIsoDate, shiftIsoDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, intToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -99,16 +99,16 @@ export const sortEntries = (entries: ParishCalendarEntry[]): ParishCalendarEntry
 /** The entries whose category is shown (a category not in `hidden`). */
 export const visibleEntries = (entries: ParishCalendarEntry[], hidden: ReadonlySet<number>): ParishCalendarEntry[] => entries.filter((entry) => !hidden.has(entry.categoryId))
 
-/** One chip per category with the number of its entries in the range shown. */
-export const toCategoryChips = (categories: CalendarCategory[], entries: ParishCalendarEntry[]): CalendarFilterChip[] => {
+/** One option of the Category filter per category, with the number of its entries in the range shown ("Mass (4)"). */
+export const toCategoryOptions = (categories: CalendarCategory[], entries: ParishCalendarEntry[]): { id: string; value: string }[] => {
   const counts = new Map<number, number>()
   for (const entry of entries) counts.set(entry.categoryId, (counts.get(entry.categoryId) ?? 0) + 1)
-  return categories.map((category) => ({ key: idToText(category.id), label: category.name, tone: toCalendarTone(category.tone), count: counts.get(category.id) ?? 0 }))
+  return categories.map((category) => ({ id: idToText(category.id), value: `${category.name} (${intToText(counts.get(category.id) ?? 0)})` }))
 }
 
-/** The categories turned off, from the keys of the chips that are on. */
+/** The categories turned off, from the ids picked in the Category filter (nothing picked shows every category). */
 export const hiddenCategories = (categories: CalendarCategory[], onKeys: string[]): Set<number> =>
-  new Set(categories.filter((category) => !onKeys.includes(idToText(category.id))).map((category) => category.id))
+  new Set(onKeys.length === 0 ? [] : categories.filter((category) => !onKeys.includes(idToText(category.id))).map((category) => category.id))
 
 /**
  * One month event per day of each entry inside the grid: a timed entry shows its start time before the title, the days of an entry over several days join

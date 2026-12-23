@@ -129,3 +129,12 @@ export interface MinistryPersonOption {
   name: string
   detail: string | null
 }
+
+/** The tabs of one council, association or community (owner request 2026-12-22): Details (the edit form with the members), Meetings and Activities. */
+export type MinistryTabKey = 'details' | 'meetings' | 'activities'
+
+/** Where a tab opens: its route and the `location.state` that names the ministry (rule F-22). */
+export interface MinistryTabTarget {
+  path: string
+  state: { id: number } | { kind: MinistryKind; ministryId: number } | { kind: MinistryKind; parentId: number }
+}

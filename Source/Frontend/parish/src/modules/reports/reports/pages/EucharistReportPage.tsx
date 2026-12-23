@@ -41,7 +41,7 @@ export default function EucharistReportPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<EucharistReportRow>[]>(() => [
-    { id: 'code', header: 'Holy Eucharist Id', accessorKey: 'code' },
+    { id: 'code', header: 'Holy Eucharist Code', accessorKey: 'code' },
     { id: 'name', header: 'Name', accessorKey: 'personName' },
     { id: 'familyName', header: 'Family Name', accessorFn: (row) => row.familyName ?? '', enableSorting: false },
     { id: 'fatherName', header: 'Father Name', accessorFn: (row) => row.fatherName ?? '', enableSorting: false },

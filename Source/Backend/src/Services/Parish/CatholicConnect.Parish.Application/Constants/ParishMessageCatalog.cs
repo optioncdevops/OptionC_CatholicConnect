@@ -244,7 +244,7 @@
         public const string StudyLevelInvalid = "The Selected Study Level Is Not Valid.";
 
         /// <summary>Validation: a Family, Member or Staff id prefix is longer than 15 characters.</summary>
-        public const string ProfilePrefixTooLong = "An Id Prefix Must Be 15 Characters Or Fewer.";
+        public const string ProfilePrefixTooLong = "A Code Prefix Must Be 15 Characters Or Fewer.";
 
         /// <summary>Validation: a sacramental register prefix is longer than 5 characters.</summary>
         public const string RegisterPrefixTooLong = "A Register Prefix Must Be 5 Characters Or Fewer.";
@@ -433,10 +433,10 @@
         public const string HomePhoneInvalid = "Enter A Valid Home Phone With At Least 10 Digits.";
 
         /// <summary>The parish types its ids and the family form has none.</summary>
-        public const string FamilyCodeRequired = "Family Id Is Required.";
+        public const string FamilyCodeRequired = "Family Code Is Required.";
 
         /// <summary>The family id is longer than the column.</summary>
-        public const string FamilyCodeTooLong = "Family Id Must Be 20 Characters Or Fewer.";
+        public const string FamilyCodeTooLong = "Family Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The typed family id is used by another family of the parish.</summary>
         public const string FamilyCodeExists = "A Family With This Id Already Exists.";
@@ -666,10 +666,10 @@
         public const string FamilyFormationNoteTooLong = "Note Must Be 500 Characters Or Fewer.";
 
         /// <summary>The new family's code typed at the approval is longer than FamilyLimits.CodeMaxLength.</summary>
-        public const string FamilyFormationFamilyCodeTooLong = "Family Id Must Be 20 Characters Or Fewer.";
+        public const string FamilyFormationFamilyCodeTooLong = "Family Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The destination parish uses manual codes and the approval carries no family code.</summary>
-        public const string FamilyFormationFamilyCodeRequired = "Family Id Is Required: This Parish Uses Manual Family Ids.";
+        public const string FamilyFormationFamilyCodeRequired = "Family Code Is Required: This Parish Uses Manual Family Codes.";
 
         /// <summary>The household of the approval is not a positive identifier.</summary>
         public const string FamilyFormationHouseholdInvalid = "The Selected Household Is Not Valid.";
@@ -748,10 +748,10 @@
         public const string BulkNoField = "Fill At Least One Field To Update.";
 
         /// <summary>The parish types its ids and a member has none.</summary>
-        public const string MemberCodeRequired = "Member Id Is Required.";
+        public const string MemberCodeRequired = "Member Code Is Required.";
 
         /// <summary>The member id is longer than the column.</summary>
-        public const string MemberCodeTooLong = "Member Id Must Be 20 Characters Or Fewer.";
+        public const string MemberCodeTooLong = "Member Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The typed member id is used by another member of the parish.</summary>
         public const string MemberCodeExists = "A Member With This Id Already Exists.";
@@ -853,10 +853,10 @@
         public const string StaffCodeExists = "A Staff Member With This Id Already Exists.";
 
         /// <summary>A staff save is refused: the parish types its ids and none was given.</summary>
-        public const string StaffCodeRequired = "Staff Id Is Required.";
+        public const string StaffCodeRequired = "Staff Code Is Required.";
 
         /// <summary>The staff code of the add form is longer than the column.</summary>
-        public const string StaffCodeTooLong = "Staff Id Must Be 20 Characters Or Fewer.";
+        public const string StaffCodeTooLong = "Staff Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>A staff save is refused: a role is not one the signed-in user may give (decision P24).</summary>
         public const string StaffRoleNotAllowed = "One Or More Of The Selected Roles Cannot Be Given.";
@@ -901,10 +901,10 @@
         public const string TransferParishInvalid = "The Selected Parish Is Not Valid For This Diocese.";
 
         /// <summary>The family id already exists in the target parish of a transfer.</summary>
-        public const string TransferCodeExists = "The Family Id Already Exists In The Target Parish.";
+        public const string TransferCodeExists = "The Family Code Already Exists In The Target Parish.";
 
         /// <summary>A member id already exists in the target parish of a transfer.</summary>
-        public const string TransferMemberCodeExists = "A Member Id Already Exists In The Target Parish.";
+        public const string TransferMemberCodeExists = "A Member Code Already Exists In The Target Parish.";
 
         /// <summary>The member of a note is not one of the parish.</summary>
         public const string MemberInvalid = "The Selected Member Is Not Valid.";
@@ -1045,10 +1045,10 @@
         public const string ImportFamilyHasError = "The Family Or Another Member Of It Has An Error.";
 
         /// <summary>The parish types its codes and no baptism id was given.</summary>
-        public const string BaptismCodeRequired = "Baptism Id Is Required.";
+        public const string BaptismCodeRequired = "Baptism Code Is Required.";
 
         /// <summary>The baptism id is longer than its column.</summary>
-        public const string BaptismCodeTooLong = "Baptism Id Must Be 20 Characters Or Fewer.";
+        public const string BaptismCodeTooLong = "Baptism Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The baptism id is used by a live entry of the parish.</summary>
         public const string BaptismCodeExists = "A Baptism With This Id Already Exists.";
@@ -1114,10 +1114,10 @@
         public const string BaptismInUse = "This Baptism Cannot Be Deleted Or Moved While The Member Has A Later Sacrament Entry.";
 
         /// <summary>The parish types its codes and no eucharist id was given.</summary>
-        public const string EucharistCodeRequired = "Eucharist Id Is Required.";
+        public const string EucharistCodeRequired = "Eucharist Code Is Required.";
 
         /// <summary>The eucharist id is longer than its column.</summary>
-        public const string EucharistCodeTooLong = "Eucharist Id Must Be 20 Characters Or Fewer.";
+        public const string EucharistCodeTooLong = "Eucharist Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The eucharist id is used by a live entry of the parish.</summary>
         public const string EucharistCodeExists = "A Holy Eucharist Entry With This Id Already Exists.";
@@ -1138,10 +1138,10 @@
         public const string ReconciliationAfterEucharist = "Date Of Reconciliation Cannot Be After The Date Of Holy Eucharist.";
 
         /// <summary>The parish types its codes and no confirmation id was given.</summary>
-        public const string ConfirmationCodeRequired = "Confirmation Id Is Required.";
+        public const string ConfirmationCodeRequired = "Confirmation Code Is Required.";
 
         /// <summary>The confirmation id is longer than its column.</summary>
-        public const string ConfirmationCodeTooLong = "Confirmation Id Must Be 20 Characters Or Fewer.";
+        public const string ConfirmationCodeTooLong = "Confirmation Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The confirmation id is used by a live entry of the parish.</summary>
         public const string ConfirmationCodeExists = "A Confirmation With This Id Already Exists.";
@@ -1165,10 +1165,10 @@
         public const string SponsorNameTooLong = "Sponsor Name Must Be 150 Characters Or Fewer.";
 
         /// <summary>The parish types its codes and no matrimony id was given.</summary>
-        public const string MatrimonyCodeRequired = "Matrimony Id Is Required.";
+        public const string MatrimonyCodeRequired = "Matrimony Code Is Required.";
 
         /// <summary>The typed matrimony id is longer than its column.</summary>
-        public const string MatrimonyCodeTooLong = "Matrimony Id Must Be 20 Characters Or Fewer.";
+        public const string MatrimonyCodeTooLong = "Matrimony Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The matrimony id is used by a live entry of the parish.</summary>
         public const string MatrimonyCodeExists = "A Matrimony Entry With This Id Already Exists.";
@@ -1213,10 +1213,10 @@
         public const string SecondWitnessRequired = "Witness 2 Is Required.";
 
         /// <summary>The parish types its codes and no anointing id was given.</summary>
-        public const string AnointingCodeRequired = "Anointing Id Is Required.";
+        public const string AnointingCodeRequired = "Anointing Code Is Required.";
 
         /// <summary>The typed anointing id is longer than its column.</summary>
-        public const string AnointingCodeTooLong = "Anointing Id Must Be 20 Characters Or Fewer.";
+        public const string AnointingCodeTooLong = "Anointing Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The anointing id is used by a live entry of the parish.</summary>
         public const string AnointingCodeExists = "An Anointing Of The Sick Entry With This Id Already Exists.";
@@ -1240,10 +1240,10 @@
         public const string AnointingLocationTooLong = "Parish Or Hospital Must Be 150 Characters Or Fewer.";
 
         /// <summary>The parish types its codes and no funeral id was given.</summary>
-        public const string FuneralCodeRequired = "Funeral Id Is Required.";
+        public const string FuneralCodeRequired = "Funeral Code Is Required.";
 
         /// <summary>The typed funeral id is longer than its column.</summary>
-        public const string FuneralCodeTooLong = "Funeral Id Must Be 20 Characters Or Fewer.";
+        public const string FuneralCodeTooLong = "Funeral Code Must Be 20 Characters Or Fewer.";
 
         /// <summary>The funeral id is used by a live entry of the parish.</summary>
         public const string FuneralCodeExists = "A Funeral Entry With This Id Already Exists.";
@@ -1279,10 +1279,10 @@
         public const string ImportTooManySacramentRows = "An Upload Can Have At Most 2,000 Rows.";
 
         /// <summary>The member id of an import row is not a live member of the parish.</summary>
-        public const string ImportMemberCodeUnknown = "No Live Member Of The Parish Has This Member Id.";
+        public const string ImportMemberCodeUnknown = "No Live Member Of The Parish Has This Member Code.";
 
         /// <summary>The bride's member id of a matrimony import row is not a live member of the parish.</summary>
-        public const string ImportBrideMemberCodeUnknown = "No Live Member Of The Parish Has The Bride Member Id.";
+        public const string ImportBrideMemberCodeUnknown = "No Live Member Of The Parish Has The Bride Member Code.";
 
         /// <summary>The member of an import row already has an entry of the register, or is on another row of the file.</summary>
         public const string ImportMemberTaken = "The Member Already Has An Entry Of This Register, Or Appears On Another Row Of The File.";

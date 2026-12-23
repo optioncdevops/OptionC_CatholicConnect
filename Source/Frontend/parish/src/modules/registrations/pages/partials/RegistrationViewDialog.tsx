@@ -134,7 +134,7 @@ export function RegistrationViewDialog({ id, canWrite, pageTitle, onClose }: Reg
     { id: 'email', header: 'Email', accessorFn: (row) => row.email ?? '-', enableSorting: false },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
     { id: 'head', header: 'Head', enableSorting: false, cell: ({ row }) => (row.original.isHead ? <Badge tone="gold">Head</Badge> : '-') },
-    { id: 'memberCode', header: 'Member Id', accessorFn: (row) => row.memberCode ?? '-', enableSorting: false },
+    { id: 'memberCode', header: 'Member Code', accessorFn: (row) => row.memberCode ?? '-', enableSorting: false },
     ...(detail.data?.registration.kind === 2
       ? [
         { id: 'studyLevel', header: 'Study Level', accessorFn: (row: RegistrationPerson) => row.studyLevelName ?? '-', enableSorting: false },

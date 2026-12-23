@@ -9,8 +9,8 @@ export const CONFIRMATION_MEMBER_PAGE_SIZE = 20
 
 /** The texts of the form rules (the same as the API, `ParishMessages`). */
 export const CONFIRMATION_MESSAGES = Object.freeze({
-  codeRequired: 'Confirmation Id Is Required.',
-  codeTooLong: 'Confirmation Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Confirmation Code Is Required.',
+  codeTooLong: 'Confirmation Code Must Be 20 Characters Or Fewer.',
   baptismRequired: 'This Member Has No Baptism Entry Or Baptism Date.',
   firstNameRequired: 'First Name Is Required.',
   lastNameRequired: 'Last Name Is Required.',

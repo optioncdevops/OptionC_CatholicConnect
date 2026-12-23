@@ -9,8 +9,8 @@ export const ANOINTING_MEMBER_PAGE_SIZE = 20
 
 /** The texts of the form rules (the same as the API, `ParishMessages`). */
 export const ANOINTING_MESSAGES = Object.freeze({
-  codeRequired: 'Anointing Id Is Required.',
-  codeTooLong: 'Anointing Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Anointing Code Is Required.',
+  codeTooLong: 'Anointing Code Must Be 20 Characters Or Fewer.',
   firstNameRequired: 'First Name Is Required.',
   lastNameRequired: 'Last Name Is Required.',
   nameTooLong: 'A Name Must Be 100 Characters Or Fewer.',

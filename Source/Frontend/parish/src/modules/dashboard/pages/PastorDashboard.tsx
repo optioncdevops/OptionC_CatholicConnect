@@ -1,4 +1,4 @@
-import { Bell, Building2, Church, ClipboardList, Home, Landmark, Network, School, Users, UsersRound } from '@app/components/icons/fontAwesome'
+import { Bell, Building, Building2, Church, ClipboardList, Cross, Droplet, Flame, HeartPulse, Home, Landmark, Network, Ring, School, UserCheck, UserRound, Users, UsersRound, Wheat } from '@app/components/icons/fontAwesome'
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
@@ -16,7 +16,7 @@ import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useDashboard } from '../hooks/useDashboard'
 import { useDashboardInstitutionsCard } from '../hooks/useDashboardInstitutionsCard'
 import { useParishMoment } from '../hooks/useParishMoment'
-import { cardDates, DASHBOARD_MINISTRY_KIND, DASHBOARD_PATHS, dashboardTiles, formatCount, dateTileParts, ministriesOfKind, parishAddress, parishContactFacts, parishFacts } from '../utils/dashboardUtils'
+import { cardDates, DASHBOARD_MINISTRY_KIND, DASHBOARD_PATHS, DASHBOARD_SACRAMENT_TILES, dashboardTiles, formatCount, dateTileParts, ministriesOfKind, parishAddress, parishContactFacts, parishFacts } from '../utils/dashboardUtils'
 import { DASHBOARD_WIDGET_ACCENT } from '../validators/Dashboard.validator'
 import { DashboardBannerTile } from './partials/DashboardBannerTile'
 import { DashboardInstitutionsCard } from './partials/DashboardInstitutionsCard'
@@ -24,7 +24,10 @@ import { DashboardInstitutionsCard } from './partials/DashboardInstitutionsCard'
 const PAGE_TITLE = 'Dashboard'
 
 /** The icon of each figure, by the menu feature it counts. */
-const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = { 34: Church, 5: Home, 6: Users, 40: Landmark, 42: UsersRound, 43: Network, 100: School }
+const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = {
+  34: Church, 303: Building, 5: Home, 6: Users, 36: UserCheck, 37: UserRound, 40: Landmark, 42: UsersRound, 43: Network, 100: School,
+  9: Droplet, 10: Wheat, 11: Flame, 12: Ring, 14: HeartPulse, 15: Cross,
+}
 
 /** The columns a row of `count` cards takes on a wide screen: a full row for one, halves for two, thirds for three. */
 const spanOf = (count: number): BentoSpan => (count >= 3 ? 4 : count === 2 ? 6 : 12)
@@ -51,6 +54,15 @@ export function PastorDashboard() {
 
   const { parish, access, tiles, banners, announcements, connectCards, ministries, institutions } = dashboard.data
   const figures = dashboardTiles(tiles)
+  const sacraments = dashboardTiles(tiles, DASHBOARD_SACRAMENT_TILES)
+  const countTiles = (items: typeof figures) => items.map((figure) => ({
+    id: String(figure.featureId),
+    label: figure.label,
+    value: formatCount(figure.total),
+    zero: figure.total === 0,
+    icon: <Icon as={TILE_ICONS[figure.featureId] ?? Building2} size="md" />,
+    to: figure.path,
+  }))
   const accent = theme === 'dark' ? DASHBOARD_WIDGET_ACCENT.dark : DASHBOARD_WIDGET_ACCENT.light
   const userName = (user?.name ?? '').trim()
   const community = [access.canReadCouncils, access.canReadAssociations, access.canReadInstitutions].filter(Boolean).length
@@ -72,15 +84,16 @@ export function PastorDashboard() {
               id="listDashboardFigures"
               neutral
               columns={figures.length >= 6 ? 6 : figures.length === 5 ? 5 : figures.length === 4 ? 4 : 3}
-              items={figures.map((figure) => ({
-                id: String(figure.featureId),
-                label: figure.label,
-                value: formatCount(figure.total),
-                zero: figure.total === 0,
-                icon: <Icon as={TILE_ICONS[figure.featureId] ?? Building2} size="md" />,
-                to: figure.path,
-              }))}
+              items={countTiles(figures)}
             />
+            </PortalCard>
+          </BentoCell>
+        </Show>
+
+        <Show when={sacraments.length > 0}>
+          <BentoCell span={12}>
+            <PortalCard id="cardDashboardSacraments" title="Sacraments" icon={<Icon as={Cross} size="md" />}>
+              <CountTileGrid id="listDashboardSacraments" neutral columns={sacraments.length >= 6 ? 6 : sacraments.length === 5 ? 5 : sacraments.length === 4 ? 4 : 3} items={countTiles(sacraments)} />
             </PortalCard>
           </BentoCell>
         </Show>

@@ -1,17 +1,22 @@
-import { ArrowLeft, Plus } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarDays, Info, NotebookPen, Plus } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack, Row } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useMeetingOptions } from '../hooks/useMeetings'
-import type { MeetingKind } from '../types/Meeting.types'
-import { MEETING_KINDS, meetingStateFrom } from '../utils/meetingUtils'
+import type { MeetingKind, MeetingTabKey } from '../types/Meeting.types'
+import { MEETING_KINDS, MEETING_TABS, meetingStateFrom, meetingTabTarget } from '../utils/meetingUtils'
 import { MeetingsTable } from './partials/MeetingsTable'
+
+/** The icon of each tab of the ministry (F-25; the same as on its edit page). */
+const TAB_ICONS: Readonly<Record<MeetingTabKey, AppIconComponent>> = { details: Info, meetings: NotebookPen, activities: CalendarDays }
 
 /**
  * The minutes of meeting of one council, association or community (`/ministry-meetings`, the ministry in `location.state`; legacy the Minutes Of Meeting tab
- * of each form), opened from the Meetings item of that page's list. The right is the ministry page's (decision P44); an inactive ministry keeps its meetings
+ * of each form), opened from the Meetings item of that page's list or the Meetings tab of the ministry (owner request 2026-12-22: the tabs Details, Meetings
+ * and Activities join the edit page, this page and the ministry's activities page; each tab is its own route). The right is the ministry page's (decision P44); an inactive ministry keeps its meetings
  * read only.
  */
 export default function MinistryMeetingsPage() {
@@ -28,6 +33,14 @@ function MinistryMeetings({ kind, ministryId }: { kind: MeetingKind; ministryId:
   const config = MEETING_KINDS[kind]
   const access = useFeatureAccess(config.menuPath)
   const options = useMeetingOptions(kind, ministryId)
+  //#endregion
+
+  //#region Handlers
+  const openTab = (key: MeetingTabKey) => {
+    if (key === 'meetings') return
+    const target = meetingTabTarget(kind, ministryId, key)
+    void navigate(target.path, { state: target.state })
+  }
   //#endregion
 
   //#region Render
@@ -49,6 +62,7 @@ function MinistryMeetings({ kind, ministryId }: { kind: MeetingKind; ministryId:
           </Row>
         }
       />
+      <Tabs id="tabsMinistry" items={MEETING_TABS.map((tab) => ({ ...tab, icon: <Icon as={TAB_ICONS[tab.key]} /> }))} value="meetings" onChange={openTab} />
       <Show when={!options.data.ministry.isActive}>
         <Alert tone="info" title={pageTitle}>This group is inactive, so its meetings are read only.</Alert>
       </Show>

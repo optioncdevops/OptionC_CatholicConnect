@@ -270,7 +270,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Report
             Assert.Contains(ReportTexts.BirthdayTitle, texts);
             Assert.Contains("Birthday From 01/11/2026 To 30/11/2026", texts);
             Assert.Contains("Search: Do", texts);
-            foreach (string header in new[] { "Id", "Member Name", "Family Name", "Date Of Birth", "Mobile Number", "Email" })
+            foreach (string header in new[] { "Code", "Member Name", "Family Name", "Date Of Birth", "Mobile Number", "Email" })
             {
                 Assert.Contains(header, texts);
             }

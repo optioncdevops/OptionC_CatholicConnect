@@ -19,7 +19,7 @@ interface RemoveFamilyFormProps {
   onClose: () => void
 }
 
-/** The field of the dialog: the reason, kept in the Association History. A refused removal (the family of the head) stays in the form with the API's message. */
+/** The field of the dialog: the reason, kept in the Household History. A refused removal (the family of the head) stays in the form with the API's message. */
 function RemoveFamilyForm({ householdId, family, pageTitle, onClose }: RemoveFamilyFormProps) {
   //#region Hooks
   const removeFamily = useRemoveHouseholdFamily()

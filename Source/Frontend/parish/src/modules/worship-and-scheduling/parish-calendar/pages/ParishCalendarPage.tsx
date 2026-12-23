@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, List, Plus, X } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { AgendaList, CalendarFilterChips, MonthCalendar, addMonths, currentMonth, longDate, monthTitle, type AgendaItem, type CalendarEvent } from '@app/components/calendar'
+import { AgendaList, MonthCalendar, addMonths, currentMonth, longDate, monthTitle, type AgendaItem, type CalendarEvent } from '@app/components/calendar'
+import { MultiSelect } from '@app/components/formControls'
 import { Heading, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Tabs, Icon, Modal } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -10,7 +11,7 @@ import { useCalendarCategories, useParishCalendar } from '../hooks/useParishCale
 import type { ParishCalendarEntry, ParishCalendarView } from '../types/ParishCalendar.types'
 import {
   calendarGridRange, calendarMonthRange, categoryNames, categoryTones, entriesByKey, entriesInRange, hiddenCategories, toAgendaItems, toCalendarEvents,
-  toCategoryChips, visibleEntries,
+  toCategoryOptions, visibleEntries,
 } from '../utils/parishCalendarUtils'
 import { CalendarEntryModal } from './partials/CalendarEntryModal'
 
@@ -19,7 +20,7 @@ const PAGE_TITLE = 'Parish Calendar'
 /**
  * Parish Calendar (feature 58, was Liturgy Calendar): everything dated in the parish, one month at a time, as a month grid or a list. Besides its own items
  * (Add Item) it shows the activities, meetings, worship services, rehearsals, masses and liturgy readings of the parish, each in its category and colour; the
- * category chips filter the month. A click opens the details; a calendar item is edited from there.
+ * Category filter (a multi-select; nothing picked shows every category) filters the month. A click opens the details; a calendar item is edited from there.
  */
 export default function ParishCalendarPage() {
   //#region Hooks
@@ -31,7 +32,7 @@ export default function ParishCalendarPage() {
   //#region States
   const [view, setView] = useState<ParishCalendarView>('month')
   const [month, setMonth] = useState<Date>(() => currentMonth())
-  const [onKeys, setOnKeys] = useState<string[] | null>(null)
+  const [onKeys, setOnKeys] = useState<string[]>([])
   const [opened, setOpened] = useState<{ entry: ParishCalendarEntry; day: string } | null>(null)
   const [dayOpen, setDayOpen] = useState<string | null>(null)
   const grid = useMemo(() => calendarGridRange(month), [month])
@@ -43,9 +44,8 @@ export default function ParishCalendarPage() {
   const categoryList = useMemo(() => categories.data ?? [], [categories.data])
   const tones = useMemo(() => categoryTones(categoryList), [categoryList])
   const names = useMemo(() => categoryNames(categoryList), [categoryList])
-  const chips = useMemo(() => toCategoryChips(categoryList, entriesInRange(calendar.data ?? [], monthRange.fromDate, monthRange.toDate)), [categoryList, calendar.data, monthRange])
-  const chipKeys = onKeys ?? chips.map((chip) => chip.key)
-  const entries = useMemo(() => visibleEntries(calendar.data ?? [], onKeys === null ? new Set<number>() : hiddenCategories(categoryList, onKeys)), [calendar.data, categoryList, onKeys])
+  const categoryOptions = useMemo(() => toCategoryOptions(categoryList, entriesInRange(calendar.data ?? [], monthRange.fromDate, monthRange.toDate)), [categoryList, calendar.data, monthRange])
+  const entries = useMemo(() => visibleEntries(calendar.data ?? [], hiddenCategories(categoryList, onKeys)), [calendar.data, categoryList, onKeys])
   const events = useMemo(() => toCalendarEvents(entries, tones, grid.fromDate, grid.toDate), [entries, tones, grid])
   const monthItems = useMemo(() => toAgendaItems(entries, tones, names, monthRange.fromDate, monthRange.toDate), [entries, tones, names, monthRange])
   const dayItems = useMemo(() => (dayOpen === null ? [] : toAgendaItems(entries, tones, names, dayOpen, dayOpen)), [entries, tones, names, dayOpen])
@@ -100,7 +100,7 @@ export default function ParishCalendarPage() {
               </Row>
             </Show>
           </Row>
-          <CalendarFilterChips id="filterCategory" label="Category Filters" chips={chips} value={chipKeys} onChange={setOnKeys} />
+          <MultiSelect name="filterCategory" label="Category" placeholder="All categories" options={categoryOptions} value={onKeys} onValueChange={setOnKeys} loading={categories.isLoading} searchable />
           {view === 'month' ? (
             <MonthCalendar id="calParish" month={month} onMonthChange={setMonth} events={events} onEventClick={openEvent} onDayClick={setDayOpen} loading={loading} maxEventsPerDay={3} embedded />
           ) : (

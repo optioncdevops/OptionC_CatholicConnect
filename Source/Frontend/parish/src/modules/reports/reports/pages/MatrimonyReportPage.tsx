@@ -41,7 +41,7 @@ export default function MatrimonyReportPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<MatrimonyReportRow>[]>(() => [
-    { id: 'code', header: 'Matrimony Id', accessorKey: 'code' },
+    { id: 'code', header: 'Matrimony Code', accessorKey: 'code' },
     { id: 'groomName', header: 'Bridegroom', accessorKey: 'groomName' },
     { id: 'brideName', header: 'Bride', accessorKey: 'brideName' },
     { id: 'marriageDate', header: 'Marriage Date', accessorFn: (row) => formatDate(row.marriageDate) },

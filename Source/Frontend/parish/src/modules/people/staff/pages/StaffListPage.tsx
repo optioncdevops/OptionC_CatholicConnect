@@ -61,7 +61,7 @@ export default function StaffListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<StaffRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Name', accessorFn: (row) => joinFilled([row.lastName, row.firstName]) },
     { id: 'mobile', header: 'Mobile Number', accessorFn: (row) => row.mobile ?? '-', enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (row) => row.email ?? row.loginEmail, enableSorting: false },

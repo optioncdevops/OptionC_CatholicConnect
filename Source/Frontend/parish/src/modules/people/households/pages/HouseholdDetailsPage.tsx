@@ -20,7 +20,7 @@ const PAGE_TITLE = 'Household Details'
 
 /**
  * Household Details (`/household-details`, the id in `location.state`): the household, its current families, the members of those families with the Head of
- * Family and Head of Household flags, and the Association History (bounded lists, bound in the browser). With Read/Write: Edit, Associate Family, Remove
+ * Family and Head of Household flags, and the Household History (bounded lists, bound in the browser). With Read/Write: Edit, Associate Family, Remove
  * Family Association, Change Head Of Household, Activate or Deactivate and Delete. An inactive household only allows removing a family, activating and
  * deleting (owner decision F18); a household with families cannot be deleted (F19) or deactivated (owner request 2026-12-14): both buttons show only
  * when it has none. The server checks every rule again.
@@ -176,7 +176,7 @@ export default function HouseholdDetailsPage() {
           emptyDescription="The families of this household have no active members."
         />
       </PrimaryCard>
-      <PrimaryCard id="sectionAssociationHistory" title="Association History">
+      <PrimaryCard id="sectionHouseholdHistory" title="Household History">
         <DataTable
           id="tblHouseholdHistory"
           embedded

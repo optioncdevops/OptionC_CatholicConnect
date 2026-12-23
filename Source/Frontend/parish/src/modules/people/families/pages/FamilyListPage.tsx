@@ -65,7 +65,7 @@ export default function FamilyListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<FamilyRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Family Name', accessorKey: 'name' },
     { id: 'headName', header: 'Head', accessorFn: (row) => (row.headName === '' ? '-' : row.headName) },
     { id: 'memberCount', header: 'Members', accessorKey: 'memberCount', enableSorting: false, meta: { align: 'right' } },

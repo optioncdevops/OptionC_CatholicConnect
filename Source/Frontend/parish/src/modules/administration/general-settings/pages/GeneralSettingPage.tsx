@@ -19,8 +19,9 @@ import { BannerImagesCard } from './partials/BannerImagesCard'
 const PAGE_TITLE = 'General Settings'
 
 /**
- * General Settings (legacy `/general-settings`): the Prefix Settings of the parish (automatic ids built from what the Family, Member, Staff and six register
- * ids start with, all optional since 2026-12-11, or ids typed by hand), the Member Portal switches (script 885: what the Head of Family and a member
+ * General Settings (legacy `/general-settings`): the Prefix Settings of the parish (automatic codes built from what the Family and six register codes start
+ * with, all optional since 2026-12-11, the number starting at 1000 (script 950), or codes typed by hand; the Member and Staff prefixes left the form on
+ * 2026-12-22 but their stored values are still loaded and sent back unchanged), the Member Portal switches (script 885: what the Head of Family and a member
  * may update themselves; off makes those pages read only) and the Banner Images. The form saves the settings; the banners are
  * uploaded and deleted one by one in their card. A Read Only role sees the values and no Save, upload or delete.
  */
@@ -75,23 +76,19 @@ export default function GeneralSettingPage() {
       <PagePanel>
         <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
           <FormSection id="sectionPrefixSettings" level="secondary" title="Prefix Settings">
-            <Alert tone="info" title="Id Format">
-              Enter the letters each id starts with, for example PAR for ids like PAR1, PAR2 and so on: the number is added when a profile or a register entry is created. Leave a field empty for ids that are numbers only. Choose Enter Manually to type every id yourself.
+            <Alert tone="info" title="Code Format">
+              Enter the letters each code starts with, for example PAR for codes like PAR1000, PAR1001 and so on: the number, starting at 1000, is added when a profile or a register entry is created. Leave a field empty for codes that are numbers only. Choose Enter Manually to type every code yourself.
             </Alert>
-            <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Id Format" inline autoFocus options={[...CODE_FORMAT_OPTIONS]} />
+            <FormRadioGroup id="rdoCodeFormat" control={control} name="codeFormat" legend="Code Format" inline autoFocus options={[...CODE_FORMAT_OPTIONS]} />
             <Show when={automatic}>
               <FormGrid cols={3}>
-                <FormTextField id="txtFamilyPrefix" control={control} name="familyCodePrefix" label="Family Id Starts With" placeholder="Enter what family ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
-                <FormTextField id="txtMemberPrefix" control={control} name="memberCodePrefix" label="Member Id Starts With" placeholder="Enter what member ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
-                <FormTextField id="txtStaffPrefix" control={control} name="staffCodePrefix" label="Staff Id Starts With" placeholder="Enter what staff ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
-              </FormGrid>
-              <FormGrid cols={3}>
-                <FormTextField id="txtBaptismPrefix" control={control} name="baptismCodePrefix" label="Baptism Id Starts With" placeholder="Enter what baptism ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtEucharistPrefix" control={control} name="eucharistCodePrefix" label="Eucharist Id Starts With" placeholder="Enter what eucharist ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtConfirmationPrefix" control={control} name="confirmationCodePrefix" label="Confirmation Id Starts With" placeholder="Enter what confirmation ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtMatrimonyPrefix" control={control} name="matrimonyCodePrefix" label="Matrimony Id Starts With" placeholder="Enter what matrimony ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtAnointingPrefix" control={control} name="anointingCodePrefix" label="Anointing Of The Sick Id Starts With" placeholder="Enter what anointing of the sick ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
-                <FormTextField id="txtBereavementPrefix" control={control} name="bereavementCodePrefix" label="Bereavement Id Starts With" placeholder="Enter what bereavement ids start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtFamilyPrefix" control={control} name="familyCodePrefix" label="Family Code Starts With" placeholder="Enter what family codes start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.profilePrefix} />
+                <FormTextField id="txtBaptismPrefix" control={control} name="baptismCodePrefix" label="Baptism Code Starts With" placeholder="Enter what baptism codes start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtEucharistPrefix" control={control} name="eucharistCodePrefix" label="Eucharist Code Starts With" placeholder="Enter what eucharist codes start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtConfirmationPrefix" control={control} name="confirmationCodePrefix" label="Confirmation Code Starts With" placeholder="Enter what confirmation codes start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtMatrimonyPrefix" control={control} name="matrimonyCodePrefix" label="Matrimony Code Starts With" placeholder="Enter what matrimony codes start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtAnointingPrefix" control={control} name="anointingCodePrefix" label="Anointing Of The Sick Code Starts With" placeholder="Enter what anointing of the sick codes start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
+                <FormTextField id="txtBereavementPrefix" control={control} name="bereavementCodePrefix" label="Bereavement Code Starts With" placeholder="Enter what bereavement codes start with" maxLength={GENERAL_SETTING_FIELD_LIMITS.registerPrefix} />
               </FormGrid>
             </Show>
           </FormSection>

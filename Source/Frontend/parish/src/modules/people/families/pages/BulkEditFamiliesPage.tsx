@@ -102,7 +102,7 @@ export default function BulkEditFamiliesPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<FamilyRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Family Name', accessorKey: 'name' },
     { id: 'headName', header: 'Head', accessorFn: (row) => (row.headName === '' ? '-' : row.headName) },
     { id: 'homePhone', header: 'Home Phone', accessorKey: 'homePhone', enableSorting: false },

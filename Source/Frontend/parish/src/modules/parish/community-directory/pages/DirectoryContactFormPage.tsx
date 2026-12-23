@@ -13,6 +13,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateDirectoryContact, useDirectoryContact, useDirectoryContactOptions, useUpdateDirectoryContact } from '../hooks/useCommunityDirectory'
 import type { DirectoryContactFormValues } from '../types/CommunityDirectory.types'
 import {
+  COMMUNITY_DIRECTORY_PAGE_TITLE,
   COMMUNITY_DIRECTORY_PATH,
   DIRECTORY_CONTACTS_PAGE_TITLE,
   DIRECTORY_CONTACTS_PATH,
@@ -86,7 +87,7 @@ export default function DirectoryContactFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={DIRECTORY_CONTACT_FORM_TITLE} breadcrumbs={[{ label: 'Community Directory', to: COMMUNITY_DIRECTORY_PATH }, { label: DIRECTORY_CONTACTS_PAGE_TITLE, to: DIRECTORY_CONTACTS_PATH }, { label: DIRECTORY_CONTACT_FORM_TITLE }]} />
+      <PageHeader id="txtPageTitle" title={DIRECTORY_CONTACT_FORM_TITLE} breadcrumbs={[{ label: COMMUNITY_DIRECTORY_PAGE_TITLE, to: COMMUNITY_DIRECTORY_PATH }, { label: DIRECTORY_CONTACTS_PAGE_TITLE, to: DIRECTORY_CONTACTS_PATH }, { label: DIRECTORY_CONTACT_FORM_TITLE }]} />
       <Show when={people.error}>
         <Alert tone="danger" title={DIRECTORY_CONTACT_FORM_TITLE}>{errorMessage(people.error)}</Alert>
       </Show>

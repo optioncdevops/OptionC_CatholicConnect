@@ -46,7 +46,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string ParishMinistriesTitle = "Parish Ministries Report";
 
         /// <summary>Header: the member or family code.</summary>
-        public const string IdHeader = "Id";
+        public const string IdHeader = "Code";
 
         /// <summary>Header: the name of a person or a family.</summary>
         public const string NameHeader = "Name";
@@ -55,7 +55,7 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string MemberNameHeader = "Member Name";
 
         /// <summary>Header: the family code.</summary>
-        public const string FamilyIdHeader = "Family Id";
+        public const string FamilyIdHeader = "Family Code";
 
         /// <summary>Header: the family name.</summary>
         public const string FamilyNameHeader = "Family Name";
@@ -165,19 +165,19 @@ namespace CatholicConnect.Parish.Application.Constants
         public const string FuneralReportTitle = "Bereavement And Funeral Report";
 
         /// <summary>Header: the code of a baptism entry.</summary>
-        public const string BaptismIdHeader = "Baptism Id";
+        public const string BaptismIdHeader = "Baptism Code";
 
         /// <summary>Header: the code of a holy eucharist entry.</summary>
-        public const string EucharistIdHeader = "Holy Eucharist Id";
+        public const string EucharistIdHeader = "Holy Eucharist Code";
 
         /// <summary>Header: the code of a confirmation entry.</summary>
-        public const string ConfirmationIdHeader = "Confirmation Id";
+        public const string ConfirmationIdHeader = "Confirmation Code";
 
         /// <summary>Header: the code of a matrimony entry.</summary>
-        public const string MatrimonyIdHeader = "Matrimony Id";
+        public const string MatrimonyIdHeader = "Matrimony Code";
 
         /// <summary>Header: the code of a funeral entry.</summary>
-        public const string FuneralIdHeader = "Funeral Id";
+        public const string FuneralIdHeader = "Funeral Code";
 
         /// <summary>Header: the Christian name given at baptism.</summary>
         public const string BaptismNameHeader = "Baptism Name";

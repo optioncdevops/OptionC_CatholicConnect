@@ -18,8 +18,8 @@ export const MEMBER_NOTE_FIELD_LIMITS = Object.freeze({ title: 100, notes: 4000 
 
 /** The texts of the form rules (the same as the API validators, `ParishMessages`). */
 export const MEMBER_MESSAGES = Object.freeze({
-  codeRequired: 'Member Id Is Required.',
-  codeTooLong: 'Member Id Must Be 20 Characters Or Fewer.',
+  codeRequired: 'Member Code Is Required.',
+  codeTooLong: 'Member Code Must Be 20 Characters Or Fewer.',
   familyRequired: 'The Selected Family Is Not Valid.',
   firstNameRequired: 'First Name Is Required.',
   lastNameRequired: 'Last Name Is Required.',

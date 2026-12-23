@@ -42,3 +42,12 @@ export interface ProgramInput {
 export interface ProgramUpdateInput extends ProgramInput {
   id: number
 }
+
+/** The tabs of one program (owner request 2026-12-22): Details (the edit form) and Activities. */
+export type ProgramTabKey = 'details' | 'activities'
+
+/** Where a tab opens: its route and the `location.state` that names the program (rule F-22). */
+export interface ProgramTabTarget {
+  path: string
+  state: { id: number } | { kind: 'program'; parentId: number }
+}

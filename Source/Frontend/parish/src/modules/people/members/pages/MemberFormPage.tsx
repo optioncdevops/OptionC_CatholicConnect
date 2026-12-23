@@ -162,7 +162,7 @@ export default function MemberFormPage() {
           <FormGrid cols={4} compact>
             <FormSelect control={control} id="ddlFamily" name="familyId" label="Family" required clearable={false} placeholder="Select family" options={familyOptions} />
             <Show when={codeShown || isEdit}>
-              <FormTextField control={control} id="txtMemberCode" name="code" label="Id" required={codeShown} disabled={isEdit} placeholder="Enter id" maxLength={MEMBER_FIELD_LIMITS.code} hint={isEdit ? 'The id cannot be changed.' : undefined} />
+              <FormTextField control={control} id="txtMemberCode" name="code" label="Code" required={codeShown} disabled={isEdit} placeholder="Enter code" maxLength={MEMBER_FIELD_LIMITS.code} hint={isEdit ? 'The code cannot be changed.' : undefined} />
             </Show>
             <FormSelect control={control} id="ddlPrefix" name="prefixId" label="Prefix" placeholder="Select prefix" options={options.data.prefixes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={MEMBER_FIELD_LIMITS.name} />

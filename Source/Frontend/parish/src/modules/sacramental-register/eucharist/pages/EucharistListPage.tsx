@@ -59,7 +59,7 @@ export default function EucharistListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<EucharistRow>[]>(() => [
-    { id: 'code', header: 'Eucharist Id', accessorKey: 'code' },
+    { id: 'code', header: 'Eucharist Code', accessorKey: 'code' },
     { id: 'family', header: 'Family Name', accessorFn: (row) => row.familyName ?? '-', enableSorting: false },
     { id: 'name', header: 'Member', accessorFn: (row) => eucharistPersonName(row) },
     { id: 'eucharistDate', header: 'Date Of Holy Eucharist', accessorFn: (row) => formatDate(row.eucharistDate) },

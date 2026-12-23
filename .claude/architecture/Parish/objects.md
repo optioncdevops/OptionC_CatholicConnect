@@ -503,3 +503,14 @@ Run order 858, 911, 912, 944; run them again after any run of 858. For a server 
 **Diocese announcements by audience (2026-12-22):** `948_Parish_Announcement_Manage_DioceseAudience.sql` re-creates `Parish.usp_Announcement_Manage` from 933. ActionIds 4 and 5 show a diocese announcement only to a caller who matches its audience (All, Parish, a held role, Ministries Head for an active Director or President of a ministry), the Admin and the Pastor included. Applied to the development database only. Check: `Source/Tests/Database/Parish/qa-defects/db-test-948-announcement-diocese-audience.sql` (rolled back).
 
 **Events monthly on a weekday (2026-12-22):** `949_dbo_ChurchEvent_MonthlyWeekday.sql` lets an event of either portal repeat every first Friday (`Recurrence` 3); details in `../Diocese/objects.md` (row of script 161). Applied to the development database only. Next free script number: **950**.
+
+### Owner requests (2026-12-22, written, not applied)
+
+| Script | Objects | Change |
+|---|---|---|
+| `953_Parish_ModuleFeature_RenamesAndOrder.sql` | `Parish.ModuleFeature` rows 3, 4, 39, 100, 113, 300, 305, 311 | titles: 39 Groups And Associations, 113 Religious Orders, 311 Parish Directory; SortOrder: 100, 300, 311 to 12, 3 and 305 to 13, 4 to 14 (Religious Orders now before Institutions); ids, routes and rights unchanged |
+| `954_Parish_Dashboard_HouseholdsReligiousSacraments.sql` | `Parish.usp_Dashboard_Get` v4 (v3 in 804) | readable features and tiles add 303 Households (`Parish.Household`), 36 / 37 Religious Men / Women (`dbo.ReligiousPerson` RoleId 8 / 9) and 9, 10, 11, 12, 14, 15 (the live entries of the six registers); `fn_ParishCounts` unchanged |
+| `950_Parish_CodeCounter_StartAt1000.sql` | `Parish.CodeCounter` kinds 1-9 and 11; new trigger `dbo.TR_Parish_CodeCounter` (AFTER INSERT on `dbo.Parish`) | every parish holds a counter row of each of those kinds at 999 or more, so the first automatic code number is 1000 (prefix + 1000): rows below 999 raised to 999, missing rows added, a new parish gets them from the trigger. The 18 code-giving procedures are unchanged (their first-row branch no longer runs). Kinds 10 and 12-14 untouched; existing codes unchanged |
+| `951_Parish_Ministry_DeleteAssociatedRecords.sql` | `Parish.usp_Ministry_Manage` (from 513), `Parish.usp_ParishProgram_Manage` (from 512) | ActionId 3 (delete) also soft-deletes the ministry's `Parish.Meeting` rows and its `Parish.Activity` rows (ParentKind = kind), and a program's activities (ParentKind 6), in one transaction; one-time clean-up of the meetings and activities left live under a deleted parent; other ActionIds unchanged |
+
+- **`Parish.usp_Family_Manage`** re-created from 894 by script 952 (2026-12-22): ActionId 7 (households of Add Family) also returns the household address columns (AddressLine1, AddressLine2, City, StateId, ZipCode, CountryId); every other action unchanged.

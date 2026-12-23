@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from '@app/components/icons/fontAwesome'
+import { CalendarDays, Info, NotebookPen, Save, X } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -7,18 +8,21 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateMinistry, useMinistry, useUpdateMinistry } from '../hooks/useMinistries'
-import type { MinistryFormValues, MinistryKind } from '../types/Ministry.types'
+import type { MinistryFormValues, MinistryKind, MinistryTabKey } from '../types/Ministry.types'
 import {
-  GROUPS_EDIT_PATH, GROUPS_PATH, MINISTRY_KINDS, emptyMinistry, groupsEditFromState, ministryIdFromState, ministryKindFromPath, toMinistryFormValues, toMinistryInput,
-  toMinistryUpdateInput,
+  GROUPS_EDIT_PATH, GROUPS_PATH, MINISTRY_KINDS, MINISTRY_TABS, emptyMinistry, groupsEditFromState, ministryIdFromState, ministryKindFromPath, ministryTabTarget,
+  toMinistryFormValues, toMinistryInput, toMinistryUpdateInput,
 } from '../utils/ministryUtils'
 import { MINISTRY_FIELD_LIMITS, ministrySchema } from '../validators/Ministry.validator'
 import { MinistryMembersCard } from './partials/MinistryMembersCard'
+
+/** The icon of each tab of an edited ministry (F-25). */
+const TAB_ICONS: Readonly<Record<MinistryTabKey, AppIconComponent>> = { details: Info, meetings: NotebookPen, activities: CalendarDays }
 
 /**
  * Add (`/add-council`, ...) and edit (`/edit-council`, ..., the id in `location.state`) one ministry of the page's kind; `/edit-my-ministry` is the edit an
@@ -72,6 +76,11 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
   //#region Functions
   const today = todayIsoDate()
   const goToList = () => { void navigate(viaGroups ? GROUPS_PATH : config.listPath) }
+  const openTab = (key: MinistryTabKey) => {
+    if (id === undefined || key === 'details') return
+    const target = ministryTabTarget(kind, id, key)
+    void navigate(target.path, { state: target.state })
+  }
   //#endregion
 
   //#region Handlers
@@ -97,6 +106,9 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={config.formTitle} />
+      <Show when={isEdit && !viaGroups}>
+        <Tabs id="tabsMinistry" items={MINISTRY_TABS.map((tab) => ({ ...tab, icon: <Icon as={TAB_ICONS[tab.key]} /> }))} value="details" onChange={openTab} />
+      </Show>
       <Form id={`form${config.idPart}`} onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">

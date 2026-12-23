@@ -1,7 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Program, ProgramFormValues, ProgramInput, ProgramQuery, ProgramUpdateInput } from '../types/Program.types'
+import type { Program, ProgramFormValues, ProgramInput, ProgramQuery, ProgramTabKey, ProgramTabTarget, ProgramUpdateInput } from '../types/Program.types'
 import { PROGRAM_STATUS } from '../validators/Program.validator'
 
 /** The id the edit screen received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
@@ -61,3 +61,13 @@ export const toProgramInput = (v: ProgramFormValues): ProgramInput => ({
 
 /** The JSON body of an update: the add body plus the id. */
 export const toProgramUpdateInput = (id: number, v: ProgramFormValues): ProgramUpdateInput => ({ ...toProgramInput(v), id })
+
+/** The tabs of an edited program, in their order (owner request 2026-12-22); each tab is its own route (F-22). */
+export const PROGRAM_TABS: readonly { key: ProgramTabKey; id: string; label: string }[] = Object.freeze([
+  { key: 'details', id: 'tabDetails', label: 'Details' },
+  { key: 'activities', id: 'tabActivities', label: 'Activities' },
+])
+
+/** The route and state a tab of one program opens: Details the edit form, Activities `/parent-activities`. */
+export const programTabTarget = (id: number, key: ProgramTabKey): ProgramTabTarget =>
+  key === 'activities' ? { path: '/parent-activities', state: { kind: 'program', parentId: id } } : { path: '/edit-program', state: { id } }

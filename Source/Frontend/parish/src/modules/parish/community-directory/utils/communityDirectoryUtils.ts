@@ -21,7 +21,7 @@ import type {
 } from '../types/CommunityDirectory.types'
 
 /** The page title: the heading, and the title of every alert of the page. */
-export const COMMUNITY_DIRECTORY_PAGE_TITLE = 'Community Directory'
+export const COMMUNITY_DIRECTORY_PAGE_TITLE = 'Parish Directory'
 
 /** The route of the Communication Center, where a Message button of the directory opens New Message. */
 export const COMMUNICATION_CENTER_PATH = '/communication-center'

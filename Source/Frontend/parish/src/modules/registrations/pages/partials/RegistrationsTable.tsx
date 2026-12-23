@@ -54,7 +54,7 @@ export function RegistrationsTable({ kind, canWrite, pageTitle }: RegistrationsT
       id: 'source', header: 'Source', enableSorting: false, accessorFn: (row) => registrationSource(row.isFromApplication).label,
       cell: ({ row }) => <Badge tone={registrationSource(row.original.isFromApplication).tone}>{registrationSource(row.original.isFromApplication).label}</Badge>,
     },
-    { id: 'familyCode', header: 'Family Id', accessorFn: (row) => row.familyCode ?? '-', enableSorting: false },
+    { id: 'familyCode', header: 'Family Code', accessorFn: (row) => row.familyCode ?? '-', enableSorting: false },
     actionsColumn<RegistrationRow>((row) => [
       { key: 'view', id: kind === 1 ? 'menuItemViewFamilyRegistration' : 'menuItemViewMemberRegistration', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setViewId(row.id) } },
     ]),

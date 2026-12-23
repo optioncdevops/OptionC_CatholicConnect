@@ -59,7 +59,7 @@ export default function AnointingListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<AnointingRow>[]>(() => [
-    { id: 'code', header: 'Anointing Id', accessorKey: 'code' },
+    { id: 'code', header: 'Anointing Code', accessorKey: 'code' },
     { id: 'family', header: 'Family Name', accessorFn: (row) => row.familyName ?? '-', enableSorting: false },
     { id: 'name', header: 'Member', accessorFn: (row) => anointingPersonName(row) },
     { id: 'anointingDate', header: 'Date Of Anointing', accessorFn: (row) => formatDate(row.anointingDate) },

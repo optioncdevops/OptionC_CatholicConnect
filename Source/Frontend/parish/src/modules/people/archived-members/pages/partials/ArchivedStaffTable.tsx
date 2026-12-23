@@ -51,7 +51,7 @@ export function ArchivedStaffTable({ canWrite, pageTitle }: ArchivedStaffTablePr
 
   //#region Columns
   const columns = useMemo<ColumnDef<ArchivedStaffRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Name', accessorFn: (row) => joinFilled([row.lastName, row.firstName]) },
     { id: 'roleName', header: 'Role', accessorKey: 'roleName', enableSorting: false },
     { id: 'mobile', header: 'Mobile Number', accessorFn: (row) => row.mobile ?? '-', enableSorting: false },

@@ -53,7 +53,7 @@ export default function ConfirmationCertificatePage() {
         { id: 'txtCertificateBaptismDate', label: 'Date Of Baptism', value: entry.baptismDate ? formatDate(entry.baptismDate) : undefined },
         { id: 'txtCertificateBaptismParish', label: 'Parish Of Baptism', value: entry.baptismParishName },
         { id: 'txtCertificateBaptismPlace', label: 'Place Of Baptism', value: entry.baptismPlace },
-        { id: 'txtCertificateCode', label: 'Confirmation Id', value: entry.code },
+        { id: 'txtCertificateCode', label: 'Confirmation Code', value: entry.code },
         { id: 'txtCertificateRegister', label: 'Register', value: confirmationRegisterReference(entry) },
       ]}
       notes={entry.notations}

@@ -311,7 +311,7 @@ export const familyIdFromState = (state: unknown): number | undefined => {
 
 /** The print columns of the Birthday Report. */
 export const BIRTHDAY_PRINT_COLUMNS: PrintableTableColumn<MemberReportRow>[] = [
-  { key: 'code', header: 'Id', cell: (row) => row.code },
+  { key: 'code', header: 'Code', cell: (row) => row.code },
   { key: 'name', header: 'Member Name', cell: (row) => row.fullName },
   { key: 'familyName', header: 'Family Name', cell: (row) => row.familyName },
   { key: 'dateOfBirth', header: 'Date Of Birth', cell: (row) => formatDate(row.dateOfBirth) },
@@ -321,7 +321,7 @@ export const BIRTHDAY_PRINT_COLUMNS: PrintableTableColumn<MemberReportRow>[] = [
 
 /** The print columns of the Member Statistics report, and with the gender and marital status those of the Parish Member report. */
 export const memberListPrintColumns = (withProfile: boolean): PrintableTableColumn<MemberListReportRow>[] => [
-  { key: 'code', header: 'Id', cell: (row) => row.code },
+  { key: 'code', header: 'Code', cell: (row) => row.code },
   { key: 'name', header: 'Member Name', cell: (row) => row.fullName },
   { key: 'familyName', header: 'Family Name', cell: (row) => row.familyName },
   ...(withProfile
@@ -340,7 +340,7 @@ export const memberListPrintColumns = (withProfile: boolean): PrintableTableColu
 
 /** The print columns of the Member Notes report. */
 export const MEMBER_NOTE_PRINT_COLUMNS: PrintableTableColumn<MemberNoteReportRow>[] = [
-  { key: 'code', header: 'Id', cell: (row) => row.code },
+  { key: 'code', header: 'Code', cell: (row) => row.code },
   { key: 'name', header: 'Member Name', cell: (row) => row.fullName },
   { key: 'mobile', header: 'Mobile Number', cell: (row) => row.mobile },
   { key: 'noteDate', header: 'Note Date', cell: (row) => formatDate(row.noteDate) },
@@ -367,7 +367,7 @@ export const directoryPrintColumns = (type: DirectoryType): PrintableTableColumn
     ]
   if (type === 6)
     return [
-      { key: 'code', header: 'Id', cell: (row) => row.code },
+      { key: 'code', header: 'Code', cell: (row) => row.code },
       { key: 'name', header: 'Family Name', cell: (row) => row.name },
       { key: 'headName', header: 'Head Of Family', cell: (row) => row.headName },
       { key: 'memberCount', header: 'Total Members', align: 'end', cell: (row) => intToText(row.memberCount) },
@@ -377,7 +377,7 @@ export const directoryPrintColumns = (type: DirectoryType): PrintableTableColumn
       { key: 'status', header: 'Status', cell: (row) => statusText(row.isActive) },
     ]
   return [
-    { key: 'code', header: 'Id', cell: (row) => row.code },
+    { key: 'code', header: 'Code', cell: (row) => row.code },
     { key: 'name', header: 'Member Name', cell: (row) => row.name },
     { key: 'familyName', header: 'Family Name', cell: (row) => row.familyName },
     { key: 'gender', header: 'Gender', cell: (row) => genderText(row.gender) },
@@ -429,7 +429,7 @@ export const godparentNames = (row: BaptismReportRow): string => joinFilled([row
 
 /** The print columns of the Baptism Report. */
 export const BAPTISM_PRINT_COLUMNS: PrintableTableColumn<BaptismReportRow>[] = [
-  { key: 'code', header: 'Baptism Id', cell: (row) => row.code },
+  { key: 'code', header: 'Baptism Code', cell: (row) => row.code },
   { key: 'name', header: 'Name', cell: (row) => row.personName },
   { key: 'familyName', header: 'Family Name', cell: (row) => row.familyName },
   { key: 'baptismName', header: 'Baptism Name', cell: (row) => row.baptismName },
@@ -445,7 +445,7 @@ export const BAPTISM_PRINT_COLUMNS: PrintableTableColumn<BaptismReportRow>[] = [
 
 /** The print columns of the Holy Eucharist Report. */
 export const EUCHARIST_PRINT_COLUMNS: PrintableTableColumn<EucharistReportRow>[] = [
-  { key: 'code', header: 'Holy Eucharist Id', cell: (row) => row.code },
+  { key: 'code', header: 'Holy Eucharist Code', cell: (row) => row.code },
   { key: 'name', header: 'Name', cell: (row) => row.personName },
   { key: 'familyName', header: 'Family Name', cell: (row) => row.familyName },
   { key: 'fatherName', header: 'Father Name', cell: (row) => row.fatherName },
@@ -459,7 +459,7 @@ export const EUCHARIST_PRINT_COLUMNS: PrintableTableColumn<EucharistReportRow>[]
 
 /** The print columns of the Confirmation Report. */
 export const CONFIRMATION_PRINT_COLUMNS: PrintableTableColumn<ConfirmationReportRow>[] = [
-  { key: 'code', header: 'Confirmation Id', cell: (row) => row.code },
+  { key: 'code', header: 'Confirmation Code', cell: (row) => row.code },
   { key: 'name', header: 'Name', cell: (row) => row.personName },
   { key: 'familyName', header: 'Family Name', cell: (row) => row.familyName },
   { key: 'confirmationName', header: 'Confirmation Name', cell: (row) => row.confirmationName },
@@ -474,7 +474,7 @@ export const CONFIRMATION_PRINT_COLUMNS: PrintableTableColumn<ConfirmationReport
 
 /** The print columns of the Matrimony Report (the parents of the spouses are in the export). */
 export const MATRIMONY_PRINT_COLUMNS: PrintableTableColumn<MatrimonyReportRow>[] = [
-  { key: 'code', header: 'Matrimony Id', cell: (row) => row.code },
+  { key: 'code', header: 'Matrimony Code', cell: (row) => row.code },
   { key: 'groomName', header: 'Bridegroom', cell: (row) => row.groomName },
   { key: 'brideName', header: 'Bride', cell: (row) => row.brideName },
   { key: 'marriageDate', header: 'Marriage Date', cell: (row) => formatDate(row.marriageDate) },
@@ -487,7 +487,7 @@ export const MATRIMONY_PRINT_COLUMNS: PrintableTableColumn<MatrimonyReportRow>[]
 
 /** The print columns of the Bereavement And Funeral Report. */
 export const FUNERAL_PRINT_COLUMNS: PrintableTableColumn<FuneralReportRow>[] = [
-  { key: 'code', header: 'Funeral Id', cell: (row) => row.code },
+  { key: 'code', header: 'Funeral Code', cell: (row) => row.code },
   { key: 'name', header: 'Name', cell: (row) => row.personName },
   { key: 'familyName', header: 'Family Name', cell: (row) => row.familyName },
   { key: 'dateOfDeath', header: 'Date Of Death', cell: (row) => formatDate(row.dateOfDeath) },

@@ -59,7 +59,7 @@ export default function ConfirmationListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<ConfirmationRow>[]>(() => [
-    { id: 'code', header: 'Confirmation Id', accessorKey: 'code' },
+    { id: 'code', header: 'Confirmation Code', accessorKey: 'code' },
     { id: 'family', header: 'Family Name', accessorFn: (row) => row.familyName ?? '-', enableSorting: false },
     { id: 'name', header: 'Member', accessorFn: (row) => confirmationPersonName(row) },
     { id: 'confirmationDate', header: 'Date Of Confirmation', accessorFn: (row) => formatDate(row.confirmationDate) },

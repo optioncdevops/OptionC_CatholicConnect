@@ -101,7 +101,7 @@ export default function MatrimonyFormPage() {
         <FormSection id="sectionMarriage" title="Marriage">
           <FormGrid cols={4} compact>
             <Show when={codeShown}>
-              <FormTextField control={control} id="txtMatrimonyCode" name="code" label="Matrimony Id" required={codeRequired} disabled={isEdit} placeholder="Enter matrimony id" maxLength={MATRIMONY_FIELD_LIMITS.code} />
+              <FormTextField control={control} id="txtMatrimonyCode" name="code" label="Matrimony Code" required={codeRequired} disabled={isEdit} placeholder="Enter matrimony code" maxLength={MATRIMONY_FIELD_LIMITS.code} />
             </Show>
             <FormTextField control={control} id="dtpMarriageDate" name="marriageDate" label="Date Of Marriage" type="date" required placeholder="Select date of marriage" max={today} />
             <FormTextField control={control} id="txtFirstWitnessName" name="firstWitnessName" label="Witness 1" required placeholder="Enter witness 1" maxLength={MATRIMONY_FIELD_LIMITS.personName} />

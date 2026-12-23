@@ -128,7 +128,7 @@ export default function ConfirmationFormPage() {
               <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
             </Show>
             <Show when={codeShown}>
-              <FormTextField control={control} id="txtConfirmationCode" name="code" label="Confirmation Id" required={codeRequired} disabled={isEdit} placeholder="Enter confirmation id" maxLength={CONFIRMATION_FIELD_LIMITS.code} />
+              <FormTextField control={control} id="txtConfirmationCode" name="code" label="Confirmation Code" required={codeRequired} disabled={isEdit} placeholder="Enter confirmation code" maxLength={CONFIRMATION_FIELD_LIMITS.code} />
             </Show>
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={CONFIRMATION_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={CONFIRMATION_FIELD_LIMITS.name} />

@@ -59,7 +59,7 @@ export default function MemberDirectoryPage() {
       ]
     if (type === 6)
       return [
-        { id: 'code', header: 'Id', accessorFn: (row) => row.code ?? '' },
+        { id: 'code', header: 'Code', accessorFn: (row) => row.code ?? '' },
         { id: 'name', header: 'Family Name', accessorKey: 'name' },
         { id: 'headName', header: 'Head Of Family', accessorFn: (row) => row.headName ?? '', enableSorting: false },
         { id: 'memberCount', header: 'Total Members', accessorFn: (row) => intToText(row.memberCount), enableSorting: false },
@@ -71,7 +71,7 @@ export default function MemberDirectoryPage() {
         ]),
       ]
     return [
-      { id: 'code', header: 'Id', accessorFn: (row) => row.code ?? '' },
+      { id: 'code', header: 'Code', accessorFn: (row) => row.code ?? '' },
       { id: 'name', header: 'Member Name', accessorKey: 'name' },
       { id: 'familyName', header: 'Family Name', accessorFn: (row) => row.familyName ?? '' },
       { id: 'gender', header: 'Gender', accessorFn: (row) => genderText(row.gender), enableSorting: false },

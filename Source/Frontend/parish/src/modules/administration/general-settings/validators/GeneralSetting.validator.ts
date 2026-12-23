@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
-/** The column sizes the API validator allows (`ParishSettingLimits`): a Family, Member or Staff id prefix 15, a register prefix 5. */
+/** The column sizes the API validator allows (`ParishSettingLimits`): a Family, Member or Staff code prefix 15, a register prefix 5. */
 export const GENERAL_SETTING_FIELD_LIMITS = Object.freeze({ profilePrefix: 15, registerPrefix: 5 } as const)
 
 /** The banner rules of the API (`BannerDTOValidator`): PNG or JPEG, at most 2 MB; a parish keeps at most 10. */
@@ -9,7 +9,7 @@ export const BANNER_FILE_LIMITS = Object.freeze({ maxSizeMb: 2, extensions: ['pn
 
 /** The texts of the form rules (the same as the API validator, `ParishSettingValidators`). */
 export const GENERAL_SETTING_MESSAGES = Object.freeze({
-  profilePrefixTooLong: 'An Id Prefix Must Be 15 Characters Or Fewer.',
+  profilePrefixTooLong: 'A Code Prefix Must Be 15 Characters Or Fewer.',
   registerPrefixTooLong: 'A Register Prefix Must Be 5 Characters Or Fewer.',
   bannerType: 'A Banner Image Must Be A PNG Or JPEG Image.',
   bannerSize: 'A Banner Image Must Be 2 MB Or Smaller.',
@@ -30,8 +30,8 @@ const profilePrefix = z.string().trim().max(GENERAL_SETTING_FIELD_LIMITS.profile
 const registerPrefix = z.string().trim().max(GENERAL_SETTING_FIELD_LIMITS.registerPrefix, GENERAL_SETTING_MESSAGES.registerPrefixTooLong)
 
 /**
- * Form rules of the settings form: a preview of the API validator that shows the same texts. Every prefix is optional (owner request 2026-12-11: an id without a
- * prefix is the number alone) and has a maximum length; with manual ids the prefixes are not sent. The server stays authoritative.
+ * Form rules of the settings form: a preview of the API validator that shows the same texts. Every prefix is optional (owner request 2026-12-11: a code without a
+ * prefix is the number alone) and has a maximum length; with manual codes the prefixes are not sent. The server stays authoritative.
  */
 export const parishSettingSchema = z
   .object({

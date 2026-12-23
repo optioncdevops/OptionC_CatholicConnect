@@ -36,7 +36,7 @@ export default function MemberNotesReportPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<MemberNoteReportRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Member Name', accessorKey: 'fullName' },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
     { id: 'noteDate', header: 'Note Date', accessorFn: (row) => formatDate(row.noteDate) },

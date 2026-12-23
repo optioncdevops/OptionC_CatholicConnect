@@ -125,7 +125,7 @@ export default function FuneralFormPage() {
               <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
             </Show>
             <Show when={codeShown}>
-              <FormTextField control={control} id="txtFuneralCode" name="code" label="Funeral Id" required={codeRequired} disabled={isEdit} placeholder="Enter funeral id" maxLength={FUNERAL_FIELD_LIMITS.code} />
+              <FormTextField control={control} id="txtFuneralCode" name="code" label="Funeral Code" required={codeRequired} disabled={isEdit} placeholder="Enter funeral code" maxLength={FUNERAL_FIELD_LIMITS.code} />
             </Show>
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={FUNERAL_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={FUNERAL_FIELD_LIMITS.name} />

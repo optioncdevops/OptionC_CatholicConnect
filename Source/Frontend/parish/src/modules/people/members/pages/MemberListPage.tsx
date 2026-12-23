@@ -60,9 +60,9 @@ export default function MemberListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<MemberRow>[]>(() => [
-    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'code', header: 'Code', accessorKey: 'code' },
     { id: 'name', header: 'Name', accessorKey: 'fullName' },
-    { id: 'familyCode', header: 'Family Id', accessorKey: 'familyCode' },
+    { id: 'familyCode', header: 'Family Code', accessorKey: 'familyCode' },
     { id: 'familyName', header: 'Family Name', accessorKey: 'familyName' },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
     { id: 'registeredOn', header: 'Registered On', accessorFn: (row) => formatDate(row.registeredOn) },

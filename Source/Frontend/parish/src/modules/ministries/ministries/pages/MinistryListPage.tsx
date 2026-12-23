@@ -16,7 +16,7 @@ import { MINISTRY_KINDS, ministryKindFromPath, toMinistryQuery } from '../utils/
 /**
  * Councils, Associations and Communities (legacy "Council", "Groups And Associations", "Communities"): the ministries of the page's kind in the signed-in
  * user's parish, paged, searched (prefix of the name) and sorted on the server (the column ids are the sort keys the API whitelists: `name`, `establishedOn`,
- * `status`), with the active directors and the number of active members. The kind comes from the route. A delete removes the members with the ministry.
+ * `status`), with the active directors and the number of active members. The kind comes from the route. A delete removes the members, meetings and activities with the ministry (script 951).
  */
 export default function MinistryListPage() {
   const { pathname } = useLocation()
@@ -104,7 +104,7 @@ function MinistryList({ kind }: { kind: MinistryKind }) {
         id={`dlgDelete${config.idPart}`}
         open={toDelete !== null}
         title={`Delete ${config.singular}`}
-        message={`Are you sure to delete this ${config.singular}? Its members are deleted too. This cannot be undone.`}
+        message={`Are you sure to delete this ${config.singular}? Its members, meetings and activities are deleted too. This cannot be undone.`}
         recordName={toDelete?.name}
         confirmLabel="Delete"
         tone="danger"

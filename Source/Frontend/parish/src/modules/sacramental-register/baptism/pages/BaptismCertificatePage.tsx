@@ -52,7 +52,7 @@ export default function BaptismCertificatePage() {
         { id: 'txtCertificateMinister', label: 'Minister', value: entry.ministerName },
         { id: 'txtCertificateGodfather', label: 'God Father', value: entry.godfatherName },
         { id: 'txtCertificateGodmother', label: 'God Mother', value: entry.godmotherName },
-        { id: 'txtCertificateCode', label: 'Baptism Id', value: entry.code },
+        { id: 'txtCertificateCode', label: 'Baptism Code', value: entry.code },
         { id: 'txtCertificateRegister', label: 'Register', value: registerReference(entry) },
       ]}
       notes={entry.notations}
